@@ -9,6 +9,8 @@ import com.vaadin.browserless.ComponentTester;
 import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.flow.component.html.Media;
 import com.vaadin.flow.internal.JacksonUtils;
+import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
+import com.vaadin.flow.js.JsSnippets;
 
 /**
  * Stands in for the browser side of a {@code <video>} / {@code <audio>} in
@@ -23,6 +25,10 @@ import com.vaadin.flow.internal.JacksonUtils;
  * the calls sent while the view was navigated to.
  */
 public class MediaTester extends ComponentTester<Media> {
+
+    private static final String PLAYBACK_STATE_KEY = ElementListenerMap
+            .getEventDataKey(JsSnippets.of(Media.PlaybackStateJs.class)
+                    .readPlaybackState());
 
     private final @Nullable ExecutedJavaScript executed;
     private int read;
@@ -93,6 +99,22 @@ public class MediaTester extends ComponentTester<Media> {
     public void fire(String event, String property, String value) {
         ObjectNode data = JacksonUtils.createObjectNode();
         data.put(property, value);
+        fireDomEvent(event, data);
+    }
+
+    /**
+     * Fires a media event that changes the playback state, such as {@code play}
+     * or {@code ended}, with the state the browser reports with it, so that
+     * {@link Media#playbackStateSignal()} follows.
+     *
+     * @param event
+     *            the event name
+     * @param state
+     *            the state the player is in after the event
+     */
+    public void fire(String event, Media.PlaybackState state) {
+        ObjectNode data = JacksonUtils.createObjectNode();
+        data.put(PLAYBACK_STATE_KEY, state.name());
         fireDomEvent(event, data);
     }
 

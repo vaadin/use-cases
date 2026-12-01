@@ -1,5 +1,7 @@
 package com.example.uc8;
 
+import java.time.Duration;
+
 import com.example.Chapters;
 import com.example.MediaLibrary;
 import com.example.MissingAPI;
@@ -17,6 +19,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
 
 /**
@@ -30,8 +33,11 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * every few seconds while playing and whenever playback pauses; finishing the
  * recording forgets it.
  * <p>
- * The server needs to read the playback position and set the start position,
- * neither of which the component exposes; {@link MissingAPI} fills in.
+ * The start position is set with {@link Media#seek(Duration)}, which the
+ * browser applies once it knows the length of the recording, and
+ * {@link Media#playbackStateSignal()} tells when the recording has played to
+ * the end. The component does not report the playback position, so
+ * {@link MissingAPI} fills in for that.
  */
 @Route(value = "uc8", layout = MainLayout.class)
 @PageTitle("UC8 — Resume playback")
@@ -76,16 +82,18 @@ public class ResumePlaybackView extends VerticalLayout {
         add(video);
 
         if (resumeFrom.peek() > 0) {
-            MissingAPI.startAt(video, resumeFrom.peek());
+            video.seek(Duration.ofMillis(Math.round(resumeFrom.peek() * 1000)));
         }
         MissingAPI.addTimeUpdateListener(video, 2000, this::savePosition);
         MissingAPI.addPauseListener(video, this::savePosition);
-        MissingAPI.addPlayingListener(video, isPlaying -> {
-            if (isPlaying) {
-                finished = false;
+        Signal.effect(video, () -> {
+            switch (video.playbackStateSignal().get()) {
+            case PLAYING -> finished = false;
+            case ENDED -> finish();
+            default -> {
+            }
             }
         });
-        MissingAPI.addEndedListener(video, this::finish);
     }
 
     /**
@@ -112,6 +120,6 @@ public class ResumePlaybackView extends VerticalLayout {
     private void startOver() {
         positions.clear(RECORDING);
         resumeFrom.set(0.0);
-        MissingAPI.seek(video, 0);
+        video.seek(Duration.ZERO);
     }
 }

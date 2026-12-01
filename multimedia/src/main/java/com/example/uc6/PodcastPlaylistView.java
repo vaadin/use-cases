@@ -14,6 +14,7 @@ import com.vaadin.flow.component.html.Audio;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -23,6 +24,7 @@ import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteParameters;
+import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
 
 /**
@@ -35,10 +37,13 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * as {@code uc6/2}, so it can be bookmarked and shared; opening such a link
  * loads the episode without starting it.
  * <p>
- * This needs more than the component offers: swapping the {@code <source>} of a
- * player only takes effect after {@code load()}, starting playback needs
- * {@code play()}, and moving on needs the {@code ended} event. Those come from
- * {@link MissingAPI}.
+ * Moving on follows {@link Audio#playbackStateSignal()} reaching
+ * {@link PlaybackState#ENDED}. The rest needs more than the component offers:
+ * swapping the {@code <source>} of a player only takes effect after
+ * {@code load()}, and that also stops a playback that a click
+ * {@link com.vaadin.flow.component.html.Media#onClick bound} to the player has
+ * just started, so the new episode is started with a {@code play()} from the
+ * server. Both come from {@link MissingAPI}.
  */
 @Route(value = "uc6/:episode?", layout = MainLayout.class)
 @PageTitle("UC6 — Podcast playlist")
@@ -82,10 +87,12 @@ public class PodcastPlaylistView extends VerticalLayout
         audio.setAriaLabel("Podcast player");
         audio.setWidthFull();
         audio.addSource(EPISODES.get(0).file(), "audio/mpeg");
-        MissingAPI.addEndedListener(audio, () -> {
-            int next = current.peek() + 1;
-            if (autoAdvance.getValue() && next < EPISODES.size()) {
-                playEpisode(next);
+        Signal.effect(audio, () -> {
+            if (audio.playbackStateSignal().get() == PlaybackState.ENDED) {
+                int next = current.peek() + 1;
+                if (autoAdvance.getValue() && next < EPISODES.size()) {
+                    playEpisode(next);
+                }
             }
         });
         add(new Div(nowPlaying, audio, autoAdvance));

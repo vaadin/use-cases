@@ -9,6 +9,7 @@ import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Video;
 import com.vaadin.flow.component.select.Select;
 
@@ -45,24 +46,44 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     @Test
     void pauseButtonTogglesPlayback() {
         navigate(BackgroundVideoView.class);
+        Video video = findInView(Video.class).single();
+        MediaTester media = new MediaTester(video, executed);
+        media.fire("play", PlaybackState.PLAYING);
         runPendingSignalsTasks();
-        MediaTester media = new MediaTester(findInView(Video.class).single(),
-                executed);
         media.takeJavaScript();
 
         Button button = find(Button.class).withText("Pause background")
                 .single();
         button.click();
+        assertTrue(media.takeJavaScript().stream()
+                .anyMatch(js -> js.contains("this.pause()")));
+        assertFalse(video.isAutoplay());
+
+        // The label only changes once the browser confirms the pause.
+        media.fire("pause", PlaybackState.PAUSED);
         runPendingSignalsTasks();
         assertEquals("Play background", button.getText());
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("pause")));
 
+        // Playing is started by the browser on click; the server neither
+        // sends play() nor pauses.
         button.click();
+        assertTrue(media.takeJavaScript().isEmpty());
+        assertTrue(video.isAutoplay());
+
+        media.fire("play", PlaybackState.PLAYING);
         runPendingSignalsTasks();
         assertEquals("Pause background", button.getText());
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("this.play()")));
+    }
+
+    @Test
+    void blockedAutoplayOffersToPlay() {
+        navigate(BackgroundVideoView.class);
+        new MediaTester(findInView(Video.class).single())
+                .fire("vaadin-report-playback-state", PlaybackState.PAUSED);
+        runPendingSignalsTasks();
+
+        assertEquals(1,
+                find(Button.class).withText("Play background").all().size());
     }
 
     @Test
@@ -85,10 +106,14 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     @Test
     void pausedClipStaysPausedWhenTheBackgroundChanges() {
         navigate(BackgroundVideoView.class);
-        runPendingSignalsTasks();
         Video video = findInView(Video.class).single();
+        MediaTester media = new MediaTester(video);
+        media.fire("play", PlaybackState.PLAYING);
+        runPendingSignalsTasks();
 
         find(Button.class).withText("Pause background").single().click();
+        media.fire("pause", PlaybackState.PAUSED);
+        runPendingSignalsTasks();
         select().setValue(BackgroundVideoView.BACKGROUNDS.get(2));
         assertFalse(video.isAutoplay());
 

@@ -11,8 +11,11 @@ impossible or awkward:
 
 The components cover the declarative part well: UC1 (private recording with a
 poster), UC4 (format fallback) and most of UC5 (background video) need nothing
-else. Playing media from the server, observing playback, and serving media
-that is more than one file need a workaround. The workarounds live in
+else. Since vaadin/flow#27158, `Media#onClick(Component).play(Media)`,
+`pause()`, `seek(Duration)` and `playbackStateSignal()` cover starting,
+pausing and moving the playback and knowing whether it plays. Starting
+playback without a click, observing the position and duration, and serving
+media that is more than one file still need a workaround. The workarounds live in
 [`MissingAPI.java`](src/main/java/com/example/MissingAPI.java) and
 [`HlsDownloadHandler.java`](src/main/java/com/example/HlsDownloadHandler.java).
 
@@ -39,58 +42,41 @@ directory once when the app runs from the packaged jar, and serves it with
 **Suggested API:** `Media#addSource(DownloadHandler, type)` logs a
 development-mode warning when `isRangeRequestsEnabled()` is `false`.
 
-## 2. `setMuted(true)` does not mute a player created from the server
+## 3. No play from the server, and no relative seek
 
-**Where it bites:** UC5 / `BackgroundVideoView.java`.
-**Symptom:** `Media#setMuted` only writes the `muted` attribute. That
-attribute is the element's `defaultMuted`; the browser copies it into the
-`muted` property only when the HTML parser creates the element. Flow creates
-the element with `document.createElement` and sets the attribute afterwards,
-so the property stays `false`. Measured in UC5 with only `setAutoplay(true)`
-and `setMuted(true)`: `hasAttribute('muted') === true`, `muted === false`, and
-the video never starts, because autoplay with sound is blocked. For the same
-reason `setMuted(false)` does not unmute a playing video, and `isMuted()` does
-not notice when the user mutes through the controls.
-**Workaround used:** `MissingAPI.setMutedNow(media, muted)` sets the property
-as well as the attribute. With it, UC5 autoplays.
-**Suggested API:** `setMuted` also sets the `muted` property, and keeps the
-attribute for the initial HTML. Ideally the property is synced back, so that
-`isMuted()` reflects the user's choice.
-
-## 3. No playback control from the server
-
-**Where it bites:** UC5 (pause button), UC6 (play the picked episode), UC7
-(own play/pause, ±10 s, chapter jumps), UC8 (start where the user left off).
-**Symptom:** `Media` has no `play()`, `pause()`, `load()` or `currentTime`.
-Each is a line of JavaScript in a JavaScript definition, but every
-application has to know that `play()` returns a promise that rejects when
-autoplay is blocked, and that setting `currentTime` before `loadedmetadata`
-is ignored.
-**Workaround used:** `MissingAPI.play`, `pause`, `load`, `seek`, `seekBy` and
-`startAt`.
+**Where it bites:** UC6 (play the picked episode, and the next one when one
+ends), UC7 (±10 s).
+**Symptom:** `Media#onClick(Component).play(Media)` starts the playback inside
+the browser's click handler, which is what lets sound play, and `pause()` and
+`seek(Duration)` work from the server. A click is not always there, though:
+moving on to the next episode when one ends has none, and picking an episode
+swaps the source, whose `load()` stops a playback the click has just started.
+`seek(Duration)` takes an absolute position, and the server does not know the
+current one (#4), so "10 seconds back" cannot be expressed. `load()` is
+missing too (#5).
+**Workaround used:** `MissingAPI.play` after `load()`, also when the state
+turns `ENDED`, and `MissingAPI.seekBy`.
 **Suggested API:** `Media#play()` returning a `CompletableFuture<Void>` that
-fails when the browser refuses, `Media#pause()`, `Media#load()`,
-`Media#setCurrentTime(double)` (applied once metadata is available), and
-perhaps `Media#setPlaybackRate(double)` and `Media#setVolume(double)`.
+fails with the same `PlaybackError` when the browser refuses, for muted
+players and for players the visitor has already started, and
+`Media#seekBy(Duration)` or a current-time signal that `seek` can build on.
 
-## 4. No media events or playback state on the server
+## 4. No playback position or duration on the server
 
-**Where it bites:** UC4 (which source the browser chose), UC6 (`ended` moves
-to the next episode), UC7 (play/pause label, position, highlighted chapter),
-UC8 (saving the position).
-**Symptom:** `Media` tells the server nothing: not that playback started,
-paused, ended or moved, and not the duration. Views add raw DOM listeners with
-`addEventData("element.currentTime")` and pick their own throttling for
-`timeupdate`, which fires four times a second.
-**Workaround used:** `MissingAPI.addPlayingListener`, `addPauseListener`,
-`addEndedListener`, `addTimeUpdateListener(media, intervalMillis, ...)`,
-`addDurationListener` and `addSourceChosenListener`, which feed `ValueSignal`s
-in the views.
-**Suggested API:** signals, in line with Flow's other browser-state APIs:
-`Media#playingSignal()`, `currentTimeSignal()` (throttled), `durationSignal()`,
-`endedSignal()`, `currentSrcSignal()`. Or at least typed listeners
-(`addPlayListener`, `addPauseListener`, `addEndedListener`,
-`addTimeUpdateListener`). UC7 would then be pure binding code.
+**Where it bites:** UC4 (which source the browser chose), UC7 (position and
+highlighted chapter), UC8 (saving the position).
+**Symptom:** `Media#playbackStateSignal()` tells whether the player is playing,
+paused or ended, which covers UC6 moving on, UC7's play/pause label and UC8
+forgetting a finished recording. It says nothing about where the playback is,
+how long the recording is, or which source was chosen. Views add raw DOM
+listeners with `addEventData("element.currentTime")` and pick their own
+throttling for `timeupdate`, which fires four times a second.
+**Workaround used:** `MissingAPI.addTimeUpdateListener(media, intervalMillis,
+...)`, `addPauseListener`, `addDurationListener` and
+`addSourceChosenListener`, which feed `ValueSignal`s in the views.
+**Suggested API:** more signals next to `playbackStateSignal()`:
+`currentTimeSignal()` (throttled), `durationSignal()` and `currentSrcSignal()`.
+UC7 would then be pure binding code.
 
 ## 5. Changing the sources of a loaded player does nothing
 
@@ -180,15 +166,20 @@ add-on would save every application from finding this out.
 **Where it bites:** every view test / `MediaTester.java`.
 **Symptom:** the browserless test kit has no tester for `Video` or `Audio`. A
 test cannot fire `play`, `timeupdate` or `ended` without a `ComponentTester`
-subclass, because `fireDomEvent` is protected. It also cannot see whether the
-server asked for `play()` or `load()` without matching JavaScript text.
-**Workaround used:** `MediaTester` fires events through `fireDomEvent`. The
+subclass, because `fireDomEvent` is protected. To move
+`playbackStateSignal()`, the event must carry the state under the key of
+Flow's own event data snippet. A test cannot click a button bound with
+`Media.onClick(...)` and see the player start, since the play runs only in the
+browser. It also cannot see whether the server asked for `pause()` or
+`load()` without matching JavaScript text.
+**Workaround used:** `MediaTester` fires events through `fireDomEvent`, with
+the playback state under the key from
+`ElementListenerMap.getEventDataKey(...)`. The
 test starts an `ExecutedJavaScript` capture before it navigates, and
 `takeJavaScript()` returns the calls sent for the element as expression strings,
 which breaks whenever Flow changes how the call is written.
 **Suggested API:** `VideoTester` / `AudioTester` in the browserless kit with
 `simulatePlay()`, `simulatePause(double position)`,
 `simulateTimeUpdate(double)`, `simulateEnded()`,
-`simulateMetadata(double duration, String currentSrc)`, and assertions such as
-`isPlayRequested()`. Once the playback API from #3 exists, the tester can
-observe it directly instead of reading JavaScript strings.
+`simulateMetadata(double duration, String currentSrc)`, a click on a bound
+component that plays, and assertions such as `isPauseRequested()`.

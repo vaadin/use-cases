@@ -10,6 +10,7 @@ import com.vaadin.browserless.SpringBrowserlessApplicationContext;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Video;
 
@@ -68,7 +69,8 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
         MediaTester media = new MediaTester(findInView(Video.class).single());
 
         media.fire("pause", "element.currentTime", 60.0);
-        media.fire("ended");
+        media.fire("ended", PlaybackState.ENDED);
+        runPendingSignalsTasks();
         // A late, throttled timeupdate must not bring the position back.
         media.fire("timeupdate", "element.currentTime", 60.0);
 

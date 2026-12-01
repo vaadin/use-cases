@@ -1,5 +1,6 @@
 package com.example.uc7;
 
+import java.time.Duration;
 import java.util.Optional;
 
 import com.example.Chapters;
@@ -17,6 +18,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Media;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Video;
@@ -39,10 +41,15 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * highlighted as the video runs, and the position is shown next to the
  * controls.
  * <p>
- * All of that is state the server has to drive or observe — {@code play()},
- * {@code pause()}, {@code currentTime}, and the {@code play} / {@code pause} /
- * {@code timeupdate} events — none of which the component exposes yet. The view
- * uses {@link MissingAPI} for them and keeps the observed state in signals.
+ * Play and the chapter buttons start the video with
+ * {@link Media#onClick(com.vaadin.flow.component.Component)}, so the browser
+ * starts it inside its own click handler and does not block the sound. Pausing
+ * and moving to a chapter are {@link Media#pause()} and
+ * {@link Media#seek(Duration)}, and the play/pause label follows
+ * {@link Media#playbackStateSignal()}. The component does not report the
+ * position or the duration, and cannot skip relative to the current position,
+ * so those come from {@link MissingAPI}, with the observed values kept in
+ * signals.
  * <p>
  * Jumping to a chapter puts its start time in the URL, such as
  * {@code uc7?t=23}, so a link can point at a chapter; opening it starts the
@@ -56,7 +63,6 @@ import com.vaadin.flow.signals.local.ValueSignal;
 public class ChapterControlsView extends VerticalLayout
         implements BeforeEnterObserver {
 
-    private final ValueSignal<Boolean> playing = new ValueSignal<>(false);
     private final ValueSignal<Double> position = new ValueSignal<>(0.0);
     private final ValueSignal<Double> duration = new ValueSignal<>(0.0);
     private final Video video = new Video();
@@ -76,19 +82,21 @@ public class ChapterControlsView extends VerticalLayout
         video.setAriaLabel("Quarterly product review");
         video.addSource(MediaLibrary.serve("quarterly-review.mp4"),
                 "video/mp4");
-        MissingAPI.addPlayingListener(video, playing::set);
         MissingAPI.addTimeUpdateListener(video, 500, position::set);
         MissingAPI.addDurationListener(video, duration::set);
         add(video);
 
         Button playPause = new Button();
         playPause.addThemeVariants(ButtonVariant.PRIMARY);
-        playPause.bindText(playing.map(p -> p ? "Pause" : "Play"));
+        playPause.bindText(video.playbackStateSignal().map(
+                state -> state == PlaybackState.PLAYING ? "Pause" : "Play"));
+        // play() on a playing video does nothing, so the bound play only
+        // matters when the video is not playing, and the server pauses it
+        // otherwise.
+        Media.onClick(playPause).play(video);
         playPause.addClickListener(e -> {
-            if (playing.peek()) {
-                MissingAPI.pause(video);
-            } else {
-                MissingAPI.play(video);
+            if (video.playbackStateSignal().peek() == PlaybackState.PLAYING) {
+                video.pause();
             }
         });
         Button back = new Button("−10 s", e -> MissingAPI.seekBy(video, -10));
@@ -111,6 +119,7 @@ public class ChapterControlsView extends VerticalLayout
             Button button = new Button(
                     Chapters.format(chapter.start()) + " · " + chapter.title(),
                     e -> jumpTo(chapter));
+            Media.onClick(button).play(video);
             button.addClassName("chapter");
             button.bindClassName("current", position
                     .map(seconds -> Chapters.indexAt(seconds) == index));
@@ -126,17 +135,20 @@ public class ChapterControlsView extends VerticalLayout
                 .filter(seconds -> !seconds.equals(position.peek()))
                 .ifPresent(seconds -> {
                     position.set(seconds);
-                    MissingAPI.startAt(video, seconds);
+                    video.seek(toDuration(seconds));
                 });
     }
 
     private void jumpTo(Chapter chapter) {
         // Update right away rather than waiting for the next timeupdate.
         position.set((double) chapter.start());
-        MissingAPI.seek(video, chapter.start());
-        MissingAPI.play(video);
+        video.seek(Duration.ofSeconds(chapter.start()));
         UI.getCurrent().navigate(ChapterControlsView.class,
                 QueryParameters.of("t", String.valueOf(chapter.start())));
+    }
+
+    private static Duration toDuration(double seconds) {
+        return Duration.ofMillis(Math.round(seconds * 1000));
     }
 
     private static Optional<Double> parseSeconds(String value) {

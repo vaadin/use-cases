@@ -4,6 +4,11 @@ A standalone Spring Boot demo of the `Video`, `Audio` and `Source` components
 from vaadin/flow#25900. Each view exercises one realistic scenario;
 [`API-GAPS.md`](API-GAPS.md) lists what still needs a workaround.
 
+The playback control (`Media.onClick(...).play(...)`, `pause()`, `seek(...)`
+and `playbackStateSignal()`) is not in the mainline snapshot yet, so this
+module builds against the `25.5.media-playback-control-SNAPSHOT` Flow build
+from [vaadin/flow#27158](https://github.com/vaadin/flow/pull/27158).
+
 | # | View | What it shows |
 | - | ---- | ------------- |
 | UC1 | Private recording | Per-user recordings whose video and poster are served through `DownloadHandler`s, so they have no public URL. |

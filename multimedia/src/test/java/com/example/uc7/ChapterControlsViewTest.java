@@ -12,6 +12,7 @@ import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Video;
 
@@ -50,16 +51,20 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         media.takeJavaScript();
         Button playPause = find(Button.class).withText("Play").single();
 
+        // The browser starts the video on click; the server sends nothing.
         playPause.click();
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("this.play()")));
+        assertTrue(media.takeJavaScript().isEmpty());
 
         // The label only changes once the browser confirms playback.
-        media.fire("play");
+        media.fire("play", PlaybackState.PLAYING);
         runPendingSignalsTasks();
         assertEquals("Pause", playPause.getText());
 
-        media.fire("pause");
+        playPause.click();
+        assertTrue(media.takeJavaScript().stream()
+                .anyMatch(js -> js.contains("this.pause()")));
+
+        media.fire("pause", PlaybackState.PAUSED);
         runPendingSignalsTasks();
         assertEquals("Play", playPause.getText());
     }
@@ -91,10 +96,11 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         chapterButtons().get(3).click();
         runPendingSignalsTasks();
 
+        // The browser starts the video on click; the server only seeks.
         List<String> js = media.takeJavaScript();
-        assertEquals(2, js.size(), "expected seek then play: " + js);
+        assertEquals(1, js.size(), "expected a seek: " + js);
         assertTrue(js.get(0).contains("currentTime"), js.toString());
-        assertTrue(js.get(1).contains("play"), js.toString());
+        assertTrue(js.get(0).contains("36"), js.toString());
         assertTrue(chapterButtons().get(3).hasClassName("current"));
     }
 
