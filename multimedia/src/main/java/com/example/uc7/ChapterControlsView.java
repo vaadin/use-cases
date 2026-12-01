@@ -7,6 +7,7 @@ import com.example.Chapters;
 import com.example.Chapters.Chapter;
 import com.example.MediaLibrary;
 import com.example.MissingAPI;
+import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -55,6 +56,7 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * {@code uc7?t=23}, so a link can point at a chapter; opening it starts the
  * player there.
  */
+@UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc7", layout = MainLayout.class)
 @PageTitle("UC7 — Chapters & controls")
 @UseCaseDescription("Driving playback and chapter jumps from the server with custom controls")
@@ -71,9 +73,11 @@ public class ChapterControlsView extends VerticalLayout
         addClassName("uc7-view");
         add(new H1("UC7 — Chapters & controls"));
         add(new Paragraph("The buttons below are Vaadin components, not the "
-                + "browser's controls. Every click is handled on the server, "
-                + "and the highlighted chapter follows the playback "
-                + "position reported by the browser."));
+                + "browser's controls. Play and the chapters start the video "
+                + "in the browser's own click handler, so it may play with "
+                + "sound. Pausing, skipping and moving to a chapter are done "
+                + "by the server, and the highlighted chapter follows the "
+                + "playback position reported by the browser."));
 
         video.setControlsVisible(false);
         video.setPreload(Media.Preload.METADATA);
@@ -135,20 +139,16 @@ public class ChapterControlsView extends VerticalLayout
                 .filter(seconds -> !seconds.equals(position.peek()))
                 .ifPresent(seconds -> {
                     position.set(seconds);
-                    video.seek(toDuration(seconds));
+                    video.seek(Chapters.toDuration(seconds));
                 });
     }
 
     private void jumpTo(Chapter chapter) {
         // Update right away rather than waiting for the next timeupdate.
         position.set((double) chapter.start());
-        video.seek(Duration.ofSeconds(chapter.start()));
+        video.seek(Chapters.toDuration(chapter.start()));
         UI.getCurrent().navigate(ChapterControlsView.class,
                 QueryParameters.of("t", String.valueOf(chapter.start())));
-    }
-
-    private static Duration toDuration(double seconds) {
-        return Duration.ofMillis(Math.round(seconds * 1000));
     }
 
     private static Optional<Double> parseSeconds(String value) {

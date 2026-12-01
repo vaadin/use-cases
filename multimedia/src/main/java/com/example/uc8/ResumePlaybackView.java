@@ -5,6 +5,7 @@ import java.time.Duration;
 import com.example.Chapters;
 import com.example.MediaLibrary;
 import com.example.MissingAPI;
+import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -39,6 +40,7 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * the end. The component does not report the playback position, so
  * {@link MissingAPI} fills in for that.
  */
+@UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc8", layout = MainLayout.class)
 @PageTitle("UC8 — Resume playback")
 @UseCaseDescription("Resuming a recording where the user left off")
@@ -82,7 +84,7 @@ public class ResumePlaybackView extends VerticalLayout {
         add(video);
 
         if (resumeFrom.peek() > 0) {
-            video.seek(Duration.ofMillis(Math.round(resumeFrom.peek() * 1000)));
+            video.seek(Chapters.toDuration(resumeFrom.peek()));
         }
         MissingAPI.addTimeUpdateListener(video, 2000, this::savePosition);
         MissingAPI.addPauseListener(video, this::savePosition);

@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
+import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessApplicationContext;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
@@ -50,14 +51,21 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
     @Test
     void startOverForgetsThePosition() {
         PlaybackPositions.current().save(ResumePlaybackView.RECORDING, 40);
+        ExecutedJavaScript executed = ExecutedJavaScript.capture();
         navigate(ResumePlaybackView.class);
         runPendingSignalsTasks();
+        MediaTester media = new MediaTester(findInView(Video.class).single(),
+                executed);
         assertStatus("Resuming from 0:40");
+        assertTrue(media.takeJavaScript().stream().anyMatch(
+                js -> js.contains("currentTime") && js.contains("40.0")));
 
         test(find(Button.class).withText("Start over").single()).click();
         runPendingSignalsTasks();
 
         assertStatus("Starting from the beginning");
+        assertTrue(media.takeJavaScript().stream().anyMatch(
+                js -> js.contains("currentTime") && js.contains("[0.0")));
         assertTrue(PlaybackPositions.current().get(ResumePlaybackView.RECORDING)
                 .isEmpty());
     }
@@ -76,6 +84,21 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
 
         assertTrue(PlaybackPositions.current().get(ResumePlaybackView.RECORDING)
                 .isEmpty());
+    }
+
+    @Test
+    void playingAgainAfterTheEndSavesThePositionAgain() {
+        navigate(ResumePlaybackView.class);
+        runPendingSignalsTasks();
+        MediaTester media = new MediaTester(findInView(Video.class).single());
+
+        media.fire("ended", PlaybackState.ENDED);
+        runPendingSignalsTasks();
+        media.fire("play", PlaybackState.PLAYING);
+        runPendingSignalsTasks();
+        media.fire("timeupdate", "element.currentTime", 12.0);
+
+        assertEquals(12.0, savedPosition());
     }
 
     @Test

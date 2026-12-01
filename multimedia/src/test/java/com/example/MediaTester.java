@@ -7,17 +7,21 @@ import tools.jackson.databind.node.ObjectNode;
 
 import com.vaadin.browserless.ComponentTester;
 import com.vaadin.browserless.ExecutedJavaScript;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.Media;
+import com.vaadin.flow.component.html.MediaBinding;
+import com.vaadin.flow.dom.JsFunction;
 import com.vaadin.flow.internal.JacksonUtils;
 import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
+import com.vaadin.flow.js.JsCall;
 import com.vaadin.flow.js.JsSnippets;
 
 /**
  * Stands in for the browser side of a {@code <video>} / {@code <audio>} in
- * browserless tests: fires the media events the browser would send and exposes
- * the JavaScript calls ({@code play()}, {@code load()}, seeking, ...) the
- * server sent for the element. There is no media simulator in the test kit; see
- * {@code API-GAPS.md #10}.
+ * browserless tests: fires the media events the browser would send, tells which
+ * clicks start the player, and exposes the JavaScript calls ({@code play()},
+ * {@code load()}, seeking, ...) the server sent for the element. There is no
+ * media simulator in the test kit; see {@code API-GAPS.md #10}.
  * <p>
  * {@link #takeJavaScript()} reads the JavaScript from a capture passed to
  * {@link #MediaTester(Media, ExecutedJavaScript)}. A test starts it before it
@@ -116,6 +120,41 @@ public class MediaTester extends ComponentTester<Media> {
         ObjectNode data = JacksonUtils.createObjectNode();
         data.put(PLAYBACK_STATE_KEY, state.name());
         fireDomEvent(event, data);
+    }
+
+    /**
+     * Tells whether a click on the given component starts this player in the
+     * browser, as bound with {@link Media#onClick(Component)}. The play runs
+     * only in the browser, so this looks for the play action of
+     * {@link MediaBinding} in the JavaScript sent for the component.
+     *
+     * @param clicked
+     *            the component whose clicks should start the player
+     * @return {@code true} if a click binding that plays this player was sent
+     */
+    public boolean isPlayBoundTo(Component clicked) {
+        if (executed == null) {
+            throw new IllegalStateException(
+                    "Create the tester with a capture to read its JavaScript");
+        }
+        return executed.getExecutions().stream()
+                .filter(execution -> clicked.getElement()
+                        .equals(execution.getElement()))
+                .flatMap(execution -> execution.getParameters().stream())
+                .anyMatch(this::playsThisPlayer);
+    }
+
+    private boolean playsThisPlayer(@Nullable Object value) {
+        if (!(value instanceof JsFunction function)
+                || function.getDeclaredCall() == null) {
+            return false;
+        }
+        JsCall call = function.getDeclaredCall();
+        if (call.definitionType() == MediaBinding.PlayJs.class) {
+            return call.flattenArguments()
+                    .contains(getComponent().getElement());
+        }
+        return call.flattenArguments().stream().anyMatch(this::playsThisPlayer);
     }
 
     /**

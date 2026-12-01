@@ -50,6 +50,7 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
                 executed);
         media.takeJavaScript();
         Button playPause = find(Button.class).withText("Play").single();
+        assertTrue(media.isPlayBoundTo(playPause));
 
         // The browser starts the video on click; the server sends nothing.
         playPause.click();
@@ -93,6 +94,7 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
                 executed);
         media.takeJavaScript();
 
+        assertTrue(media.isPlayBoundTo(chapterButtons().get(3)));
         chapterButtons().get(3).click();
         runPendingSignalsTasks();
 
@@ -100,7 +102,7 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         List<String> js = media.takeJavaScript();
         assertEquals(1, js.size(), "expected a seek: " + js);
         assertTrue(js.get(0).contains("currentTime"), js.toString());
-        assertTrue(js.get(0).contains("36"), js.toString());
+        assertTrue(js.get(0).contains("36.0"), js.toString());
         assertTrue(chapterButtons().get(3).hasClassName("current"));
     }
 
@@ -121,8 +123,8 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         MediaTester media = new MediaTester(findInView(Video.class).single(),
                 executed);
 
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("currentTime")));
+        assertTrue(media.takeJavaScript().stream().anyMatch(
+                js -> js.contains("currentTime") && js.contains("23.0")));
         assertTrue(chapterButtons().get(2).hasClassName("current"));
     }
 

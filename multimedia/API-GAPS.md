@@ -57,8 +57,9 @@ missing too (#5).
 **Workaround used:** `MissingAPI.play` after `load()`, also when the state
 turns `ENDED`, and `MissingAPI.seekBy`.
 **Suggested API:** `Media#play()` returning a `CompletableFuture<Void>` that
-fails with the same `PlaybackError` when the browser refuses, for muted
-players and for players the visitor has already started, and
+fails with the `PlaybackError` that `onClick(...).play(media, onError)`
+already reports when the browser refuses, for muted players and for players
+the visitor has already started, and
 `Media#seekBy(Duration)` or a current-time signal that `seek` can build on.
 
 ## 4. No playback position or duration on the server
@@ -168,13 +169,14 @@ add-on would save every application from finding this out.
 test cannot fire `play`, `timeupdate` or `ended` without a `ComponentTester`
 subclass, because `fireDomEvent` is protected. To move
 `playbackStateSignal()`, the event must carry the state under the key of
-Flow's own event data snippet. A test cannot click a button bound with
-`Media.onClick(...)` and see the player start, since the play runs only in the
-browser. It also cannot see whether the server asked for `pause()` or
+Flow's own event data snippet. Clicking a button bound with
+`Media.onClick(...)` does not start the player, since the play runs only in
+the browser. A test also cannot see whether the server asked for `pause()` or
 `load()` without matching JavaScript text.
 **Workaround used:** `MediaTester` fires events through `fireDomEvent`, with
 the playback state under the key from
-`ElementListenerMap.getEventDataKey(...)`. The
+`ElementListenerMap.getEventDataKey(...)`. `isPlayBoundTo(component)` looks
+for `MediaBinding`'s play action in the JavaScript sent for the button. The
 test starts an `ExecutedJavaScript` capture before it navigates, and
 `takeJavaScript()` returns the calls sent for the element as expression strings,
 which breaks whenever Flow changes how the call is written.

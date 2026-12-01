@@ -78,6 +78,7 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         assertEquals(PodcastPlaylistView.EPISODES.get(1).file(),
                 audio.getSources().get(0).getSrc());
 
+        // The next episode plays, so the state leaves ENDED before it ends.
         media.fire("play", PlaybackState.PLAYING);
         test(find(Checkbox.class).single()).click();
         media.fire("ended", PlaybackState.ENDED);

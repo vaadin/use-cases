@@ -54,6 +54,7 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
 
         Button button = find(Button.class).withText("Pause background")
                 .single();
+        assertTrue(media.isPlayBoundTo(button));
         button.click();
         assertTrue(media.takeJavaScript().stream()
                 .anyMatch(js -> js.contains("this.pause()")));

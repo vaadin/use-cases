@@ -3,6 +3,7 @@ package com.example.uc6;
 import java.util.List;
 
 import com.example.MissingAPI;
+import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -45,6 +46,7 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * just started, so the new episode is started with a {@code play()} from the
  * server. Both come from {@link MissingAPI}.
  */
+@UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc6/:episode?", layout = MainLayout.class)
 @PageTitle("UC6 — Podcast playlist")
 @UseCaseDescription("Playing podcast episodes in one player and continuing with the next")
