@@ -31,7 +31,6 @@ class BookingSummaryViewTest extends SpringBrowserlessTest {
     @Test
     void confirmingSellsTheHeldSeat() {
         navigate(SeatSelectionView.class);
-        runPendingSignalsTasks();
         test(button("B1")).click();
         navigate(PassengerView.class);
         test(findInView(TextField.class).single()).setValue("Alex Doe");

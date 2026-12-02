@@ -27,7 +27,6 @@ class UseCase08ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersAtStep1() {
         navigate(UseCase08View.class);
-        runPendingSignalsTasks();
 
         // Step 1 fields visible
         assertTrue(findInView(TextField.class).all().stream()
@@ -42,7 +41,6 @@ class UseCase08ViewTest extends SpringBrowserlessTest {
     @Test
     void progressIndicatorShowsStep1() {
         navigate(UseCase08View.class);
-        runPendingSignalsTasks();
 
         Span progress = findInView(Span.class).all().stream()
                 .filter(s -> s.getText().contains("Step")).findFirst()
@@ -53,7 +51,6 @@ class UseCase08ViewTest extends SpringBrowserlessTest {
     @Test
     void nextButtonDisabledOnEmptyStep1() {
         navigate(UseCase08View.class);
-        runPendingSignalsTasks();
 
         // On step 1: only "Next" button is visible (Previous/Submit are hidden)
         Button nextButton = findInView(Button.class).all().stream()
@@ -65,7 +62,6 @@ class UseCase08ViewTest extends SpringBrowserlessTest {
     @Test
     void previousButtonHiddenOnStep1() {
         navigate(UseCase08View.class);
-        runPendingSignalsTasks();
 
         // Previous button has bindVisible(step != PERSONAL_INFO),
         // so it's hidden on step 1 and NOT found by findInView()
@@ -111,7 +107,6 @@ class UseCase08ViewTest extends SpringBrowserlessTest {
                 .filter(b -> "Previous".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(previousButton).click();
-        runPendingSignalsTasks();
 
         // Step 1 fields visible again
         assertTrue(findInView(TextField.class).all().stream()

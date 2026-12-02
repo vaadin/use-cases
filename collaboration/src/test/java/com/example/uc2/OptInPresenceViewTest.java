@@ -26,20 +26,17 @@ class OptInPresenceViewTest extends SpringBrowserlessTest {
     @Test
     void attachedPeersAreNotPresentUntilTheyOptIn() {
         navigate(OptInPresenceView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         assertEquals(0, avatars(rig, 0),
                 "an attached peer should not be listed yet");
 
         find(Checkbox.class, rig.getPanel(0)).single().setValue(true);
-        runPendingSignalsTasks();
 
         assertEquals(1, avatars(rig, 1),
                 "the other peer should see the one that joined");
 
         find(Checkbox.class, rig.getPanel(0)).single().setValue(false);
-        runPendingSignalsTasks();
 
         assertEquals(0, avatars(rig, 1), "leaving should be visible too");
     }
@@ -47,18 +44,15 @@ class OptInPresenceViewTest extends SpringBrowserlessTest {
     @Test
     void disconnectingRemovesAPeerThatHadOptedIn() {
         navigate(OptInPresenceView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         find(Checkbox.class, rig.getPanel(0)).single().setValue(true);
         find(Checkbox.class, rig.getPanel(1)).single().setValue(true);
-        runPendingSignalsTasks();
         assertEquals(2, avatars(rig, 1));
 
         // Opting in is a decision; disappearing is not. Without the detach
         // listener this peer would stay in the map for good.
         rig.getPanel(0).setConnected(false);
-        runPendingSignalsTasks();
         assertEquals(1, avatars(rig, 1));
     }
 

@@ -34,7 +34,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void noAddressFormShownInitially() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         // Only the country ComboBox should be visible, no address TextFields
         assertEquals(1, findInView(ComboBox.class).all().size());
@@ -44,7 +43,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void selectingUSCreatesUSForm() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         selectCountry("US");
 
@@ -61,7 +59,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void selectingJapanCreatesJapanForm() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         selectCountry("JAPAN");
 
@@ -74,7 +71,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void switchingCountryHidesPreviousForm() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         selectCountry("US");
         assertTrue(findInView(TextField.class).all().stream()
@@ -92,7 +88,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void createOncePatternKeepsComponents() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         // US -> Japan -> US
         selectCountry("US");
@@ -109,7 +104,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void destroyPatternRecreatesComponents() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         // Japan -> US -> Japan
         selectCountry("JAPAN");
@@ -131,7 +125,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void creationLogUpdatesOnCountryChange() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         // Log starts empty
         long logEntries = findInView(Span.class).all().stream().filter(
@@ -151,7 +144,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void switchingBetweenNonJapanCountriesNeverDestroysJapan() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         selectCountry("US");
         selectCountry("JAPAN");
@@ -170,7 +162,6 @@ class UseCase26ViewTest extends SpringBrowserlessTest {
     @Test
     void japanDestroyOnlyOnSwitchAwayFromJapan() {
         navigate(UseCase26View.class);
-        runPendingSignalsTasks();
 
         selectCountry("JAPAN");
         selectCountry("US");

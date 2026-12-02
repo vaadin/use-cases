@@ -19,7 +19,6 @@ class UpdateWhenActiveViewTest extends SpringBrowserlessTest {
     @Test
     void statusBadgeReflectsPageVisibilityChanges() {
         navigate(UpdateWhenActiveView.class);
-        runPendingSignalsTasks();
         assertBadgeContains("Visibility unknown");
 
         setPageVisibility(PageVisibility.HIDDEN);
@@ -34,6 +33,15 @@ no Spring beans can use plain `BrowserlessTest`. Examples to mirror:
 `page-visibility/src/test/java/com/example/uc1/` (per-view interaction) and
 `signals/src/test/java/com/example/muc01/` (a second user in their own
 window).
+
+Each component lookup (`find`, `findInView`) and `roundTrip()` first
+runs the signal effects and `UI.access()` tasks that are queued, so a lookup
+right before an assertion always sees the current state. Call
+`runPendingSignalsTasks()` only when the assertion does not look anything up:
+when it reads a component the test already holds, or a value outside the UI
+(a meter, a bean). On a second user's window, call it on that window
+(`alice.runPendingSignalsTasks()`). To wait for background work that has not
+queued its signal work yet, use `runPendingSignalsTasks(timeout)`.
 
 Logic that does not need a UI — a status derived from timestamps, a parser, an
 encoder — gets a plain unit test.
@@ -90,16 +98,15 @@ try (var app = SpringBrowserlessApplicationContext.create(applicationContext,
     alice.test(alice.find(TextField.class).single()).setValue("Read-only");
     alice.test(alice.find(Button.class).withText("Publish to everyone")
             .single()).click();
-    bob.runPendingSignalsTasks();
     assertEquals("Read-only", bob.find(Div.class)
             .withClassName("maintenance-banner").single().getText());
 }
 ```
 
 This catches `ListSignal`-vs-`SharedListSignal` mistakes and other
-cross-session leaks at test time rather than in the second browser tab. Call
-`runPendingSignalsTasks()` on the window you assert on, right before the
-assertion: it runs the pending signal work and makes that window current. Use
+cross-session leaks at test time rather than in the second browser tab. Look
+the component up in the window you assert on (`bob.find(...)`): the lookup
+runs the pending signal work first, as a browser request would. Use
 `createSecured(...)` and `app.newUser("alice", "USER")` when the view
 needs a signed-in user.
 

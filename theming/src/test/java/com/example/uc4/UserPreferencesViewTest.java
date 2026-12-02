@@ -88,7 +88,6 @@ class UserPreferencesViewTest extends SpringBrowserlessTest {
         UserPreferencesView view = navigate(UserPreferencesView.class);
         test(swatch("#0f766e")).click();
         test(view.fontSize()).selectItem("Extra large");
-        runPendingSignalsTasks();
 
         test(findInView(Button.class).all().stream()
                 .filter(b -> "Reset to default".equals(b.getText())).findFirst()

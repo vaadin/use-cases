@@ -42,7 +42,6 @@ class DistractionFreeEditorViewTest extends SpringBrowserlessTest {
     @Test
     void wordCountUpdatesOnTextChange() {
         navigate(DistractionFreeEditorView.class);
-        runPendingSignalsTasks();
 
         TextArea editor = findInView(TextArea.class).single();
         test(editor).setValue("hello world this is fullscreen");
@@ -57,15 +56,12 @@ class DistractionFreeEditorViewTest extends SpringBrowserlessTest {
     @Test
     void badgeSaysWhenFullscreenIsNotSupported() {
         navigate(DistractionFreeEditorView.class);
-        runPendingSignalsTasks();
 
         FullscreenTestSupport
                 .setFullscreenState(FullscreenState.NOT_FULLSCREEN);
-        runPendingSignalsTasks();
         assertBadgeContains("Click Expand");
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.UNSUPPORTED);
-        runPendingSignalsTasks();
         assertBadgeContains("not supported");
     }
 

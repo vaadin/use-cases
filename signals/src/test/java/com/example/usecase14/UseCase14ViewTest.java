@@ -38,7 +38,6 @@ class UseCase14ViewTest extends SpringBrowserlessTest {
     @Test
     void loadButtonEnabledInitially() {
         navigate(UseCase14View.class);
-        runPendingSignalsTasks();
 
         Button loadButton = findInView(Button.class).all().stream()
                 .filter(b -> "Generate Analytics Report".equals(b.getText()))
@@ -49,7 +48,6 @@ class UseCase14ViewTest extends SpringBrowserlessTest {
     @Test
     void idleStateShownInitially() {
         navigate(UseCase14View.class);
-        runPendingSignalsTasks();
 
         // Idle message should be visible
         assertTrue(findInView(Paragraph.class).all().stream()
@@ -60,7 +58,6 @@ class UseCase14ViewTest extends SpringBrowserlessTest {
     @Test
     void clickLoadButtonTransitionsToLoadingState() {
         navigate(UseCase14View.class);
-        runPendingSignalsTasks();
 
         Button loadButton = findInView(Button.class).all().stream()
                 .filter(b -> "Generate Analytics Report".equals(b.getText()))
@@ -79,7 +76,6 @@ class UseCase14ViewTest extends SpringBrowserlessTest {
     @Test
     void errorCheckboxTogglesSignalValue() {
         navigate(UseCase14View.class);
-        runPendingSignalsTasks();
 
         Checkbox errorCheckbox = findInView(Checkbox.class).all().stream()
                 .filter(c -> "Simulate Error".equals(c.getLabel())).findFirst()

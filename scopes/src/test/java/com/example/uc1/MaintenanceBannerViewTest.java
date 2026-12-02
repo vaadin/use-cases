@@ -40,16 +40,13 @@ class MaintenanceBannerViewTest extends SpringBrowserlessTest {
     @Test
     void publishShowsBannerAndClearHidesIt() {
         navigate(MaintenanceBannerView.class);
-        runPendingSignalsTasks();
 
         test(findInView(TextField.class).single())
                 .setValue("Maintenance at 18:00");
         test(button("Publish to everyone")).click();
-        runPendingSignalsTasks();
         assertEquals("Maintenance at 18:00", banner().getText());
 
         test(button("Clear notice")).click();
-        runPendingSignalsTasks();
         assertTrue(findInView(Div.class).withClassName("maintenance-banner")
                 .all().isEmpty());
     }
@@ -68,14 +65,12 @@ class MaintenanceBannerViewTest extends SpringBrowserlessTest {
                     .setValue("Read-only mode until 9:00");
             alice.test(alice.find(Button.class).withText("Publish to everyone")
                     .single()).click();
-            bob.runPendingSignalsTasks();
             assertEquals("Read-only mode until 9:00", bob.find(Div.class)
                     .withClassName("maintenance-banner").single().getText());
 
             // A brand new session sees the same notice.
             var carol = app.newUser().newWindow();
             carol.navigate(MaintenanceBannerView.class);
-            carol.runPendingSignalsTasks();
             assertEquals("Read-only mode until 9:00", carol.find(Div.class)
                     .withClassName("maintenance-banner").single().getText());
         }

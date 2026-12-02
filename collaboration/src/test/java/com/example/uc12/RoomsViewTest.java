@@ -31,7 +31,6 @@ class RoomsViewTest extends SpringBrowserlessTest {
     @Test
     void aRoomCreatedByOnePeerAppearsForTheOthers() {
         navigate(RoomsView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         find(TextField.class, rig.getPanel(0)).single().setValue("Shipping");
@@ -60,7 +59,6 @@ class RoomsViewTest extends SpringBrowserlessTest {
     @Test
     void messagesAndPresenceBelongToOneRoomOnly() {
         navigate(RoomsView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         test(find(MessageInput.class, rig.getPanel(0)).single())
@@ -101,7 +99,6 @@ class RoomsViewTest extends SpringBrowserlessTest {
     @Test
     void emptyRoomsAreOnlyClosedWhenAsked() {
         navigate(RoomsView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         test(find(MessageInput.class, rig.getPanel(0)).single())

@@ -26,7 +26,6 @@ class ChartExpandViewTest extends SpringBrowserlessTest {
         navigate(ChartExpandView.class);
         FullscreenTestSupport
                 .setFullscreenState(FullscreenState.NOT_FULLSCREEN);
-        runPendingSignalsTasks();
 
         clickExpandOf("Conversion");
         runPendingSignalsTasks();

@@ -55,7 +55,6 @@ class HiddenTabOnlyViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersHeadingAndBadges() {
         navigate(HiddenTabOnlyView.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H1.class).all().stream()
                 .anyMatch(h -> h.getText().equals("UC5 — Only when hidden")));
@@ -72,7 +71,6 @@ class HiddenTabOnlyViewTest extends SpringBrowserlessTest {
         HiddenTabOnlyView view = navigate(HiddenTabOnlyView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
 
         setVisibility(PageVisibility.VISIBLE);
         view.deliver(UI.getCurrent());

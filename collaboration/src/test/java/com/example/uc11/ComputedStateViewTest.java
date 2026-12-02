@@ -32,7 +32,6 @@ class ComputedStateViewTest extends SpringBrowserlessTest {
     @Test
     void claimingATaskUpdatesTheDerivedWorkloadEverywhere() {
         navigate(ComputedStateView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         var claimer = rig.getPanel(0).getPeer();
@@ -52,7 +51,6 @@ class ComputedStateViewTest extends SpringBrowserlessTest {
     @Test
     void onlyTheClaimerCanMoveATaskOn() {
         navigate(ComputedStateView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         assertTrue(text(rig, 1).contains("To do 3 · in progress 1 · done 1"));
@@ -60,7 +58,6 @@ class ComputedStateViewTest extends SpringBrowserlessTest {
 
         test(find(Button.class, rig.getPanel(0)).withText("Claim").all()
                 .getFirst()).click();
-        runPendingSignalsTasks();
         assertTrue(visibleButtons(rig, 1, "Start").isEmpty(),
                 "a task somebody else claimed cannot be started from here");
 
@@ -80,7 +77,6 @@ class ComputedStateViewTest extends SpringBrowserlessTest {
     @Test
     void aClaimThatLostTheRaceLeavesTheTaskWithTheWinner() {
         navigate(ComputedStateView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         // The second browser has not heard of the first claim yet, so its
@@ -101,18 +97,15 @@ class ComputedStateViewTest extends SpringBrowserlessTest {
     @Test
     void aNewUserGivenAReturnedNameDoesNotInheritItsTasks() {
         navigate(ComputedStateView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         var claimer = rig.getPanel(0).getPeer();
         test(visibleButtons(rig, 0, "Claim").getFirst()).click();
-        runPendingSignalsTasks();
 
         // Leaving hands the names back, so coming back gets the same names
         // for new peers.
         navigate(HomeView.class);
         navigate(ComputedStateView.class);
-        runPendingSignalsTasks();
 
         PeerRig again = findInView(PeerRig.class).single();
         var successor = again.getPanel(0).getPeer();

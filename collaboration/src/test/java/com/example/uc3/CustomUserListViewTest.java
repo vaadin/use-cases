@@ -27,14 +27,12 @@ class CustomUserListViewTest extends SpringBrowserlessTest {
     @Test
     void renamingUpdatesTheEntryEverywhereWithoutAddingOne() {
         navigate(CustomUserListView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         int before = rows(rig, 1);
 
         find(TextField.class, rig.getPanel(0)).single()
                 .setValue("Renamed Peer");
-        runPendingSignalsTasks();
 
         assertEquals(before, rows(rig, 1),
                 "a rename is a put on the same key, not a new peer");
@@ -45,7 +43,6 @@ class CustomUserListViewTest extends SpringBrowserlessTest {
     @Test
     void theLogReportsJoiningLeavingAndRenaming() {
         navigate(CustomUserListView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         // Panel 0 was rendered before panel 1 existed, so it saw it arrive.

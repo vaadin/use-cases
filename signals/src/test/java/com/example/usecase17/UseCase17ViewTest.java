@@ -29,7 +29,6 @@ class UseCase17ViewTest extends SpringBrowserlessTest {
     @Test
     void totalPriceIsZeroInitially() {
         navigate(UseCase17View.class);
-        runPendingSignalsTasks();
 
         // Total price formatted as "$0" (using %.0f format)
         Span totalLabel = findInView(Span.class).all().stream()
@@ -42,13 +41,11 @@ class UseCase17ViewTest extends SpringBrowserlessTest {
     @Test
     void selectingCpuUpdatesPrice() {
         navigate(UseCase17View.class);
-        runPendingSignalsTasks();
 
         ComboBox<CPU> cpuSelect = (ComboBox<CPU>) findInView(ComboBox.class)
                 .all().stream().filter(c -> "CPU".equals(c.getLabel()))
                 .findFirst().orElseThrow();
         test(cpuSelect).selectItem("Intel Core i5-14600K");
-        runPendingSignalsTasks();
 
         // Total price should now be $319 (i5-14600K price)
         assertTrue(findInView(Span.class).all().stream()
@@ -59,7 +56,6 @@ class UseCase17ViewTest extends SpringBrowserlessTest {
     @Test
     void socketIncompatibilityReducesCheckCount() {
         navigate(UseCase17View.class);
-        runPendingSignalsTasks();
 
         // Select Intel CPU (LGA1700)
         ComboBox<CPU> cpuSelect = (ComboBox<CPU>) findInView(ComboBox.class)
@@ -73,7 +69,6 @@ class UseCase17ViewTest extends SpringBrowserlessTest {
                 .filter(c -> "Motherboard".equals(c.getLabel())).findFirst()
                 .orElseThrow();
         test(mbSelect).selectItem("ASUS ROG X670E");
-        runPendingSignalsTasks();
 
         // Compatibility count should drop below 13 - find the checks passing
         // span
@@ -87,7 +82,6 @@ class UseCase17ViewTest extends SpringBrowserlessTest {
     @Test
     void powerConsumptionLabelPresent() {
         navigate(UseCase17View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Span.class).all().stream()
                 .anyMatch(s -> "Power Consumption".equals(s.getText())));

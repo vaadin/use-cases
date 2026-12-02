@@ -42,7 +42,6 @@ class PermissionStateViewTest extends SpringBrowserlessTest {
     @Test
     void badgeAndButtonsFollowPermission() {
         navigate(PermissionStateView.class);
-        runPendingSignalsTasks();
 
         // Before the browser reports, nothing can be requested or sent.
         assertBadge("Checking…");

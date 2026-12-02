@@ -25,7 +25,6 @@ class UpdateWhenActiveViewTest extends SpringBrowserlessTest {
     @Test
     void statusBadgeReflectsPageVisibilityChanges() {
         navigate(UpdateWhenActiveView.class);
-        runPendingSignalsTasks();
 
         // Mock UI starts at UNKNOWN; the binding renders the matching label.
         assertBadgeContains("Visibility unknown");

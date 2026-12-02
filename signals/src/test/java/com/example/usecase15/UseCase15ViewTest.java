@@ -38,14 +38,12 @@ class UseCase15ViewTest extends SpringBrowserlessTest {
     @Test
     void instantQueryUpdatesOnTextInput() {
         navigate(UseCase15View.class);
-        runPendingSignalsTasks();
 
         // Type into the search field
         TextField searchField = findInView(TextField.class).all().stream()
                 .filter(f -> "Search Products".equals(f.getLabel())).findFirst()
                 .orElseThrow();
         test(searchField).setValue("laptop");
-        runPendingSignalsTasks();
 
         // The instant value Span should show the typed text
         assertTrue(findInView(Span.class).all().stream()
@@ -56,7 +54,6 @@ class UseCase15ViewTest extends SpringBrowserlessTest {
     @Test
     void keystrokeCounterIncrements() {
         navigate(UseCase15View.class);
-        runPendingSignalsTasks();
 
         // Initially keystroke count should be 0
         assertTrue(findInView(Span.class).all().stream()
@@ -67,7 +64,6 @@ class UseCase15ViewTest extends SpringBrowserlessTest {
                 .filter(f -> "Search Products".equals(f.getLabel())).findFirst()
                 .orElseThrow();
         test(searchField).setValue("a");
-        runPendingSignalsTasks();
 
         // Keystroke count should now be 1
         assertTrue(findInView(Span.class).all().stream()

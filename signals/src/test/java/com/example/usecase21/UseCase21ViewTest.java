@@ -29,7 +29,6 @@ class UseCase21ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersWithButtons() {
         navigate(UseCase21View.class);
-        runPendingSignalsTasks();
 
         // Submit and Cancel buttons (text from i18n signals)
         assertEquals(2, findInView(Button.class).all().size());
@@ -38,7 +37,6 @@ class UseCase21ViewTest extends SpringBrowserlessTest {
     @Test
     void buttonTextsAreEnglishTranslations() {
         navigate(UseCase21View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Button.class).all().stream()
                 .anyMatch(b -> "Submit".equals(b.getText())));
@@ -49,7 +47,6 @@ class UseCase21ViewTest extends SpringBrowserlessTest {
     @Test
     void formFieldLabelsAreEnglishTranslations() {
         navigate(UseCase21View.class);
-        runPendingSignalsTasks();
 
         TextField nameField = findInView(TextField.class).single();
         assertEquals("Name", nameField.getLabel());
@@ -61,7 +58,6 @@ class UseCase21ViewTest extends SpringBrowserlessTest {
     @Test
     void formFieldPlaceholdersAreEnglishTranslations() {
         navigate(UseCase21View.class);
-        runPendingSignalsTasks();
 
         TextField nameField = findInView(TextField.class).single();
         assertEquals("Enter your name", nameField.getPlaceholder());

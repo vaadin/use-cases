@@ -34,11 +34,9 @@ class RecipeViewTest extends SpringBrowserlessTest {
     @Test
     void openingRequestsTheLockAndLeavingReleasesIt() {
         navigate(RecipeView.class);
-        runPendingSignalsTasks();
         assertBadge("Requested — waiting for the browser");
 
         assertEquals(List.of(REQUEST), browser.answerWakeLockCalls());
-        runPendingSignalsTasks();
         assertBadge("Holding — the screen stays on");
 
         navigate(HomeView.class);
@@ -50,7 +48,6 @@ class RecipeViewTest extends SpringBrowserlessTest {
         navigate(RecipeView.class);
 
         simulateAvailability(WakeLockAvailability.UNSUPPORTED);
-        runPendingSignalsTasks();
 
         assertBadge("Not available — needs a supporting browser and HTTPS");
     }
@@ -58,7 +55,6 @@ class RecipeViewTest extends SpringBrowserlessTest {
     @Test
     void nextAndPreviousMoveTheCurrentStep() {
         navigate(RecipeView.class);
-        runPendingSignalsTasks();
         assertEquals(List.of("current", "", "", "", "", ""), stepStates());
 
         test(findInView(Button.class).withText("Next step").single()).click();
@@ -68,7 +64,6 @@ class RecipeViewTest extends SpringBrowserlessTest {
                 stepStates());
 
         test(findInView(Button.class).withText("Previous").single()).click();
-        runPendingSignalsTasks();
         assertEquals(List.of("done", "current", "", "", "", ""), stepStates());
     }
 

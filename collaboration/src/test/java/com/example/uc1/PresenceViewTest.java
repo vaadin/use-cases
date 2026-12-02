@@ -33,7 +33,6 @@ class PresenceViewTest extends SpringBrowserlessTest {
     @Test
     void everyPeerSeesEveryOtherPeer() {
         navigate(PresenceView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         assertEquals(2, rig.getPanels().size());
@@ -61,17 +60,14 @@ class PresenceViewTest extends SpringBrowserlessTest {
     @Test
     void addingAndDisconnectingPeersUpdatesEveryone() {
         navigate(PresenceView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         test(findInView(Button.class).withText("Add user").single()).click();
-        runPendingSignalsTasks();
         assertEquals(3, find(AvatarGroup.class, rig.getPanel(0)).single()
                 .getItems().size(), "the added peer should join the topic");
 
         // Disconnecting detaches that peer's content, which is what leaves.
         rig.getPanel(2).setConnected(false);
-        runPendingSignalsTasks();
         assertEquals(2, find(AvatarGroup.class, rig.getPanel(0)).single()
                 .getItems().size(),
                 "a disconnected peer should leave the topic");
@@ -88,7 +84,6 @@ class PresenceViewTest extends SpringBrowserlessTest {
             var alice = app.newUser().newWindow();
             var bob = app.newUser().newWindow();
             alice.navigate(PresenceView.class);
-            alice.runPendingSignalsTasks();
             PeerRig rig = alice.findInView(PeerRig.class).single();
             assertEquals(2, alice.find(AvatarGroup.class, rig.getPanel(0))
                     .single().getItems().size());
@@ -102,7 +97,6 @@ class PresenceViewTest extends SpringBrowserlessTest {
 
             // Leaving the other browser takes its peers out again.
             bob.navigate(HomeView.class);
-            alice.runPendingSignalsTasks();
             assertEquals(2, alice.find(AvatarGroup.class, rig.getPanel(0))
                     .single().getItems().size());
         }
