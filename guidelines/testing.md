@@ -41,7 +41,8 @@ right before an assertion always sees the current state. Call
 when it reads a component the test already holds, or a value outside the UI
 (a meter, a bean). On a second user's window, call it on that window
 (`alice.runPendingSignalsTasks()`). To wait for background work that has not
-queued its signal work yet, use `runPendingSignalsTasks(timeout)`.
+queued its signal work yet, use
+`runPendingSignalsTasks(500, TimeUnit.MILLISECONDS)`.
 
 Logic that does not need a UI — a status derived from timestamps, a parser, an
 encoder — gets a plain unit test.
