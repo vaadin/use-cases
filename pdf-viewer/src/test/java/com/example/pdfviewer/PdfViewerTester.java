@@ -21,9 +21,9 @@ import com.vaadin.flow.internal.JacksonUtils;
  * <p>
  * {@link #takeScrollToPage()} and {@link #takeDownloads()} read the JavaScript
  * from a capture passed to
- * {@link #PdfViewerTester(PdfViewer, ExecutedJavaScript)}. A test starts it
- * before it navigates, typically in a {@code @BeforeEach} method, so that it
- * also holds the calls sent while the view was navigated to.
+ * {@link #PdfViewerTester(PdfViewer, ExecutedJavaScript)}. A test passes
+ * {@code getExecutedJavaScript()}, the capture of its UI, which also holds the
+ * calls sent while the view was navigated to.
  */
 public class PdfViewerTester extends ComponentTester<PdfViewer> {
 
