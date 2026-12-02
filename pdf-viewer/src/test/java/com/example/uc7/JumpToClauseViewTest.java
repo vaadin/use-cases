@@ -4,11 +4,9 @@ import java.util.List;
 
 import com.example.documents.SampleDocuments;
 import com.example.pdfviewer.PdfViewerTester;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
@@ -22,18 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ViewPackages(classes = JumpToClauseView.class)
 class JumpToClauseViewTest extends SpringBrowserlessTest {
 
-    private ExecutedJavaScript executed;
-
-    @BeforeEach
-    void captureJavaScript() {
-        executed = ExecutedJavaScript.capture();
-    }
-
     @Test
     void eachQuestionOpensThePageOfItsAnswer() {
         navigate(JumpToClauseView.class);
         PdfViewerTester viewer = new PdfViewerTester(
-                findInView(PdfViewer.class).single(), executed);
+                findInView(PdfViewer.class).single(), getExecutedJavaScript());
         ClauseFinder finder = new ClauseFinder(
                 SampleDocuments.serviceAgreement().bytes());
 
