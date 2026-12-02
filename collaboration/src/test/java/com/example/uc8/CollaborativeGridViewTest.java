@@ -33,7 +33,6 @@ class CollaborativeGridViewTest extends SpringBrowserlessTest {
     @Test
     void rowsAddedAndRemovedByOnePeerReachTheOthers() {
         navigate(CollaborativeGridView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         int before = rows(rig, 1);
@@ -52,7 +51,6 @@ class CollaborativeGridViewTest extends SpringBrowserlessTest {
     @Test
     void selectingARowTellsTheOtherPeersWhereYouAre() {
         navigate(CollaborativeGridView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         test(grid(rig, 0)).select(1);
@@ -71,7 +69,6 @@ class CollaborativeGridViewTest extends SpringBrowserlessTest {
     @Test
     void aDisconnectedPeerStopsWatching() {
         navigate(CollaborativeGridView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         test(grid(rig, 0)).select(0);
@@ -94,7 +91,6 @@ class CollaborativeGridViewTest extends SpringBrowserlessTest {
             var bob = app.newUser().newWindow();
             alice.navigate(CollaborativeGridView.class);
             bob.navigate(CollaborativeGridView.class);
-            alice.runPendingSignalsTasks();
             PeerRig alicesRig = alice.findInView(PeerRig.class).single();
             @SuppressWarnings("unchecked")
             Grid<SharedValueSignal<Employee>> alicesGrid = alice

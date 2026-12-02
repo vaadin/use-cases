@@ -59,7 +59,6 @@ class GridSearchLoadingViewTest extends SpringBrowserlessTest {
         completeSearch();
 
         test(findInView(TextField.class).single()).setValue("bakery");
-        runPendingSignalsTasks();
 
         assertLoading(view, true);
         assertEquals(GridSearchLoadingView.MAX_RESULTS, rowCount(view),

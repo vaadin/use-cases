@@ -21,7 +21,6 @@ class ShareThisPageViewTest extends SpringBrowserlessTest {
     @Test
     void shareButtonAndBadgeFollowTheSupportSignal() {
         navigate(ShareThisPageView.class);
-        runPendingSignalsTasks();
 
         // The browserless UI starts at UNKNOWN.
         assertEquals("Detecting…", badge().getText());

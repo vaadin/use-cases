@@ -81,7 +81,6 @@ class ClickToOpenViewTest extends SpringBrowserlessTest {
         assertTrue(findInView(H3.class).all().isEmpty());
 
         browser.click(shown);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H3.class).all().stream().anyMatch(
                 h -> h.getText().equals("Ticket #" + ticket.number())));
@@ -106,7 +105,6 @@ class ClickToOpenViewTest extends SpringBrowserlessTest {
                 .filter(b -> "Open".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(open).click();
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H3.class).all().stream().anyMatch(
                 h -> h.getText().equals("Ticket #" + ticket.number())));

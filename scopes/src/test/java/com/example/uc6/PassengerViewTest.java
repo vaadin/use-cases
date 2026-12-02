@@ -26,7 +26,6 @@ class PassengerViewTest extends SpringBrowserlessTest {
         assertTrue(hasText("No seat picked yet."));
 
         navigate(SeatSelectionView.class);
-        runPendingSignalsTasks();
         test(findInView(Button.class).all().stream()
                 .filter(b -> "A3".equals(b.getText())).findFirst()
                 .orElseThrow()).click();

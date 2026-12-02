@@ -23,7 +23,6 @@ class CopyLinkFallbackViewTest extends SpringBrowserlessTest {
     @Test
     void oneButtonIsShownForEachSupportState() {
         navigate(CopyLinkFallbackView.class);
-        runPendingSignalsTasks();
 
         assertEquals(List.of("Detecting…"), visibleButtons());
 

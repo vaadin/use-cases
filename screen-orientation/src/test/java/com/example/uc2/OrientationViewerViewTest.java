@@ -21,7 +21,6 @@ class OrientationViewerViewTest extends SpringBrowserlessTest {
     @Test
     void readoutsArrowAndBadgeTrackTheOrientation() {
         navigate(OrientationViewerView.class);
-        runPendingSignalsTasks();
 
         assertEquals(List.of("UNKNOWN", "0°", "false", "false"), values());
         assertEquals("Waiting for the browser to report…", badge());

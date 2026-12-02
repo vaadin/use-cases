@@ -36,17 +36,14 @@ class WorkoutTimerViewTest extends SpringBrowserlessTest {
     void lockIsHeldWhileTheTimerRuns() {
         navigate(WorkoutTimerView.class);
         browser.answerWakeLockCalls();
-        runPendingSignalsTasks();
         assertBadge("Released");
 
         test(button("Start")).click();
         assertEquals(List.of(REQUEST), browser.answerWakeLockCalls());
-        runPendingSignalsTasks();
         assertBadge("Holding — the screen stays on between sets");
 
         test(button("Pause")).click();
         assertEquals(List.of(RELEASE), browser.answerWakeLockCalls());
-        runPendingSignalsTasks();
         assertBadge("Released");
     }
 
@@ -57,17 +54,14 @@ class WorkoutTimerViewTest extends SpringBrowserlessTest {
         test(button("Start")).click();
 
         await().pollInSameThread().atMost(Duration.ofSeconds(5)).until(() -> {
-            runPendingSignalsTasks();
             return !"00:30".equals(clock());
         });
 
         test(button("Pause")).click();
         // A tick that was already running may still land.
         Thread.sleep(500);
-        runPendingSignalsTasks();
         String paused = clock();
         Thread.sleep(2000);
-        runPendingSignalsTasks();
         assertEquals(paused, clock(), "no tick should arrive while paused");
     }
 

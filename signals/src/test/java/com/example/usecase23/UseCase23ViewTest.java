@@ -32,7 +32,6 @@ class UseCase23ViewTest extends SpringBrowserlessTest {
     @Test
     void highlightCardsPresent() {
         navigate(UseCase23View.class);
-        runPendingSignalsTasks();
 
         // 4 highlight cards with H2 titles: "Current users", "View events",
         // "Conversion rate", "Custom metric"
@@ -45,7 +44,6 @@ class UseCase23ViewTest extends SpringBrowserlessTest {
     @Test
     void serviceHealthGridRendered() {
         navigate(UseCase23View.class);
-        runPendingSignalsTasks();
 
         // Grid for service health should be present
         assertTrue(findInView(Grid.class).all().size() >= 1);
@@ -54,7 +52,6 @@ class UseCase23ViewTest extends SpringBrowserlessTest {
     @Test
     void highlightCardUpdatesValueOnDataUpdate() {
         navigate(UseCase23View.class);
-        runPendingSignalsTasks();
 
         UseCase23View view = findInView(UseCase23View.class).first();
 
@@ -72,7 +69,6 @@ class UseCase23ViewTest extends SpringBrowserlessTest {
     @Test
     void highlightCardShowsPercentageChangeAfterTwoUpdates() {
         navigate(UseCase23View.class);
-        runPendingSignalsTasks();
 
         UseCase23View view = findInView(UseCase23View.class).first();
 

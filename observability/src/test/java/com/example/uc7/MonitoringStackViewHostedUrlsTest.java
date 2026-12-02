@@ -46,7 +46,6 @@ class MonitoringStackViewHostedUrlsTest extends SpringBrowserlessTest {
     @Test
     void querySourcesOpenPrefilledInPrometheus() {
         navigate(MonitoringStackView.class);
-        runPendingSignalsTasks();
 
         Grid<Row> grid = findInView(Grid.class).single();
         Row p95 = grid.getListDataView().getItems()
@@ -79,7 +78,6 @@ class MonitoringStackViewHostedUrlsTest extends SpringBrowserlessTest {
     @Test
     void apiCallsFollowTheApiUrl() {
         navigate(MonitoringStackView.class);
-        runPendingSignalsTasks();
 
         Grid<Row> grid = findInView(Grid.class).single();
         Row scrape = grid.getListDataView().getItems()

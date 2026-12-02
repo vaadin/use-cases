@@ -55,15 +55,12 @@ class SharedCartViewTest extends SpringBrowserlessTest {
 
             aliceTab.test(aliceTab.find(Button.class).withText("Add Travel mug")
                     .single()).click();
-            aliceTab.runPendingSignalsTasks();
             assertEquals(List.of("Travel mug"), cartItems(aliceTab));
 
             // The other tab of the same session shows the same cart.
-            aliceOtherTab.runPendingSignalsTasks();
             assertEquals(List.of("Travel mug"), cartItems(aliceOtherTab));
 
             // Another user's session has its own, empty cart.
-            bob.runPendingSignalsTasks();
             assertTrue(cartItems(bob).isEmpty());
         }
     }

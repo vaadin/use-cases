@@ -39,19 +39,15 @@ class ShareInviteLinkViewTest extends SpringBrowserlessTest {
     @Test
     void shareNeedsBothSupportAndAGeneratedLink() {
         navigate(ShareInviteLinkView.class);
-        runPendingSignalsTasks();
         assertFalse(button("Share invite").isEnabled(), "UNKNOWN, no link");
 
         WebShareTestSupport.setSupport(WebShareSupport.SUPPORTED);
-        runPendingSignalsTasks();
         assertFalse(button("Share invite").isEnabled(), "SUPPORTED, no link");
 
         click("Generate invite");
-        runPendingSignalsTasks();
         assertTrue(button("Share invite").isEnabled(), "SUPPORTED, link");
 
         WebShareTestSupport.setSupport(WebShareSupport.UNSUPPORTED);
-        runPendingSignalsTasks();
         assertFalse(button("Share invite").isEnabled(), "UNSUPPORTED, link");
     }
 

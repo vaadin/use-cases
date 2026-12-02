@@ -33,7 +33,6 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void startsWithTheFirstEpisodeLoaded() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
 
         Audio audio = findInView(Audio.class).single();
         assertTrue(audio.isControlsVisible());
@@ -46,7 +45,6 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void pickingAnEpisodeSwapsTheSourceAndPlaysIt() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
         MediaTester media = new MediaTester(audio, executed);
         media.takeJavaScript();
@@ -68,7 +66,6 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void endedMovesOnOnlyWhenAutomaticPlaybackIsOn() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
         MediaTester media = new MediaTester(audio, executed);
 
@@ -99,7 +96,6 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void episodeInTheUrlIsLoadedWithoutAutoplay() {
         navigate("uc6/3", PodcastPlaylistView.class);
-        runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
 
         assertEquals(PodcastPlaylistView.EPISODES.get(2).file(),
@@ -113,7 +109,6 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void pickingAnEpisodePutsItInTheUrl() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
 
         episodeButtons().get(1).click();
         runPendingSignalsTasks();

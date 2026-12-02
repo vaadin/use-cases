@@ -45,7 +45,6 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     @Test
     void pauseButtonTogglesPlayback() {
         navigate(BackgroundVideoView.class);
-        runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
                 executed);
         media.takeJavaScript();
@@ -85,7 +84,6 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     @Test
     void pausedClipStaysPausedWhenTheBackgroundChanges() {
         navigate(BackgroundVideoView.class);
-        runPendingSignalsTasks();
         Video video = findInView(Video.class).single();
 
         find(Button.class).withText("Pause background").single().click();

@@ -27,7 +27,6 @@ class SelectionToolbarViewTest extends SpringBrowserlessTest {
     @Test
     void buttonsAreEnabledOnlyWhileTextIsSelected() {
         navigate(SelectionToolbarView.class);
-        runPendingSignalsTasks();
         List<Button> buttons = findInView(Button.class).all();
         assertEquals(4, buttons.size());
         assertTrue(buttons.stream().noneMatch(Button::isEnabled));
@@ -47,7 +46,6 @@ class SelectionToolbarViewTest extends SpringBrowserlessTest {
         navigate(SelectionToolbarView.class);
         TextArea editor = find(TextArea.class).single();
         selectInBrowser(editor, 0, 5);
-        runPendingSignalsTasks();
 
         Optional<Requested> selection = clickAndReadSelection(
                 find(Button.class).withText("UPPERCASE").single(), editor);

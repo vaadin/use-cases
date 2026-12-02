@@ -55,7 +55,6 @@ class NumbersAndCurrencyViewTest extends SpringBrowserlessTest {
         assertEquals(SupportedLocales.GERMAN, view.priceField().getLocale());
 
         UI.getCurrent().setLocale(SupportedLocales.FINNISH);
-        runPendingSignalsTasks();
         assertTrue(totalsContain("Välisumma: 564,05" + NBSP + "€"));
         assertTrue(totalsContain("1" + NBSP + "234" + NBSP + "567"));
     }

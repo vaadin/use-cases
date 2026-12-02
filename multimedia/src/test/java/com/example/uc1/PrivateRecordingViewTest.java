@@ -40,11 +40,9 @@ class PrivateRecordingViewTest extends SpringBrowserlessTest {
     @Test
     void pickingAnotherRecordingReplacesThePlayer() {
         navigate(PrivateRecordingView.class);
-        runPendingSignalsTasks();
         Video first = findInView(Video.class).single();
 
         test(find(Button.class).withText("Sprint 42 review").single()).click();
-        runPendingSignalsTasks();
 
         Video second = findInView(Video.class).single();
         assertNotSame(first, second);
@@ -57,7 +55,6 @@ class PrivateRecordingViewTest extends SpringBrowserlessTest {
     @Test
     void recordingInTheUrlIsSelectedOnEntry() {
         navigate("uc1/sprint-42", PrivateRecordingView.class);
-        runPendingSignalsTasks();
 
         assertTrue(find(Button.class).withText("Sprint 42 review").single()
                 .hasThemeName("primary"));
@@ -68,7 +65,6 @@ class PrivateRecordingViewTest extends SpringBrowserlessTest {
     @Test
     void pickingARecordingPutsItInTheUrl() {
         navigate(PrivateRecordingView.class);
-        runPendingSignalsTasks();
 
         test(find(Button.class).withText("Sprint 42 review").single()).click();
         runPendingSignalsTasks();
