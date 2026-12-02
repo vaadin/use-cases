@@ -10,6 +10,7 @@ import com.vaadin.browserless.SpringBrowserlessApplicationContext;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Video;
 
@@ -51,12 +52,18 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
         PlaybackPositions.current().save(ResumePlaybackView.RECORDING, 40);
         navigate(ResumePlaybackView.class);
         runPendingSignalsTasks();
+        MediaTester media = new MediaTester(findInView(Video.class).single(),
+                getExecutedJavaScript());
         assertStatus("Resuming from 0:40");
+        assertTrue(media.takeJavaScript().stream().anyMatch(
+                js -> js.contains("currentTime") && js.contains("40.0")));
 
         test(find(Button.class).withText("Start over").single()).click();
         runPendingSignalsTasks();
 
         assertStatus("Starting from the beginning");
+        assertTrue(media.takeJavaScript().stream().anyMatch(
+                js -> js.contains("currentTime") && js.contains("[0.0")));
         assertTrue(PlaybackPositions.current().get(ResumePlaybackView.RECORDING)
                 .isEmpty());
     }
@@ -68,12 +75,28 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
         MediaTester media = new MediaTester(findInView(Video.class).single());
 
         media.fire("pause", "element.currentTime", 60.0);
-        media.fire("ended");
+        media.fire("ended", PlaybackState.ENDED);
+        runPendingSignalsTasks();
         // A late, throttled timeupdate must not bring the position back.
         media.fire("timeupdate", "element.currentTime", 60.0);
 
         assertTrue(PlaybackPositions.current().get(ResumePlaybackView.RECORDING)
                 .isEmpty());
+    }
+
+    @Test
+    void playingAgainAfterTheEndSavesThePositionAgain() {
+        navigate(ResumePlaybackView.class);
+        runPendingSignalsTasks();
+        MediaTester media = new MediaTester(findInView(Video.class).single());
+
+        media.fire("ended", PlaybackState.ENDED);
+        runPendingSignalsTasks();
+        media.fire("play", PlaybackState.PLAYING);
+        runPendingSignalsTasks();
+        media.fire("timeupdate", "element.currentTime", 12.0);
+
+        assertEquals(12.0, savedPosition());
     }
 
     @Test

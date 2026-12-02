@@ -11,8 +11,11 @@ impossible or awkward:
 
 The components cover the declarative part well: UC1 (private recording with a
 poster), UC4 (format fallback) and most of UC5 (background video) need nothing
-else. Playing media from the server, observing playback, and serving media
-that is more than one file need a workaround. The workarounds live in
+else. Since vaadin/flow#27158, `Media#play()`, `pause()`, `seek(Duration)`,
+`load()` and `playbackStateSignal()` cover starting, pausing, moving and
+reloading the playback and knowing whether it plays. Observing the position
+and duration, and serving media that is more than one file, still need a
+workaround. The workarounds live in
 [`MissingAPI.java`](src/main/java/com/example/MissingAPI.java) and
 [`HlsDownloadHandler.java`](src/main/java/com/example/HlsDownloadHandler.java).
 
@@ -39,70 +42,46 @@ directory once when the app runs from the packaged jar, and serves it with
 **Suggested API:** `Media#addSource(DownloadHandler, type)` logs a
 development-mode warning when `isRangeRequestsEnabled()` is `false`.
 
-## 2. `setMuted(true)` does not mute a player created from the server
+## 3. No relative seek
 
-**Where it bites:** UC5 / `BackgroundVideoView.java`.
-**Symptom:** `Media#setMuted` only writes the `muted` attribute. That
-attribute is the element's `defaultMuted`; the browser copies it into the
-`muted` property only when the HTML parser creates the element. Flow creates
-the element with `document.createElement` and sets the attribute afterwards,
-so the property stays `false`. Measured in UC5 with only `setAutoplay(true)`
-and `setMuted(true)`: `hasAttribute('muted') === true`, `muted === false`, and
-the video never starts, because autoplay with sound is blocked. For the same
-reason `setMuted(false)` does not unmute a playing video, and `isMuted()` does
-not notice when the user mutes through the controls.
-**Workaround used:** `MissingAPI.setMutedNow(media, muted)` sets the property
-as well as the attribute. With it, UC5 autoplays.
-**Suggested API:** `setMuted` also sets the `muted` property, and keeps the
-attribute for the initial HTML. Ideally the property is synced back, so that
-`isMuted()` reflects the user's choice.
+**Where it bites:** UC7 (±10 s).
+**Symptom:** `Media#play()`, `pause()` and `seek(Duration)` cover starting,
+pausing and moving the playback from the server, also without a click for a
+player the visitor has already started, as UC6 needs for moving on.
+`seek(Duration)` takes an absolute position, though, and the server does not
+know the current one (#4), so "10 seconds back" cannot be expressed.
+**Workaround used:** `MissingAPI.seekBy`.
+**Suggested API:** `Media#seekBy(Duration)`, or a current-time signal that
+`seek` can build on.
 
-## 3. No playback control from the server
+## 4. No playback position or duration on the server
 
-**Where it bites:** UC5 (pause button), UC6 (play the picked episode), UC7
-(own play/pause, ±10 s, chapter jumps), UC8 (start where the user left off).
-**Symptom:** `Media` has no `play()`, `pause()`, `load()` or `currentTime`.
-Each is a line of JavaScript in a JavaScript definition, but every
-application has to know that `play()` returns a promise that rejects when
-autoplay is blocked, and that setting `currentTime` before `loadedmetadata`
-is ignored.
-**Workaround used:** `MissingAPI.play`, `pause`, `load`, `seek`, `seekBy` and
-`startAt`.
-**Suggested API:** `Media#play()` returning a `CompletableFuture<Void>` that
-fails when the browser refuses, `Media#pause()`, `Media#load()`,
-`Media#setCurrentTime(double)` (applied once metadata is available), and
-perhaps `Media#setPlaybackRate(double)` and `Media#setVolume(double)`.
+**Where it bites:** UC4 (which source the browser chose), UC7 (position and
+highlighted chapter), UC8 (saving the position).
+**Symptom:** `Media#playbackStateSignal()` tells whether the player is playing,
+paused or ended, which covers UC6 moving on, UC7's play/pause label and UC8
+forgetting a finished recording. It says nothing about where the playback is,
+how long the recording is, or which source was chosen. Views add raw DOM
+listeners with `addEventData("element.currentTime")` and pick their own
+throttling for `timeupdate`, which fires four times a second.
+**Workaround used:** `MissingAPI.addTimeUpdateListener(media, intervalMillis,
+...)`, `addPauseListener`, `addDurationListener` and
+`addSourceChosenListener`, which feed `ValueSignal`s in the views.
+**Suggested API:** more signals next to `playbackStateSignal()`:
+`currentTimeSignal()` (throttled), `durationSignal()` and `currentSrcSignal()`.
+UC7 would then be pure binding code.
 
-## 4. No media events or playback state on the server
+## 5. Changing the sources of a loaded player needs `load()`
 
-**Where it bites:** UC4 (which source the browser chose), UC6 (`ended` moves
-to the next episode), UC7 (play/pause label, position, highlighted chapter),
-UC8 (saving the position).
-**Symptom:** `Media` tells the server nothing: not that playback started,
-paused, ended or moved, and not the duration. Views add raw DOM listeners with
-`addEventData("element.currentTime")` and pick their own throttling for
-`timeupdate`, which fires four times a second.
-**Workaround used:** `MissingAPI.addPlayingListener`, `addPauseListener`,
-`addEndedListener`, `addTimeUpdateListener(media, intervalMillis, ...)`,
-`addDurationListener` and `addSourceChosenListener`, which feed `ValueSignal`s
-in the views.
-**Suggested API:** signals, in line with Flow's other browser-state APIs:
-`Media#playingSignal()`, `currentTimeSignal()` (throttled), `durationSignal()`,
-`endedSignal()`, `currentSrcSignal()`. Or at least typed listeners
-(`addPlayListener`, `addPauseListener`, `addEndedListener`,
-`addTimeUpdateListener`). UC7 would then be pure binding code.
-
-## 5. Changing the sources of a loaded player does nothing
-
-**Where it bites:** UC1 / `PrivateRecordingView.java`, UC6 /
-`PodcastPlaylistView.java`.
+**Where it bites:** UC1 / `PrivateRecordingView.java`, UC5 /
+`BackgroundVideoView.java`, UC6 / `PodcastPlaylistView.java`.
 **Symptom:** the browser picks a `<source>` once. Removing it and calling
 `Media#addSource(...)` on an attached player updates the DOM, but the old
-media keeps playing until `load()` is called. The HTML specification says so,
-but `addSource` does not mention it, and a playlist or "pick a recording" UI
-hits it straight away.
-**Workaround used:** UC1 builds a new `Video` for each recording; UC6 calls
-`MissingAPI.load(audio)` after swapping the source.
+media keeps playing until `Media#load()` is called. The `load()` Javadoc says
+so, but `addSource` does not, and a playlist or "pick a recording" UI hits it
+straight away.
+**Workaround used:** UC1 builds a new `Video` for each recording; UC5 and UC6
+call `load()` after swapping the source.
 **Suggested API:** call `load()` automatically when the sources of an attached
 player change, or offer `Media#setSources(Source...)` that does. A
 `Media#setSrc(String | DownloadHandler)` shortcut for the common single-source
@@ -180,15 +159,18 @@ add-on would save every application from finding this out.
 **Where it bites:** every view test / `MediaTester.java`.
 **Symptom:** the browserless test kit has no tester for `Video` or `Audio`. A
 test cannot fire `play`, `timeupdate` or `ended` without a `ComponentTester`
-subclass, because `fireDomEvent` is protected. It also cannot see whether the
-server asked for `play()` or `load()` without matching JavaScript text.
-**Workaround used:** `MediaTester` fires events through `fireDomEvent`. The
-test passes its UI's capture (`getExecutedJavaScript()`) to the tester, and
-`takeJavaScript()` returns the calls sent for the element as expression strings,
-which breaks whenever Flow changes how the call is written.
+subclass, because `fireDomEvent` is protected. To move
+`playbackStateSignal()`, the event must carry the state under the key of
+Flow's own event data snippet. A test also cannot see whether the server asked
+for `play()`, `pause()` or `load()` without matching JavaScript text.
+**Workaround used:** `MediaTester` fires events through `fireDomEvent`, with
+the playback state under the key from
+`ElementListenerMap.getEventDataKey(...)`. The test passes its UI's capture
+(`getExecutedJavaScript()`) to the tester, and `takeJavaScript()` returns the
+calls sent for the element as expression strings, which breaks whenever Flow
+changes how the call is written.
 **Suggested API:** `VideoTester` / `AudioTester` in the browserless kit with
 `simulatePlay()`, `simulatePause(double position)`,
 `simulateTimeUpdate(double)`, `simulateEnded()`,
-`simulateMetadata(double duration, String currentSrc)`, and assertions such as
-`isPlayRequested()`. Once the playback API from #3 exists, the tester can
-observe it directly instead of reading JavaScript strings.
+`simulateMetadata(double duration, String currentSrc)`, and assertions such
+as `isPlayRequested()` and `isPauseRequested()`.

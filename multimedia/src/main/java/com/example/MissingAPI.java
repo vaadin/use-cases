@@ -6,7 +6,6 @@ import com.vaadin.flow.component.html.Media;
 import com.vaadin.flow.component.html.Video;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.function.SerializableConsumer;
-import com.vaadin.flow.function.SerializableRunnable;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
@@ -21,13 +20,9 @@ import com.vaadin.flow.shared.Registration;
  * call with the real API once it lands. The {@code API-GAPS.md} entries they
  * stand in for:
  * <ul>
- * <li>#2: {@link #setMutedNow}</li>
- * <li>#3: {@link #play}, {@link #pause}, {@link #seek}, {@link #seekBy},
- * {@link #startAt}</li>
- * <li>#4: {@link #addPlayingListener}, {@link #addPauseListener},
- * {@link #addEndedListener}, {@link #addTimeUpdateListener},
+ * <li>#3: {@link #seekBy}</li>
+ * <li>#4: {@link #addPauseListener}, {@link #addTimeUpdateListener},
  * {@link #addDurationListener}, {@link #addSourceChosenListener}</li>
- * <li>#5: {@link #load}</li>
  * <li>#6: {@link #addTextTrack}, {@link #showTextTrack}</li>
  * <li>#7: {@link #setPlaysInline}</li>
  * </ul>
@@ -35,52 +30,6 @@ import com.vaadin.flow.shared.Registration;
 public final class MissingAPI {
 
     private MissingAPI() {
-    }
-
-    /**
-     * Starts playback, like {@code HTMLMediaElement.play()}. The browser may
-     * refuse, for example when autoplay with sound is blocked; the refusal is
-     * not reported back.
-     *
-     * @param media
-     *            the player
-     */
-    public static void play(Media media) {
-        media.getElement().executeJs(MediaJs.class).play();
-    }
-
-    /**
-     * Pauses playback, like {@code HTMLMediaElement.pause()}.
-     *
-     * @param media
-     *            the player
-     */
-    public static void pause(Media media) {
-        media.getElement().callJsFunction("pause");
-    }
-
-    /**
-     * Makes the player pick up changed {@code <source>} children, like
-     * {@code HTMLMediaElement.load()}. Without this, adding or removing sources
-     * on a player that already chose one has no effect.
-     *
-     * @param media
-     *            the player
-     */
-    public static void load(Media media) {
-        media.getElement().callJsFunction("load");
-    }
-
-    /**
-     * Moves the playhead, like setting {@code HTMLMediaElement.currentTime}.
-     *
-     * @param media
-     *            the player
-     * @param seconds
-     *            the new position in seconds
-     */
-    public static void seek(Media media, double seconds) {
-        media.getElement().executeJs(MediaJs.class).seek(seconds);
     }
 
     /**
@@ -94,35 +43,6 @@ public final class MissingAPI {
      */
     public static void seekBy(Media media, double seconds) {
         media.getElement().executeJs(MediaJs.class).seekBy(seconds);
-    }
-
-    /**
-     * Starts playback at the given position once the metadata has loaded.
-     * Setting {@code currentTime} before that is ignored by the browser.
-     *
-     * @param media
-     *            the player
-     * @param seconds
-     *            the start position in seconds
-     */
-    public static void startAt(Media media, double seconds) {
-        media.getElement().executeJs(MediaJs.class).startAt(seconds);
-    }
-
-    /**
-     * Mutes or unmutes the player right now. {@link Media#setMuted(boolean)}
-     * only sets the {@code muted} attribute, which the browser reads when the
-     * element is created; changing it later does not mute or unmute. This sets
-     * the {@code muted} property too.
-     *
-     * @param media
-     *            the player
-     * @param muted
-     *            {@code true} to mute
-     */
-    public static void setMutedNow(Media media, boolean muted) {
-        media.setMuted(muted);
-        media.getElement().setProperty("muted", muted);
     }
 
     /**
@@ -179,25 +99,6 @@ public final class MissingAPI {
     }
 
     /**
-     * Listens to playback starting and stopping.
-     *
-     * @param media
-     *            the player
-     * @param listener
-     *            receives {@code true} when playback starts and {@code false}
-     *            when it pauses or ends
-     * @return a handle to remove the listener
-     */
-    public static Registration addPlayingListener(Media media,
-            SerializableConsumer<Boolean> listener) {
-        Element element = media.getElement();
-        return Registration.combine(
-                element.addEventListener("play", e -> listener.accept(true)),
-                element.addEventListener("pause", e -> listener.accept(false)),
-                element.addEventListener("ended", e -> listener.accept(false)));
-    }
-
-    /**
      * Listens to playback pausing, with the position it paused at.
      *
      * @param media
@@ -213,21 +114,6 @@ public final class MissingAPI {
                         event -> listener.accept(event.getEventData()
                                 .get("element.currentTime").asDouble()))
                 .addEventData("element.currentTime");
-    }
-
-    /**
-     * Listens to playback reaching the end.
-     *
-     * @param media
-     *            the player
-     * @param listener
-     *            called when the media has played to the end
-     * @return a handle to remove the listener
-     */
-    public static Registration addEndedListener(Media media,
-            SerializableRunnable listener) {
-        return media.getElement().addEventListener("ended",
-                e -> listener.run());
     }
 
     /**
@@ -296,22 +182,9 @@ public final class MissingAPI {
     @JsDefinition
     private interface MediaJs extends JsInvokers {
 
-        @JsExpression("const p = this.play(); if (p) { p.catch(() => {}); }")
-        void play();
-
-        @JsExpression("this.currentTime = $0")
-        void seek(double seconds);
-
         @JsExpression("this.currentTime = Math.max(0, Math.min(this.duration || 0,"
                 + " this.currentTime + $0))")
         void seekBy(double seconds);
-
-        @JsExpression("""
-                const seek = () => { this.currentTime = $0; };
-                if (this.readyState >= 1) { seek(); }
-                else { this.addEventListener('loadedmetadata', seek, { once: true }); }
-                """)
-        void startAt(double seconds);
 
         @JsExpression("""
                 const show = () => {

@@ -12,6 +12,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Audio;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -63,13 +64,15 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         Audio audio = findInView(Audio.class).single();
         MediaTester media = new MediaTester(audio, getExecutedJavaScript());
 
-        media.fire("ended");
+        media.fire("ended", PlaybackState.ENDED);
         runPendingSignalsTasks();
         assertEquals(PodcastPlaylistView.EPISODES.get(1).file(),
                 audio.getSources().get(0).getSrc());
 
+        // The next episode plays, so the state leaves ENDED before it ends.
+        media.fire("play", PlaybackState.PLAYING);
         test(find(Checkbox.class).single()).click();
-        media.fire("ended");
+        media.fire("ended", PlaybackState.ENDED);
         runPendingSignalsTasks();
         assertEquals(PodcastPlaylistView.EPISODES.get(1).file(),
                 audio.getSources().get(0).getSrc());

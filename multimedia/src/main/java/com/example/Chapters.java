@@ -1,5 +1,6 @@
 package com.example;
 
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -41,6 +42,18 @@ public final class Chapters {
             }
         }
         return index;
+    }
+
+    /**
+     * Converts a position in seconds, as the browser reports it, to the
+     * {@link Duration} that {@code Media#seek(Duration)} takes.
+     *
+     * @param seconds
+     *            the position in seconds
+     * @return the position, to the millisecond
+     */
+    public static Duration toDuration(double seconds) {
+        return Duration.ofMillis(Math.round(seconds * 1000));
     }
 
     /**

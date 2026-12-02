@@ -10,6 +10,7 @@ import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Video;
 
@@ -42,15 +43,21 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         Button playPause = find(Button.class).withText("Play").single();
 
         playPause.click();
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("this.play()")));
+        List<String> sent = media.takeJavaScript();
+        assertEquals(1, sent.size(), "expected play(): " + sent);
+        assertTrue(sent.get(0).contains("play()"), sent.toString());
 
         // The label only changes once the browser confirms playback.
-        media.fire("play");
+        media.fire("play", PlaybackState.PLAYING);
         runPendingSignalsTasks();
         assertEquals("Pause", playPause.getText());
 
-        media.fire("pause");
+        playPause.click();
+        List<String> paused = media.takeJavaScript();
+        assertEquals(1, paused.size(), "expected pause(): " + paused);
+        assertTrue(paused.get(0).contains("this.pause()"), paused.toString());
+
+        media.fire("pause", PlaybackState.PAUSED);
         runPendingSignalsTasks();
         assertEquals("Play", playPause.getText());
     }
@@ -82,10 +89,13 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         chapterButtons().get(3).click();
         runPendingSignalsTasks();
 
+        // The seek goes first, so the video does not play from the old
+        // position.
         List<String> js = media.takeJavaScript();
-        assertEquals(2, js.size(), "expected seek then play: " + js);
+        assertEquals(2, js.size(), "expected a seek, then play(): " + js);
         assertTrue(js.get(0).contains("currentTime"), js.toString());
-        assertTrue(js.get(1).contains("play"), js.toString());
+        assertTrue(js.get(0).contains("36.0"), js.toString());
+        assertTrue(js.get(1).contains("play()"), js.toString());
         assertTrue(chapterButtons().get(3).hasClassName("current"));
     }
 
@@ -106,8 +116,8 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         MediaTester media = new MediaTester(findInView(Video.class).single(),
                 getExecutedJavaScript());
 
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("currentTime")));
+        assertTrue(media.takeJavaScript().stream().anyMatch(
+                js -> js.contains("currentTime") && js.contains("23.0")));
         assertTrue(chapterButtons().get(2).hasClassName("current"));
     }
 

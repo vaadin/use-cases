@@ -2,7 +2,7 @@ package com.example.uc6;
 
 import java.util.List;
 
-import com.example.MissingAPI;
+import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -14,6 +14,7 @@ import com.vaadin.flow.component.html.Audio;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -23,6 +24,7 @@ import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteParameters;
+import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
 
 /**
@@ -35,11 +37,13 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * as {@code uc6/2}, so it can be bookmarked and shared; opening such a link
  * loads the episode without starting it.
  * <p>
- * This needs more than the component offers: swapping the {@code <source>} of a
- * player only takes effect after {@code load()}, starting playback needs
- * {@code play()}, and moving on needs the {@code ended} event. Those come from
- * {@link MissingAPI}.
+ * Moving on follows {@link Audio#playbackStateSignal()} reaching
+ * {@link PlaybackState#ENDED}. Swapping the {@code <source>} of a player only
+ * takes effect after {@link Audio#load()}, and the new episode is then started
+ * with {@link Audio#play()}. The browser allows that from a click, and also
+ * without one once the visitor has started the player, as when moving on.
  */
+@UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc6/:episode?", layout = MainLayout.class)
 @PageTitle("UC6 — Podcast playlist")
 @UseCaseDescription("Playing podcast episodes in one player and continuing with the next")
@@ -82,10 +86,12 @@ public class PodcastPlaylistView extends VerticalLayout
         audio.setAriaLabel("Podcast player");
         audio.setWidthFull();
         audio.addSource(EPISODES.get(0).file(), "audio/mpeg");
-        MissingAPI.addEndedListener(audio, () -> {
-            int next = current.peek() + 1;
-            if (autoAdvance.getValue() && next < EPISODES.size()) {
-                playEpisode(next);
+        Signal.effect(audio, () -> {
+            if (audio.playbackStateSignal().get() == PlaybackState.ENDED) {
+                int next = current.peek() + 1;
+                if (autoAdvance.getValue() && next < EPISODES.size()) {
+                    playEpisode(next);
+                }
             }
         });
         add(new Div(nowPlaying, audio, autoAdvance));
@@ -124,7 +130,7 @@ public class PodcastPlaylistView extends VerticalLayout
      */
     void playEpisode(int index) {
         loadEpisode(index);
-        MissingAPI.play(audio);
+        audio.play();
         // beforeEnter sees the episode is already current, so the navigation
         // only updates the URL and neither reloads nor plays it again.
         UI.getCurrent().navigate(PodcastPlaylistView.class,
@@ -135,7 +141,7 @@ public class PodcastPlaylistView extends VerticalLayout
         current.set(index);
         audio.removeAll();
         audio.addSource(EPISODES.get(index).file(), "audio/mpeg");
-        MissingAPI.load(audio);
+        audio.load();
     }
 
     Audio getAudio() {
