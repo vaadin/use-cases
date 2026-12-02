@@ -20,10 +20,9 @@ import com.vaadin.flow.shared.Registration;
  * call with the real API once it lands. The {@code API-GAPS.md} entries they
  * stand in for:
  * <ul>
- * <li>#3: {@link #play}, {@link #seekBy}</li>
+ * <li>#3: {@link #seekBy}</li>
  * <li>#4: {@link #addPauseListener}, {@link #addTimeUpdateListener},
  * {@link #addDurationListener}, {@link #addSourceChosenListener}</li>
- * <li>#5: {@link #load}</li>
  * <li>#6: {@link #addTextTrack}, {@link #showTextTrack}</li>
  * <li>#7: {@link #setPlaysInline}</li>
  * </ul>
@@ -31,33 +30,6 @@ import com.vaadin.flow.shared.Registration;
 public final class MissingAPI {
 
     private MissingAPI() {
-    }
-
-    /**
-     * Starts playback from the server, like {@code HTMLMediaElement.play()},
-     * for when there is no click to bind it to with
-     * {@link Media#onClick(com.vaadin.flow.component.Component)}, such as right
-     * after {@link #load} or when moving on to the next item. The browser may
-     * refuse, for example when autoplay with sound is blocked; the refusal is
-     * not reported back.
-     *
-     * @param media
-     *            the player
-     */
-    public static void play(Media media) {
-        media.getElement().executeJs(MediaJs.class).play();
-    }
-
-    /**
-     * Makes the player pick up changed {@code <source>} children, like
-     * {@code HTMLMediaElement.load()}. Without this, adding or removing sources
-     * on a player that already chose one has no effect.
-     *
-     * @param media
-     *            the player
-     */
-    public static void load(Media media) {
-        media.getElement().callJsFunction("load");
     }
 
     /**
@@ -209,9 +181,6 @@ public final class MissingAPI {
 
     @JsDefinition
     private interface MediaJs extends JsInvokers {
-
-        @JsExpression("const p = this.play(); if (p) { p.catch(() => {}); }")
-        void play();
 
         @JsExpression("this.currentTime = Math.max(0, Math.min(this.duration || 0,"
                 + " this.currentTime + $0))")

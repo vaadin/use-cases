@@ -13,15 +13,15 @@
 
     <properties>
         <!--
-          The playback API on Media (vaadin/flow#27158: Media.onClick(...).play,
-          pause, seek and playbackStateSignal) has not landed in 25.4-SNAPSHOT
-          yet, so this module pins Flow to the feature snapshot while the rest
+          The playback API on Media (vaadin/flow#27158: play, pause, seek, load
+          and playbackStateSignal) is in Flow 25.5 but not in 25.4-SNAPSHOT,
+          so this module pins Flow to 25.5-SNAPSHOT while the rest
           of the repo stays on the baseline 25.4-SNAPSHOT. flow-bom is imported
           first in the parent's dependencyManagement, so this Flow build wins
           over the version transitively pulled by the components/vaadin BOMs.
           The flow-maven-plugin version follows the same property.
         -->
-        <flow.version>25.5.media-playback-control-SNAPSHOT</flow.version>
+        <flow.version>25.5-SNAPSHOT</flow.version>
     </properties>
 
     <dependencies>

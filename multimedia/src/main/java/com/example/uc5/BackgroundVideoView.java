@@ -33,10 +33,10 @@ import com.vaadin.flow.router.Route;
  * that lasts more than five seconds needs a way to pause it (WCAG 2.2.2), so
  * the view adds its own pause button. Its label follows
  * {@link Media#playbackStateSignal()}, so it says "Play background" when the
- * browser blocked the autoplay too. Resuming is bound to the button with
- * {@link Media#onClick(com.vaadin.flow.component.Component)}, so it runs in the
- * browser's own click handler. A select switches between three clips; the new
- * clip only plays after {@code load()}, and keeps the paused state.
+ * browser blocked the autoplay too. The button calls {@link Media#pause()} or
+ * {@link Media#play()}, which the browser allows from a click, and also for a
+ * muted clip. A select switches between three clips; the new clip only plays
+ * after {@link Media#load()}, and keeps the paused state.
  */
 @UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc5", layout = MainLayout.class)
@@ -95,14 +95,13 @@ public class BackgroundVideoView extends VerticalLayout {
         pause.bindText(video.playbackStateSignal()
                 .map(state -> state == PlaybackState.PAUSED ? "Play background"
                         : "Pause background"));
-        // play() on a playing video does nothing, so the bound play only
-        // matters when the clip is paused, and the server pauses it otherwise.
-        Media.onClick(pause).play(video);
         pause.addClickListener(e -> {
             boolean pausing = video.playbackStateSignal()
                     .peek() == PlaybackState.PLAYING;
             if (pausing) {
                 video.pause();
+            } else {
+                video.play();
             }
             // load() starts an autoplay video, so a paused one must lose
             // autoplay to stay paused when the background changes.
@@ -121,6 +120,6 @@ public class BackgroundVideoView extends VerticalLayout {
     private void showBackground(Background background) {
         video.removeAll();
         video.addSource(background.file(), "video/mp4");
-        MissingAPI.load(video);
+        video.load();
     }
 }

@@ -11,11 +11,11 @@ impossible or awkward:
 
 The components cover the declarative part well: UC1 (private recording with a
 poster), UC4 (format fallback) and most of UC5 (background video) need nothing
-else. Since vaadin/flow#27158, `Media#onClick(Component).play(Media)`,
-`pause()`, `seek(Duration)` and `playbackStateSignal()` cover starting,
-pausing and moving the playback and knowing whether it plays. Starting
-playback without a click, observing the position and duration, and serving
-media that is more than one file still need a workaround. The workarounds live in
+else. Since vaadin/flow#27158, `Media#play()`, `pause()`, `seek(Duration)`,
+`load()` and `playbackStateSignal()` cover starting, pausing, moving and
+reloading the playback and knowing whether it plays. Observing the position
+and duration, and serving media that is more than one file, still need a
+workaround. The workarounds live in
 [`MissingAPI.java`](src/main/java/com/example/MissingAPI.java) and
 [`HlsDownloadHandler.java`](src/main/java/com/example/HlsDownloadHandler.java).
 
@@ -42,25 +42,17 @@ directory once when the app runs from the packaged jar, and serves it with
 **Suggested API:** `Media#addSource(DownloadHandler, type)` logs a
 development-mode warning when `isRangeRequestsEnabled()` is `false`.
 
-## 3. No play from the server, and no relative seek
+## 3. No relative seek
 
-**Where it bites:** UC6 (play the picked episode, and the next one when one
-ends), UC7 (±10 s).
-**Symptom:** `Media#onClick(Component).play(Media)` starts the playback inside
-the browser's click handler, which is what lets sound play, and `pause()` and
-`seek(Duration)` work from the server. A click is not always there, though:
-moving on to the next episode when one ends has none, and picking an episode
-swaps the source, whose `load()` stops a playback the click has just started.
-`seek(Duration)` takes an absolute position, and the server does not know the
-current one (#4), so "10 seconds back" cannot be expressed. `load()` is
-missing too (#5).
-**Workaround used:** `MissingAPI.play` after `load()`, also when the state
-turns `ENDED`, and `MissingAPI.seekBy`.
-**Suggested API:** `Media#play()` returning a `CompletableFuture<Void>` that
-fails with the `PlaybackError` that `onClick(...).play(media, onError)`
-already reports when the browser refuses, for muted players and for players
-the visitor has already started, and
-`Media#seekBy(Duration)` or a current-time signal that `seek` can build on.
+**Where it bites:** UC7 (±10 s).
+**Symptom:** `Media#play()`, `pause()` and `seek(Duration)` cover starting,
+pausing and moving the playback from the server, also without a click for a
+player the visitor has already started, as UC6 needs for moving on.
+`seek(Duration)` takes an absolute position, though, and the server does not
+know the current one (#4), so "10 seconds back" cannot be expressed.
+**Workaround used:** `MissingAPI.seekBy`.
+**Suggested API:** `Media#seekBy(Duration)`, or a current-time signal that
+`seek` can build on.
 
 ## 4. No playback position or duration on the server
 
@@ -79,17 +71,17 @@ throttling for `timeupdate`, which fires four times a second.
 `currentTimeSignal()` (throttled), `durationSignal()` and `currentSrcSignal()`.
 UC7 would then be pure binding code.
 
-## 5. Changing the sources of a loaded player does nothing
+## 5. Changing the sources of a loaded player needs `load()`
 
-**Where it bites:** UC1 / `PrivateRecordingView.java`, UC6 /
-`PodcastPlaylistView.java`.
+**Where it bites:** UC1 / `PrivateRecordingView.java`, UC5 /
+`BackgroundVideoView.java`, UC6 / `PodcastPlaylistView.java`.
 **Symptom:** the browser picks a `<source>` once. Removing it and calling
 `Media#addSource(...)` on an attached player updates the DOM, but the old
-media keeps playing until `load()` is called. The HTML specification says so,
-but `addSource` does not mention it, and a playlist or "pick a recording" UI
-hits it straight away.
-**Workaround used:** UC1 builds a new `Video` for each recording; UC6 calls
-`MissingAPI.load(audio)` after swapping the source.
+media keeps playing until `Media#load()` is called. The `load()` Javadoc says
+so, but `addSource` does not, and a playlist or "pick a recording" UI hits it
+straight away.
+**Workaround used:** UC1 builds a new `Video` for each recording; UC5 and UC6
+call `load()` after swapping the source.
 **Suggested API:** call `load()` automatically when the sources of an attached
 player change, or offer `Media#setSources(Source...)` that does. A
 `Media#setSrc(String | DownloadHandler)` shortcut for the common single-source
@@ -169,19 +161,15 @@ add-on would save every application from finding this out.
 test cannot fire `play`, `timeupdate` or `ended` without a `ComponentTester`
 subclass, because `fireDomEvent` is protected. To move
 `playbackStateSignal()`, the event must carry the state under the key of
-Flow's own event data snippet. Clicking a button bound with
-`Media.onClick(...)` does not start the player, since the play runs only in
-the browser. A test also cannot see whether the server asked for `pause()` or
-`load()` without matching JavaScript text.
+Flow's own event data snippet. A test also cannot see whether the server asked
+for `play()`, `pause()` or `load()` without matching JavaScript text.
 **Workaround used:** `MediaTester` fires events through `fireDomEvent`, with
 the playback state under the key from
-`ElementListenerMap.getEventDataKey(...)`. `isPlayBoundTo(component)` looks
-for `MediaBinding`'s play action in the JavaScript sent for the button. The
-test passes its UI's capture (`getExecutedJavaScript()`) to the tester, and
+`ElementListenerMap.getEventDataKey(...)`. The test passes its UI's capture (`getExecutedJavaScript()`) to the tester, and
 `takeJavaScript()` returns the calls sent for the element as expression strings,
 which breaks whenever Flow changes how the call is written.
 **Suggested API:** `VideoTester` / `AudioTester` in the browserless kit with
 `simulatePlay()`, `simulatePause(double position)`,
 `simulateTimeUpdate(double)`, `simulateEnded()`,
-`simulateMetadata(double duration, String currentSrc)`, a click on a bound
-component that plays, and assertions such as `isPauseRequested()`.
+`simulateMetadata(double duration, String currentSrc)`, and assertions such
+as `isPlayRequested()` and `isPauseRequested()`.

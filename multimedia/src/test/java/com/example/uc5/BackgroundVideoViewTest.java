@@ -1,5 +1,7 @@
 package com.example.uc5;
 
+import java.util.List;
+
 import com.example.MediaTester;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -45,7 +47,6 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
 
         Button button = find(Button.class).withText("Pause background")
                 .single();
-        assertTrue(media.isPlayBoundTo(button));
         button.click();
         assertTrue(media.takeJavaScript().stream()
                 .anyMatch(js -> js.contains("this.pause()")));
@@ -56,10 +57,10 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
         runPendingSignalsTasks();
         assertEquals("Play background", button.getText());
 
-        // Playing is started by the browser on click; the server neither
-        // sends play() nor pauses.
         button.click();
-        assertTrue(media.takeJavaScript().isEmpty());
+        List<String> js = media.takeJavaScript();
+        assertEquals(1, js.size(), "expected play(): " + js);
+        assertTrue(js.get(0).contains("play()"), js.toString());
         assertTrue(video.isAutoplay());
 
         media.fire("play", PlaybackState.PLAYING);

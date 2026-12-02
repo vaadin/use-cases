@@ -2,7 +2,6 @@ package com.example.uc6;
 
 import java.util.List;
 
-import com.example.MissingAPI;
 import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
@@ -39,12 +38,10 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * loads the episode without starting it.
  * <p>
  * Moving on follows {@link Audio#playbackStateSignal()} reaching
- * {@link PlaybackState#ENDED}. The rest needs more than the component offers:
- * swapping the {@code <source>} of a player only takes effect after
- * {@code load()}, and that also stops a playback that a click
- * {@link com.vaadin.flow.component.html.Media#onClick bound} to the player has
- * just started, so the new episode is started with a {@code play()} from the
- * server. Both come from {@link MissingAPI}.
+ * {@link PlaybackState#ENDED}. Swapping the {@code <source>} of a player only
+ * takes effect after {@link Audio#load()}, and the new episode is then started
+ * with {@link Audio#play()}. The browser allows that from a click, and also
+ * without one once the visitor has started the player, as when moving on.
  */
 @UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc6/:episode?", layout = MainLayout.class)
@@ -133,7 +130,7 @@ public class PodcastPlaylistView extends VerticalLayout
      */
     void playEpisode(int index) {
         loadEpisode(index);
-        MissingAPI.play(audio);
+        audio.play();
         // beforeEnter sees the episode is already current, so the navigation
         // only updates the URL and neither reloads nor plays it again.
         UI.getCurrent().navigate(PodcastPlaylistView.class,
@@ -144,7 +141,7 @@ public class PodcastPlaylistView extends VerticalLayout
         current.set(index);
         audio.removeAll();
         audio.addSource(EPISODES.get(index).file(), "audio/mpeg");
-        MissingAPI.load(audio);
+        audio.load();
     }
 
     Audio getAudio() {

@@ -42,15 +42,14 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * highlighted as the video runs, and the position is shown next to the
  * controls.
  * <p>
- * Play and the chapter buttons start the video with
- * {@link Media#onClick(com.vaadin.flow.component.Component)}, so the browser
- * starts it inside its own click handler and does not block the sound. Pausing
- * and moving to a chapter are {@link Media#pause()} and
- * {@link Media#seek(Duration)}, and the play/pause label follows
- * {@link Media#playbackStateSignal()}. The component does not report the
- * position or the duration, and cannot skip relative to the current position,
- * so those come from {@link MissingAPI}, with the observed values kept in
- * signals.
+ * Play/pause calls {@link Media#play()} or {@link Media#pause()} from its click
+ * listener, and its label follows {@link Media#playbackStateSignal()}. A
+ * chapter button calls {@link Media#seek(Duration)} and then
+ * {@link Media#play()}, which reach the browser in the same response, so the
+ * video does not play from the old position first. The component does not
+ * report the position or the duration, and cannot skip relative to the current
+ * position, so those come from {@link MissingAPI}, with the observed values
+ * kept in signals.
  * <p>
  * Jumping to a chapter puts its start time in the URL, such as
  * {@code uc7?t=23}, so a link can point at a chapter; opening it starts the
@@ -73,11 +72,10 @@ public class ChapterControlsView extends VerticalLayout
         addClassName("uc7-view");
         add(new H1("UC7 — Chapters & controls"));
         add(new Paragraph("The buttons below are Vaadin components, not the "
-                + "browser's controls. Play and the chapters start the video "
-                + "in the browser's own click handler, so it may play with "
-                + "sound. Pausing, skipping and moving to a chapter are done "
-                + "by the server, and the highlighted chapter follows the "
-                + "playback position reported by the browser."));
+                + "browser's controls. Playing, pausing, skipping and moving "
+                + "to a chapter are done by the server, and the highlighted "
+                + "chapter follows the playback position reported by the "
+                + "browser."));
 
         video.setControlsVisible(false);
         video.setPreload(Media.Preload.METADATA);
@@ -94,13 +92,11 @@ public class ChapterControlsView extends VerticalLayout
         playPause.addThemeVariants(ButtonVariant.PRIMARY);
         playPause.bindText(video.playbackStateSignal().map(
                 state -> state == PlaybackState.PLAYING ? "Pause" : "Play"));
-        // play() on a playing video does nothing, so the bound play only
-        // matters when the video is not playing, and the server pauses it
-        // otherwise.
-        Media.onClick(playPause).play(video);
         playPause.addClickListener(e -> {
             if (video.playbackStateSignal().peek() == PlaybackState.PLAYING) {
                 video.pause();
+            } else {
+                video.play();
             }
         });
         Button back = new Button("−10 s", e -> MissingAPI.seekBy(video, -10));
@@ -122,8 +118,10 @@ public class ChapterControlsView extends VerticalLayout
             Chapter chapter = Chapters.QUARTERLY_REVIEW.get(i);
             Button button = new Button(
                     Chapters.format(chapter.start()) + " · " + chapter.title(),
-                    e -> jumpTo(chapter));
-            Media.onClick(button).play(video);
+                    e -> {
+                        jumpTo(chapter);
+                        video.play();
+                    });
             button.addClassName("chapter");
             button.bindClassName("current", position
                     .map(seconds -> Chapters.indexAt(seconds) == index));
