@@ -183,7 +183,7 @@ test cannot fire `play`, `timeupdate` or `ended` without a `ComponentTester`
 subclass, because `fireDomEvent` is protected. It also cannot see whether the
 server asked for `play()` or `load()` without matching JavaScript text.
 **Workaround used:** `MediaTester` fires events through `fireDomEvent`. The
-test starts an `ExecutedJavaScript` capture before it navigates, and
+test passes its UI's capture (`getExecutedJavaScript()`) to the tester, and
 `takeJavaScript()` returns the calls sent for the element as expression strings,
 which breaks whenever Flow changes how the call is written.
 **Suggested API:** `VideoTester` / `AudioTester` in the browserless kit with
