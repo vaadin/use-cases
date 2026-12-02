@@ -53,8 +53,9 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         assertEquals("Pause", playPause.getText());
 
         playPause.click();
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("this.pause()")));
+        List<String> paused = media.takeJavaScript();
+        assertEquals(1, paused.size(), "expected pause(): " + paused);
+        assertTrue(paused.get(0).contains("this.pause()"), paused.toString());
 
         media.fire("pause", PlaybackState.PAUSED);
         runPendingSignalsTasks();

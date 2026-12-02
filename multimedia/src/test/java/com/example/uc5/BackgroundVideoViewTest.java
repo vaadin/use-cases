@@ -48,8 +48,9 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
         Button button = find(Button.class).withText("Pause background")
                 .single();
         button.click();
-        assertTrue(media.takeJavaScript().stream()
-                .anyMatch(js -> js.contains("this.pause()")));
+        List<String> paused = media.takeJavaScript();
+        assertEquals(1, paused.size(), "expected pause(): " + paused);
+        assertTrue(paused.get(0).contains("this.pause()"), paused.toString());
         assertFalse(video.isAutoplay());
 
         // The label only changes once the browser confirms the pause.

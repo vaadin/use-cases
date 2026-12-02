@@ -165,9 +165,10 @@ Flow's own event data snippet. A test also cannot see whether the server asked
 for `play()`, `pause()` or `load()` without matching JavaScript text.
 **Workaround used:** `MediaTester` fires events through `fireDomEvent`, with
 the playback state under the key from
-`ElementListenerMap.getEventDataKey(...)`. The test passes its UI's capture (`getExecutedJavaScript()`) to the tester, and
-`takeJavaScript()` returns the calls sent for the element as expression strings,
-which breaks whenever Flow changes how the call is written.
+`ElementListenerMap.getEventDataKey(...)`. The test passes its UI's capture
+(`getExecutedJavaScript()`) to the tester, and `takeJavaScript()` returns the
+calls sent for the element as expression strings, which breaks whenever Flow
+changes how the call is written.
 **Suggested API:** `VideoTester` / `AudioTester` in the browserless kit with
 `simulatePlay()`, `simulatePause(double position)`,
 `simulateTimeUpdate(double)`, `simulateEnded()`,
