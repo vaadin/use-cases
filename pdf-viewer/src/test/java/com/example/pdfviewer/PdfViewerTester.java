@@ -1,6 +1,8 @@
 package com.example.pdfviewer;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.node.ObjectNode;
@@ -28,7 +30,7 @@ import com.vaadin.flow.internal.JacksonUtils;
 public class PdfViewerTester extends ComponentTester<PdfViewer> {
 
     private final @Nullable ExecutedJavaScript executed;
-    private int read;
+    private final Map<String, Integer> read = new HashMap<>();
 
     /**
      * Creates a tester that only simulates the browser side.
@@ -82,8 +84,7 @@ public class PdfViewerTester extends ComponentTester<PdfViewer> {
 
     /**
      * Takes the pages the server asked the viewer to scroll to with
-     * {@link PdfViewer#scrollToPage(int)} since the last call, in order. Other
-     * calls sent to the viewer are dropped.
+     * {@link PdfViewer#scrollToPage(int)} since the last call, in order.
      *
      * @return the pages
      */
@@ -94,8 +95,7 @@ public class PdfViewerTester extends ComponentTester<PdfViewer> {
 
     /**
      * Takes the number of times the server asked the viewer to download the
-     * document with {@link PdfViewer#download()} since the last call. Other
-     * calls sent to the viewer are dropped.
+     * document with {@link PdfViewer#download()} since the last call.
      *
      * @return the number of downloads
      */
@@ -105,24 +105,18 @@ public class PdfViewerTester extends ComponentTester<PdfViewer> {
 
     /**
      * Takes the arguments of each call of a function of the web component sent
-     * with {@code callJsFunction}, and drops the other calls sent to the
-     * viewer.
+     * with {@code callJsFunction} since the last time this function's calls
+     * were taken.
      */
     private List<List<Object>> takeCalls(String function) {
         if (executed == null) {
             throw new IllegalStateException(
                     "Create the tester with a capture to read its JavaScript");
         }
-        List<ExecutedJavaScript.Execution> all = executed.getExecutions();
-        List<ExecutedJavaScript.Execution> sent = all.subList(read, all.size())
-                .stream().filter(execution -> execution.getElement()
-                        .equals(getComponent().getElement()))
-                .toList();
-        read = all.size();
-        return sent.stream().map(ExecutedJavaScript.Execution::getParameters)
-                .filter(parameters -> parameters.contains(function))
-                .map(parameters -> parameters.subList(
-                        parameters.indexOf(function) + 1, parameters.size()))
-                .toList();
+        List<List<Object>> calls = executed.getFunctionCalls(getComponent(),
+                function);
+        int from = read.getOrDefault(function, 0);
+        read.put(function, calls.size());
+        return calls.subList(from, calls.size());
     }
 }
