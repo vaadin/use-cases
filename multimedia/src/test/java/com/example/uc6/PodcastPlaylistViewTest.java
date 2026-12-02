@@ -3,11 +3,9 @@ package com.example.uc6;
 import java.util.List;
 
 import com.example.MediaTester;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.UI;
@@ -23,13 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 @ViewPackages(classes = PodcastPlaylistView.class)
 class PodcastPlaylistViewTest extends SpringBrowserlessTest {
-
-    private ExecutedJavaScript executed;
-
-    @BeforeEach
-    void captureJavaScript() {
-        executed = ExecutedJavaScript.capture();
-    }
 
     @Test
     void startsWithTheFirstEpisodeLoaded() {
@@ -49,7 +40,7 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         navigate(PodcastPlaylistView.class);
         runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
-        MediaTester media = new MediaTester(audio, executed);
+        MediaTester media = new MediaTester(audio, getExecutedJavaScript());
         media.takeJavaScript();
 
         episodeButtons().get(2).click();
@@ -71,7 +62,7 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         navigate(PodcastPlaylistView.class);
         runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
-        MediaTester media = new MediaTester(audio, executed);
+        MediaTester media = new MediaTester(audio, getExecutedJavaScript());
 
         media.fire("ended", PlaybackState.ENDED);
         runPendingSignalsTasks();
@@ -109,8 +100,9 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
                 audio.getSources().get(0).getSrc());
         assertTrue(episodeButtons().get(2).hasClassName("current"));
         // Browsers block autoplay on page load; the user presses play.
-        assertTrue(new MediaTester(audio, executed).takeJavaScript().stream()
-                .noneMatch(js -> js.contains("play()")));
+        assertTrue(
+                new MediaTester(audio, getExecutedJavaScript()).takeJavaScript()
+                        .stream().noneMatch(js -> js.contains("play()")));
     }
 
     @Test

@@ -177,7 +177,7 @@ the browser. A test also cannot see whether the server asked for `pause()` or
 the playback state under the key from
 `ElementListenerMap.getEventDataKey(...)`. `isPlayBoundTo(component)` looks
 for `MediaBinding`'s play action in the JavaScript sent for the button. The
-test starts an `ExecutedJavaScript` capture before it navigates, and
+test passes its UI's capture (`getExecutedJavaScript()`) to the tester, and
 `takeJavaScript()` returns the calls sent for the element as expression strings,
 which breaks whenever Flow changes how the call is written.
 **Suggested API:** `VideoTester` / `AudioTester` in the browserless kit with

@@ -1,11 +1,9 @@
 package com.example.uc5;
 
 import com.example.MediaTester;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
@@ -20,13 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 @ViewPackages(classes = BackgroundVideoView.class)
 class BackgroundVideoViewTest extends SpringBrowserlessTest {
-
-    private ExecutedJavaScript executed;
-
-    @BeforeEach
-    void captureJavaScript() {
-        executed = ExecutedJavaScript.capture();
-    }
 
     @Test
     void clipAutoplaysMutedInALoopWithoutControls() {
@@ -47,7 +38,7 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     void pauseButtonTogglesPlayback() {
         navigate(BackgroundVideoView.class);
         Video video = findInView(Video.class).single();
-        MediaTester media = new MediaTester(video, executed);
+        MediaTester media = new MediaTester(video, getExecutedJavaScript());
         media.fire("play", PlaybackState.PLAYING);
         runPendingSignalsTasks();
         media.takeJavaScript();
@@ -91,7 +82,7 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     void selectSwitchesAndReloadsTheClip() {
         navigate(BackgroundVideoView.class);
         Video video = findInView(Video.class).single();
-        MediaTester media = new MediaTester(video, executed);
+        MediaTester media = new MediaTester(video, getExecutedJavaScript());
         media.takeJavaScript();
 
         var sunset = BackgroundVideoView.BACKGROUNDS.get(1);

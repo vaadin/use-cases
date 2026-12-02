@@ -24,9 +24,9 @@ import com.vaadin.flow.js.JsSnippets;
  * media simulator in the test kit; see {@code API-GAPS.md #10}.
  * <p>
  * {@link #takeJavaScript()} reads the JavaScript from a capture passed to
- * {@link #MediaTester(Media, ExecutedJavaScript)}. A test starts it before it
- * navigates, typically in a {@code @BeforeEach} method, so that it also holds
- * the calls sent while the view was navigated to.
+ * {@link #MediaTester(Media, ExecutedJavaScript)}. A test passes
+ * {@code getExecutedJavaScript()}, the capture of its UI, which also holds the
+ * calls sent while the view was navigated to.
  */
 public class MediaTester extends ComponentTester<Media> {
 

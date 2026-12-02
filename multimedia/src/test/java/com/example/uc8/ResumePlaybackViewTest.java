@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessApplicationContext;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
@@ -51,11 +50,10 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
     @Test
     void startOverForgetsThePosition() {
         PlaybackPositions.current().save(ResumePlaybackView.RECORDING, 40);
-        ExecutedJavaScript executed = ExecutedJavaScript.capture();
         navigate(ResumePlaybackView.class);
         runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
-                executed);
+                getExecutedJavaScript());
         assertStatus("Resuming from 0:40");
         assertTrue(media.takeJavaScript().stream().anyMatch(
                 js -> js.contains("currentTime") && js.contains("40.0")));

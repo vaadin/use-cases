@@ -3,11 +3,9 @@ package com.example.uc7;
 import java.util.List;
 
 import com.example.MediaTester;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.UI;
@@ -23,13 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 @ViewPackages(classes = ChapterControlsView.class)
 class ChapterControlsViewTest extends SpringBrowserlessTest {
-
-    private ExecutedJavaScript executed;
-
-    @BeforeEach
-    void captureJavaScript() {
-        executed = ExecutedJavaScript.capture();
-    }
 
     @Test
     void usesOwnControlsInsteadOfTheBrowsers() {
@@ -47,7 +38,7 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         navigate(ChapterControlsView.class);
         runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
-                executed);
+                getExecutedJavaScript());
         media.takeJavaScript();
         Button playPause = find(Button.class).withText("Play").single();
         assertTrue(media.isPlayBoundTo(playPause));
@@ -75,7 +66,7 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         navigate(ChapterControlsView.class);
         runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
-                executed);
+                getExecutedJavaScript());
 
         media.fire("loadedmetadata", "element.duration", 60);
         media.fire("timeupdate", "element.currentTime", 31.5);
@@ -91,7 +82,7 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         navigate(ChapterControlsView.class);
         runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
-                executed);
+                getExecutedJavaScript());
         media.takeJavaScript();
 
         assertTrue(media.isPlayBoundTo(chapterButtons().get(3)));
@@ -121,7 +112,7 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         navigate("uc7?t=23", ChapterControlsView.class);
         runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
-                executed);
+                getExecutedJavaScript());
 
         assertTrue(media.takeJavaScript().stream().anyMatch(
                 js -> js.contains("currentTime") && js.contains("23.0")));

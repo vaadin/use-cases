@@ -8,11 +8,12 @@ says how, as a reference for the API.
 
 The Flow component is `com.vaadin.flow.component.pdfviewer.PdfViewer`, behind
 the `pdfViewerComponent` feature flag. It loads the `@vaadin/pdf-viewer`
-web component 25.4.0-alpha6. Its API: `setSrc(DownloadHandler)` /
+web component 25.4.0-rc1. Its API: `setSrc(DownloadHandler)` /
 `setSrc(String)`, `getPage()`, `pageSignal()` and `scrollToPage(int)`,
 `getPageCount()` and `pageCountSignal()`, `setZoom(Zoom)` (`PAGE_WIDTH`,
 `PAGE_FIT`, `Zoom.of(double)`), `setHeaderVisible(boolean)`,
-`setHeaderTitle(String)` and `setToolbarCollapsed(boolean)`,
+`setHeaderTitle(String)`, `setToolbarVisible(boolean)` and
+`setToolbarCollapsible(boolean)`,
 `getToolbarActions()` for the application's own controls, a download button
 (`setDownloadButtonVisible(boolean)`, `setFileName(String)`, `download()`),
 `setI18n(PdfViewerI18n)`, and listeners for page, zoom and toolbar changes,
@@ -84,9 +85,9 @@ languages, picked from the UI's locale by the Flow component, with
 JavaScript call that changes nothing on the server.
 **Workaround used:** `PdfViewerTester` (test sources) fires the DOM events
 with the data the Flow component reads, and simulates the user's page change
-with `setPropertyAsUser`. The test starts an `ExecutedJavaScript` capture
-before it navigates, and the tester reads the pages the view scrolled to from
-the calls it holds.
+with `setPropertyAsUser`. The test passes its UI's capture
+(`getExecutedJavaScript()`) to the tester, which reads the pages the view
+scrolled to from the calls it holds.
 **Suggested API:** a `PdfViewerTester` in browserless-test, with
 `load(int pageCount, String title)`, `fail(DocumentErrorReason)` and
 `scrollTo(int page)`, that also applies `scrollToPage(int)` to `getPage()`.
@@ -217,22 +218,6 @@ pages, which the application knows because it generated the guide.
 `outline` the server can read after `document-load`, so an application can
 build its own navigation for documents it did not write. The VCF add-on's
 sidebar has both an outline and thumbnails.
-
-## 15. The toolbar can not be hidden
-
-**Where it bites:** UC14 / `PresentResultsView.java`
-**Symptom:** an application that has its own controls for the viewer wants it
-to show only the pages. `setHeaderVisible(false)` hides the header, but then
-the toolbar is always shown: `setToolbarCollapsed(true)` only collapses it
-while the header is visible (`vaadin-pdf-viewer-toolbar-mixin.js`). So either
-the header or the toolbar stays.
-**Workaround used:** the view hides the header with `setHeaderVisible(false)`
-and the toolbar with `::part(toolbar) { display: none; }` in `uc14.css`. The
-`toolbar` part is documented for styling, but hiding it is not a documented
-use; the viewer's keyboard shortcuts for the pages still work.
-**Suggested API:** `setToolbarVisible(boolean)` (a `toolbarHidden` property),
-independent of the header, so the application can drive the viewer with
-`scrollToPage(int)`, `setZoom(Zoom)` and `download()` from its own controls.
 
 ## 16. A file can only be shown once it is uploaded
 
