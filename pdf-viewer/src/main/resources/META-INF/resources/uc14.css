@@ -3,12 +3,6 @@
     height: 65vh;
 }
 
-/* setHeaderVisible(false) shows the toolbar for good, and there is no API to
-   hide it (API-GAPS.md #15). */
-.uc14-viewer::part(toolbar) {
-    display: none;
-}
-
 .uc14-bar {
     display: flex;
     align-items: center;
