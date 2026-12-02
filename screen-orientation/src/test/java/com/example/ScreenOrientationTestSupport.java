@@ -27,7 +27,6 @@ import com.vaadin.flow.internal.JacksonUtils;
 public final class ScreenOrientationTestSupport {
 
     private final ExecutedJavaScript executed;
-    private int read;
 
     private ScreenOrientationTestSupport(UI ui) {
         this.executed = ExecutedJavaScript.capture(ui);
@@ -79,16 +78,13 @@ public final class ScreenOrientationTestSupport {
      * order the view sent them.
      */
     public List<PendingLock> pendingLocks() {
-        List<ExecutedJavaScript.Execution> sent = executed.getExecutions();
-        List<PendingLock> locks = sent.subList(read, sent.size()).stream()
-                .flatMap(execution -> execution.getJsCall().filter(call -> call
-                        .definitionType() == ScreenOrientation.ScreenOrientationJs.class
-                        && call.methodName().equals("lock"))
-                        .map(call -> new PendingLock(
-                                (String) call.arguments().get(0), execution))
-                        .stream())
+        List<PendingLock> locks = executed.getExecutions(
+                ScreenOrientation.ScreenOrientationJs.class, js -> js.lock(""))
+                .stream()
+                .map(execution -> new PendingLock((String) execution.getJsCall()
+                        .orElseThrow().arguments().getFirst(), execution))
                 .toList();
-        read = sent.size();
+        executed.clear();
         return locks;
     }
 }
