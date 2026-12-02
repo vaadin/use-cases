@@ -76,9 +76,13 @@ class PresentResultsViewTest extends SpringBrowserlessTest {
         assertFalse(downloadButton().isEnabled());
 
         viewer.load(5, "Q3 2026 Results");
+        test(button("Next")).click();
         test(downloadButton()).click();
 
+        // Taking the page changes must leave the download to be taken
+        assertEquals(List.of(2), viewer.takeScrollToPage());
         assertEquals(1, viewer.takeDownloads());
+        assertEquals(List.of(), viewer.takeScrollToPage());
     }
 
     private Button downloadButton() {
