@@ -295,17 +295,31 @@ class ApplicationHealthViewTest extends SpringBrowserlessTest {
     }
 
     @Test
-    void flushingClientMetricsIsSafeWithoutABrowser() {
-        // The flush asks the browser collector to POST its buffer via
-        // executeJs; with no browser the click must be a no-op that leaves the
-        // view intact rather than throwing.
+    void flushingClientMetricsRefreshesTheReadoutOnceTheBrowserHasPosted() {
         navigate(ApplicationHealthView.class);
         loadCatalog();
+        long before = clientErrors();
 
+        // The browser collector POSTs its buffer, here a JavaScript error, and
+        // only then answers the flush. Until it answers, the readout must not
+        // claim anything new.
+        registry.counter("vaadin.client.errors").increment();
         test(findInView(Button.class).id("flush-client")).click();
-
+        assertEquals(before, clientErrors(),
+                "the readout refreshes only once the browser has flushed");
         assertTrue(findInView(Span.class).id("connection-status").getText()
                 .contains("refreshes this session"));
+
+        getExecutedJavaScript().getExecutions().stream()
+                .filter(execution -> execution.getJsCall()
+                        .filter(call -> call.definitionType().getSimpleName()
+                                .equals("CollectorJs")
+                                && call.methodName().equals("flush"))
+                        .isPresent())
+                .findFirst().orElseThrow().resolve(null);
+
+        assertEquals(before + 1, clientErrors(),
+                "the flushed JavaScript error should show once it is posted");
     }
 
     @Test
@@ -324,6 +338,15 @@ class ApplicationHealthViewTest extends SpringBrowserlessTest {
 
     private void loadCatalog() {
         test(findInView(Button.class).id("load-catalog")).click();
+    }
+
+    /** The JavaScript errors the readout shows, 0 while it shows none. */
+    private long clientErrors() {
+        String value = cell(findInView(Table.class).id("vital-signs")
+                .getBodyRows().stream()
+                .filter(row -> "vaadin.client.errors".equals(cell(row, 0)))
+                .findFirst().orElseThrow(), 3);
+        return "—".equals(value) ? 0 : Long.parseLong(value);
     }
 
     private void openAllSteps() {
