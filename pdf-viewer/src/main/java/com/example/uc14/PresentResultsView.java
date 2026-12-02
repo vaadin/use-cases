@@ -2,7 +2,6 @@ package com.example.uc14;
 
 import com.example.common.UseCaseDescription;
 import com.example.documents.SampleDocuments;
-import com.example.views.ApiGap;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.button.Button;
@@ -32,9 +31,9 @@ import com.vaadin.flow.signals.Signal;
  * {@link PdfViewer#scrollToPage(int)} and {@link PdfViewer#download()}, so it
  * also follows when the presenter scrolls the pages.
  * <p>
- * {@link PdfViewer#setHeaderVisible(boolean)} hides the header, but then the
- * viewer always shows its toolbar: there is no API to hide it (API-GAPS.md
- * #15). The view hides it with the {@code toolbar} part in {@code uc14.css}.
+ * The view hides the viewer's header and toolbar with
+ * {@link PdfViewer#setHeaderVisible(boolean)} and
+ * {@link PdfViewer#setToolbarVisible(boolean)}.
  */
 @Route(value = "uc14", layout = MainLayout.class)
 @PageTitle("UC14 — Present the results")
@@ -55,6 +54,7 @@ public class PresentResultsView extends VerticalLayout {
 
         viewer.addClassName("uc14-viewer");
         viewer.setHeaderVisible(false);
+        viewer.setToolbarVisible(false);
         viewer.setZoom(Zoom.PAGE_FIT);
         viewer.setSrc(SampleDocuments.quarterlyResults().handler());
 
@@ -82,7 +82,5 @@ public class PresentResultsView extends VerticalLayout {
         Div bar = new Div(previous, position, next, download);
         bar.addClassName("uc14-bar");
         add(viewer, bar);
-        add(ApiGap.note(15, "the viewer can hide its header but not its "
-                + "toolbar. The view hides it with CSS."));
     }
 }

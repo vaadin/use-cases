@@ -31,11 +31,12 @@ class PresentResultsViewTest extends SpringBrowserlessTest {
     }
 
     @Test
-    void theViewerShowsTheSlidesFittedWithoutItsHeader() {
+    void theViewerShowsOnlyTheSlidesFitted() {
         navigate(PresentResultsView.class);
         PdfViewer viewer = findInView(PdfViewer.class).single();
 
         assertFalse(viewer.isHeaderVisible());
+        assertFalse(viewer.isToolbarVisible());
         assertEquals(Zoom.PAGE_FIT, viewer.getZoom());
         assertTrue(viewer.getSrc().endsWith("q3-2026-results.pdf"),
                 viewer.getSrc());
