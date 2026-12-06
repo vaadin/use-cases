@@ -46,10 +46,8 @@ import com.vaadin.flow.router.Route;
  * <p>
  * The opposite of UC5: the user filters, sorts, reorders and hides columns of
  * an orders grid, clicks Copy table, and pastes into a spreadsheet, a document
- * or an email with the rows and columns intact. The copy holds an HTML {@code 
- * 
-<table>
- * } and tab-separated text, the formats UC5 reads, with the visible columns in
+ * or an email with the rows and columns intact. The copy holds an HTML table
+ * and tab-separated text, the formats UC5 reads, with the visible columns in
  * their current order, their header texts, and every matching row in the
  * current sort order — not only the rows the grid has loaded. A second button
  * copies only the selected rows.
@@ -141,7 +139,8 @@ public class CopyWholeGridView extends VerticalLayout {
                 + "browser before you click: it is sent again each time "
                 + "the filter, the sort order, the columns or the selection "
                 + "change. When more orders match, Copy table is disabled "
-                + "until the filter narrows them down. Ctrl+C / Cmd+C on the "
+                + "until the filter narrows them down, and the same limit "
+                + "applies to the selected rows. Ctrl+C / Cmd+C on the "
                 + "grid does not copy rows."));
 
         configureGrid();
@@ -241,7 +240,10 @@ public class CopyWholeGridView extends VerticalLayout {
 
     private void updateAllCopy() {
         int count = Orders.count(filter.getValue());
-        if (count == 0) {
+        if (visibleColumns().isEmpty()) {
+            allRows = null;
+            summary.setText("Show at least one column to copy.");
+        } else if (count == 0) {
             allRows = null;
             summary.setText("No orders match the filter.");
         } else if (count > MAX_ROWS) {
@@ -267,11 +269,19 @@ public class CopyWholeGridView extends VerticalLayout {
     private void updateSelectedCopy() {
         List<Order> selected = new ArrayList<>(grid.getSelectedItems());
         selected.sort(Orders.comparator(sortOrders()));
-        selectedRows = selected.isEmpty() || selected.size() > MAX_ROWS ? null
-                : table(selected.stream());
-        String label = selected.isEmpty() ? "Copy selected rows"
-                : String.format(Locale.US, "Copy %,d selected %s",
-                        selected.size(), selected.size() == 1 ? "row" : "rows");
+        boolean copyable = !selected.isEmpty() && selected.size() <= MAX_ROWS
+                && !visibleColumns().isEmpty();
+        selectedRows = copyable ? table(selected.stream()) : null;
+        String label;
+        if (selected.isEmpty()) {
+            label = "Copy selected rows";
+        } else if (selected.size() > MAX_ROWS) {
+            label = String.format(Locale.US,
+                    "Select %,d rows or fewer to copy them", MAX_ROWS);
+        } else {
+            label = String.format(Locale.US, "Copy %,d selected %s",
+                    selected.size(), selected.size() == 1 ? "row" : "rows");
+        }
         copySelected = replaceCopyButton(copySelected, label, selectedRows);
     }
 

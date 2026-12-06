@@ -9,8 +9,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
+import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.grid.ColumnReorderEvent;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridSortOrder;
 import com.vaadin.flow.component.notification.Notification;
@@ -43,10 +45,14 @@ class CopyWholeGridViewTest extends SpringBrowserlessTest {
         test(view.filter).setValue("initech");
         view.grid.sort(GridSortOrder.desc(column(view, "total")).build());
         test(columnToggle("Product")).click();
-        view.grid.setColumnOrder(column(view, "customer"),
-                column(view, "total"), column(view, "number"),
-                column(view, "product"), column(view, "quantity"),
-                column(view, "status"), column(view, "ordered"));
+        // A drag in the browser: the grid's own column order stays as it
+        // was, only the event carries the order the user sees.
+        ComponentUtil.fireEvent(view.grid, new ColumnReorderEvent<>(view.grid,
+                true,
+                List.of(column(view, "customer"), column(view, "total"),
+                        column(view, "number"), column(view, "product"),
+                        column(view, "quantity"), column(view, "status"),
+                        column(view, "ordered"))));
 
         CopyTable copy = view.allRows;
         assertNotNull(copy);
@@ -74,6 +80,21 @@ class CopyWholeGridViewTest extends SpringBrowserlessTest {
                 "the button bound to the old content must be gone");
         assertEquals("Copy table copies " + copy.rows().size() + " rows.",
                 view.summary.getText());
+    }
+
+    @Test
+    void nothingToCopyDisablesTheCopyButtons() {
+        CopyWholeGridView view = navigate(CopyWholeGridView.class);
+
+        assertNull(view.selectedRows);
+        assertFalse(view.copySelected.isEnabled());
+        assertEquals("Copy selected rows", view.copySelected.getText());
+
+        test(view.filter).setValue("no such order");
+
+        assertNull(view.allRows);
+        assertFalse(view.copyAll.isEnabled());
+        assertEquals("No orders match the filter.", view.summary.getText());
     }
 
     @Test

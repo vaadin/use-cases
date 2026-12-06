@@ -7,12 +7,9 @@ import org.jsoup.nodes.Entities;
 
 /**
  * A grid's headers and rows as text, in the two formats the clipboard carries a
- * table in: an HTML {@code 
- * 
-<table>
- * } for spreadsheets, documents and mail clients, and tab-separated text for
- * plain-text targets. These are the same two formats UC5 reads when a table is
- * pasted.
+ * table in: an HTML table for spreadsheets, documents and mail clients, and
+ * tab-separated text for plain-text targets. These are the same two formats UC5
+ * reads when a table is pasted.
  *
  * @param headers
  *            one header text per column
@@ -22,9 +19,7 @@ import org.jsoup.nodes.Entities;
 record CopyTable(List<String> headers, List<List<String>> rows) {
 
     /**
-     * The table as HTML, with the headers as {@code 
-     * 
-    <th>} cells.
+     * The table as HTML, with the headers as header cells.
      */
     String html() {
         StringBuilder html = new StringBuilder("<table><thead><tr>");

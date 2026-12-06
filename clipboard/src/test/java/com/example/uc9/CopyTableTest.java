@@ -22,7 +22,7 @@ class CopyTableTest {
     }
 
     @Test
-    void tsvPutsTheHeadersFirstAndKeepsTabsAndLineBreaksInsideACell() {
+    void tsvPutsTheHeadersFirstAndTurnsTabsAndLineBreaksIntoSpaces() {
         assertEquals("Customer\tNote\n" + "Smith & Sons\t<b>urgent</b>\n"
                 + "Initech\tline one line two", table.tsv());
     }
