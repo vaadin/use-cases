@@ -54,7 +54,7 @@ Upstream: https://github.com/vaadin/web-components/issues/1559
 
 **Where it bites:** UC6 / `DeferredSectionsView.java`
 **Symptom:** tabs and `Details` have server-side events that make lazy building easy, but a section further down the page has no event for "scrolled into view". `Component` and `Element` have no viewport listener or signal. Deferring a heavy chart or table until the user scrolls to it needs an `IntersectionObserver` written in JavaScript.
-**Workaround used:** `MissingAPI.onFirstVisible(component, action)`. It uses `executeJs` to install an `IntersectionObserver` that dispatches a custom DOM event, received as `MissingAPI.BecameVisibleEvent`.
+**Workaround used:** `MissingAPI.onFirstVisible(component, action)`. It uses a JavaScript definition (`@JsDefinition`) to install an `IntersectionObserver` that dispatches a custom DOM event, received as `MissingAPI.BecameVisibleEvent`.
 **Suggested API:** `Component#addVisibleInViewportListener(...)` or `Signal<Boolean> Element#inViewportSignal()`, like the other `*Signal()` accessors such as `Element#sizeSignal()`.
 
 ## 8. Push cannot be throttled or batched
@@ -99,10 +99,9 @@ Upstream: https://github.com/vaadin/web-components/issues/1559
 **Workaround used:** a frame with the photo's `aspect-ratio`, a preview `Image` with a `data:` URL decoded from the photo's BlurHash, the average colour as the frame's background, and a `loaded` class bound to a signal that the `load` event sets.
 **Suggested API:** `Image#addLoadListener` / `addErrorListener`, and `Image#setPlaceholder(String src)` / `setPlaceholderColor(String)`, which the browser shows until the image has loaded and then fades out without a round trip. Optionally `Image#setBlurHash(String)`, decoded in the browser.
 
-## 14. Browserless tests cannot control time or background threads
+## 14. Browserless tests cannot control time
 
 **Where it bites:** every test in this module
-**Symptom:** a browserless test runs on its own thread and holds the session lock. Background answers queue up in `UI.access` and only run when the test calls `runPendingSignalsTasks()`. `BaseBrowserlessTest#roundTrip()`, the obvious choice, does not run them. There is no simulated clock and no way to complete a slow call on demand, so testing "the third widget answers first" or "the older search answers last" would be a timing race.
+**Symptom:** there is no simulated clock and no way to complete a slow call on demand, so testing "the third widget answers first" or "the older search answers last" would be a timing race.
 **Workaround used:** all slow calls go through the `SimulatedLatency` interface. The tests replace it with `ManualLatency` (a `@Primary` bean in the test sources), whose calls stay pending until the test completes them in any order. UC6 fires `BecameVisibleEvent` with `ComponentUtil.fireEvent`, because nothing in browserless testing can scroll.
-**Suggested API:** a browserless `runPendingAccessTasks()` / `awaitAsync()` with a clear name, and a test clock that `UI.accessLater` and scheduler-based helpers follow.
-Upstream: https://github.com/vaadin/browserless-test/issues/282 (the pending access tasks; there is no issue for the test clock)
+**Suggested API:** a test clock that `UI.accessLater` and scheduler-based helpers follow.

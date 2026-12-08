@@ -1,0 +1,19 @@
+.uc14-viewer {
+    width: 100%;
+    height: 65vh;
+}
+
+.uc14-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--vaadin-gap-m, 1rem);
+    width: 100%;
+}
+
+.uc14-position {
+    min-width: 8rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}

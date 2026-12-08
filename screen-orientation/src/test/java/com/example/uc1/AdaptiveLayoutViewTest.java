@@ -21,7 +21,6 @@ class AdaptiveLayoutViewTest extends SpringBrowserlessTest {
     @Test
     void panesSitSideBySideOnlyInLandscape() {
         navigate(AdaptiveLayoutView.class);
-        runPendingSignalsTasks();
 
         // The browserless UI starts at UNKNOWN: stacked.
         assertFalse(sideBySide());

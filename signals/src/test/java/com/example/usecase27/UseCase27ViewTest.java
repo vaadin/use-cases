@@ -22,7 +22,6 @@ class UseCase27ViewTest extends SpringBrowserlessTest {
     @Test
     void overviewRendersBreadcrumbForLandingRoute() {
         navigate(UseCase27View.class);
-        runPendingSignalsTasks();
 
         String breadcrumbText = breadcrumbText();
         assertTrue(breadcrumbText.contains("Use Case 27"),
@@ -36,11 +35,9 @@ class UseCase27ViewTest extends SpringBrowserlessTest {
     @Test
     void detailsRouteUpdatesBreadcrumbWithRouteParameter() {
         navigate(UseCase27View.class);
-        runPendingSignalsTasks();
         int countAfterOverview = updateCount();
 
         navigate(UseCase27DetailsView.class, Map.of("id", "42"));
-        runPendingSignalsTasks();
 
         String breadcrumb = breadcrumbText();
         assertTrue(breadcrumb.contains("Details"),
@@ -56,12 +53,10 @@ class UseCase27ViewTest extends SpringBrowserlessTest {
     @Test
     void sameViewWithDifferentParameterStillFiresSignal() {
         navigate(UseCase27DetailsView.class, Map.of("id", "42"));
-        runPendingSignalsTasks();
         int firstCount = updateCount();
         assertTrue(breadcrumbText().contains("#42"));
 
         navigate(UseCase27DetailsView.class, Map.of("id", "100"));
-        runPendingSignalsTasks();
 
         assertTrue(breadcrumbText().contains("#100"),
                 "breadcrumb must reflect the new :id, but was: "
@@ -74,10 +69,8 @@ class UseCase27ViewTest extends SpringBrowserlessTest {
     @Test
     void settingsRouteUpdatesBreadcrumb() {
         navigate(UseCase27View.class);
-        runPendingSignalsTasks();
 
         navigate(UseCase27SettingsView.class);
-        runPendingSignalsTasks();
 
         String breadcrumb = breadcrumbText();
         assertTrue(breadcrumb.contains("Settings"),
@@ -87,11 +80,9 @@ class UseCase27ViewTest extends SpringBrowserlessTest {
     @Test
     void parentLayoutInstanceIsReusedAcrossSiblingNavigations() {
         navigate(UseCase27View.class);
-        runPendingSignalsTasks();
         UseCase27Layout firstLayout = find(UseCase27Layout.class).single();
 
         navigate(UseCase27DetailsView.class, Map.of("id", "7"));
-        runPendingSignalsTasks();
         UseCase27Layout secondLayout = find(UseCase27Layout.class).single();
 
         assertEquals(firstLayout, secondLayout,

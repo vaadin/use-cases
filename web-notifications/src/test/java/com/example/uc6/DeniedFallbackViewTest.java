@@ -1,6 +1,7 @@
 package com.example.uc6;
 
 import com.example.WebNotificationSimulator;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -21,10 +22,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ViewPackages(classes = DeniedFallbackView.class)
 class DeniedFallbackViewTest extends SpringBrowserlessTest {
 
+    private WebNotificationSimulator browser;
+
+    @BeforeEach
+    void captureNotificationCalls() {
+        browser = WebNotificationSimulator.capture();
+    }
+
     @Test
     void viewRendersHeadingAndHidesHelpUntilDenied() {
         navigate(DeniedFallbackView.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H1.class).all().stream()
                 .anyMatch(h -> h.getText().equals("UC6 — Denied permission")));
@@ -36,7 +43,6 @@ class DeniedFallbackViewTest extends SpringBrowserlessTest {
         DeniedFallbackView view = navigate(DeniedFallbackView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.DENIED);
-        runPendingSignalsTasks();
 
         assertTrue(helpPanelShown());
         assertTrue(findInView(Button.class).all().stream()
@@ -44,18 +50,17 @@ class DeniedFallbackViewTest extends SpringBrowserlessTest {
 
         test(button("Send me a notification")).click();
         assertLogContains("in-app fallback (permission denied)");
-        assertTrue(WebNotificationSimulator.shown().isEmpty());
+        assertTrue(browser.shown().isEmpty());
 
         // User re-enables notifications in site settings; the browser
         // reports the change and the view switches back.
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
         assertFalse(helpPanelShown());
 
         view.send(UI.getCurrent());
         assertLogContains("OS notification");
-        assertEquals(1, WebNotificationSimulator.shown().size());
+        assertEquals(1, browser.shown().size());
     }
 
     // findInView only returns visible components, so the heading inside the

@@ -20,16 +20,13 @@ class ShareListItemsViewTest extends SpringBrowserlessTest {
     @Test
     void everyRowHasAShareButtonThatFollowsTheSupportSignal() {
         navigate(ShareListItemsView.class);
-        runPendingSignalsTasks();
 
         assertEquals(List.of(false, false, false), rowButtonsEnabled());
 
         WebShareTestSupport.setSupport(WebShareSupport.SUPPORTED);
-        runPendingSignalsTasks();
         assertEquals(List.of(true, true, true), rowButtonsEnabled());
 
         WebShareTestSupport.setSupport(WebShareSupport.UNSUPPORTED);
-        runPendingSignalsTasks();
         assertEquals(List.of(false, false, false), rowButtonsEnabled());
     }
 

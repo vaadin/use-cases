@@ -20,21 +20,17 @@ class ReactiveLayoutViewTest extends SpringBrowserlessTest {
     @Test
     void dashboardClassFollowsFullscreenSignal() {
         navigate(ReactiveLayoutView.class);
-        runPendingSignalsTasks();
 
         FullscreenTestSupport
                 .setFullscreenState(FullscreenState.NOT_FULLSCREEN);
-        runPendingSignalsTasks();
         assertDashboardHas("uc4-compact", true);
         assertDashboardHas("uc4-spacious", false);
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.FULLSCREEN);
-        runPendingSignalsTasks();
         assertDashboardHas("uc4-compact", false);
         assertDashboardHas("uc4-spacious", true);
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.UNSUPPORTED);
-        runPendingSignalsTasks();
         assertDashboardHas("uc4-compact", false);
         assertDashboardHas("uc4-spacious", false);
     }
@@ -42,10 +38,8 @@ class ReactiveLayoutViewTest extends SpringBrowserlessTest {
     @Test
     void densityAsideTextChangesWithSignal() {
         navigate(ReactiveLayoutView.class);
-        runPendingSignalsTasks();
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.FULLSCREEN);
-        runPendingSignalsTasks();
         assertTrue(findInView(Span.class).all().stream()
                 .anyMatch(s -> s.getClassNames().contains("uc4-density")
                         && "Density: spacious (3 columns)".equals(s.getText())),
@@ -53,7 +47,6 @@ class ReactiveLayoutViewTest extends SpringBrowserlessTest {
 
         FullscreenTestSupport
                 .setFullscreenState(FullscreenState.NOT_FULLSCREEN);
-        runPendingSignalsTasks();
         assertTrue(findInView(Span.class).all().stream()
                 .anyMatch(s -> s.getClassNames().contains("uc4-density")
                         && "Density: compact (2 columns)".equals(s.getText())),

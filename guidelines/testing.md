@@ -19,7 +19,6 @@ class UpdateWhenActiveViewTest extends SpringBrowserlessTest {
     @Test
     void statusBadgeReflectsPageVisibilityChanges() {
         navigate(UpdateWhenActiveView.class);
-        runPendingSignalsTasks();
         assertBadgeContains("Visibility unknown");
 
         setPageVisibility(PageVisibility.HIDDEN);
@@ -32,8 +31,18 @@ Use `SpringBrowserlessTest` (from `browserless-test-spring`) with
 `@SpringBootTest` and `@ViewPackages(classes = MyView.class)`. A view that needs
 no Spring beans can use plain `BrowserlessTest`. Examples to mirror:
 `page-visibility/src/test/java/com/example/uc1/` (per-view interaction) and
-`signals/src/test/java/com/example/muc01/` (cross-session state through a
-shared bean).
+`signals/src/test/java/com/example/muc01/` (a second user in their own
+window).
+
+Each component lookup (`find`, `findInView`) and `roundTrip()` first
+runs the signal effects and `UI.access()` tasks that are queued, so a lookup
+right before an assertion always sees the current state. Call
+`runPendingSignalsTasks()` only when the assertion does not look anything up:
+when it reads a component the test already holds, or a value outside the UI
+(a meter, a bean). On a second user's window, call it on that window
+(`alice.runPendingSignalsTasks()`). To wait for background work that has not
+queued its signal work yet, use
+`runPendingSignalsTasks(500, TimeUnit.MILLISECONDS)`.
 
 Logic that does not need a UI — a status derived from timestamps, a parser, an
 encoder — gets a plain unit test.
@@ -76,11 +85,38 @@ Prefer the first: a fresh context per method makes the module's build slower.
 ## Second session
 
 When a view depends on an application-scoped bean that holds shared state,
-also write a test that simulates a second session — either by mutating the
-bean directly from the test thread, or by calling `cleanVaadinEnvironment()` +
-`initVaadinEnvironment()` between two `navigate()` calls. This catches
-`ListSignal`-vs-`SharedListSignal` mistakes and other cross-session leaks at
-test time rather than in the second browser tab.
+also write a test with a second user. Open a multi-user context, let one user
+act in their own window, and assert what the other user's window shows:
+
+```java
+try (var app = SpringBrowserlessApplicationContext.create(applicationContext,
+        b -> b.withViewPackages(MaintenanceBannerView.class))) {
+    var alice = app.newUser().newWindow();
+    var bob = app.newUser().newWindow();
+    alice.navigate(MaintenanceBannerView.class);
+    bob.navigate(MaintenanceBannerView.class);
+
+    alice.test(alice.find(TextField.class).single()).setValue("Read-only");
+    alice.test(alice.find(Button.class).withText("Publish to everyone")
+            .single()).click();
+    assertEquals("Read-only", bob.find(Div.class)
+            .withClassName("maintenance-banner").single().getText());
+}
+```
+
+This catches `ListSignal`-vs-`SharedListSignal` mistakes and other
+cross-session leaks at test time rather than in the second browser tab. Look
+the component up in the window you assert on (`bob.find(...)`): the lookup
+runs the pending signal work first, as a browser request would. Use
+`createSecured(...)` and `app.newUser("alice", "USER")` when the view
+needs a signed-in user.
+
+A user's session is locked only while one of that user's windows is active,
+as in a real request. Code that changes another user's UI without
+`UI.access()` therefore fails the test instead of passing silently. Fix the
+view, or call `activate()` on that user's window first when the test itself
+changes it, rather than turning this off with the deprecated
+`withSessionLockIsolation(false)`.
 
 ## Lifecycle
 

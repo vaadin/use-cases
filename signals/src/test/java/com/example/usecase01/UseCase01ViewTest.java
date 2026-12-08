@@ -34,7 +34,6 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
         test(findInView(EmailField.class).single()).setValue("");
         test(findInView(PasswordField.class).atIndex(1)).setValue("");
         test(findInView(PasswordField.class).atIndex(2)).setValue("");
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         assertFalse(submitButton.isEnabled());
@@ -49,7 +48,6 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
                 .setValue("password123");
         test(findInView(PasswordField.class).atIndex(2))
                 .setValue("password123");
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         assertFalse(submitButton.isEnabled());
@@ -63,7 +61,6 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
                 .setValue("user@example.com");
         test(findInView(PasswordField.class).atIndex(1)).setValue("short");
         test(findInView(PasswordField.class).atIndex(2)).setValue("short");
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         assertFalse(submitButton.isEnabled());
@@ -79,7 +76,6 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
                 .setValue("password123");
         test(findInView(PasswordField.class).atIndex(2))
                 .setValue("different123");
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         assertFalse(submitButton.isEnabled());
@@ -95,7 +91,6 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
                 .setValue("password123");
         test(findInView(PasswordField.class).atIndex(2))
                 .setValue("password123");
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         assertTrue(submitButton.isEnabled());
@@ -104,7 +99,6 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
     @Test
     void buttonTextIsCreateAccountInitially() {
         navigate(UseCase01View.class);
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         assertEquals("Create Account", submitButton.getText());
@@ -120,7 +114,6 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
                 .setValue("password123");
         test(findInView(PasswordField.class).atIndex(2))
                 .setValue("password123");
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         test(submitButton).click();
@@ -141,18 +134,15 @@ class UseCase01ViewTest extends SpringBrowserlessTest {
                 .setValue("password123");
         test(findInView(PasswordField.class).atIndex(2))
                 .setValue("password123");
-        runPendingSignalsTasks();
         assertTrue(findInView(Button.class).single().isEnabled());
 
         // Break form (clear email)
         test(findInView(EmailField.class).single()).setValue("");
-        runPendingSignalsTasks();
         assertFalse(findInView(Button.class).single().isEnabled());
 
         // Fix form again
         test(findInView(EmailField.class).single())
                 .setValue("other@example.com");
-        runPendingSignalsTasks();
         assertTrue(findInView(Button.class).single().isEnabled());
     }
 }

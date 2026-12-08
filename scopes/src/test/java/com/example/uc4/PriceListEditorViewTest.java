@@ -41,7 +41,6 @@ class PriceListEditorViewTest extends SpringBrowserlessTest {
     @Test
     void toolbarUndoesChangesMadeInTheEditor() {
         navigate(PriceListEditorView.class);
-        runPendingSignalsTasks();
 
         test(button("Raise all prices by 10%")).click();
         test(button("Remove last product")).click();
@@ -72,7 +71,6 @@ class PriceListEditorViewTest extends SpringBrowserlessTest {
     @Test
     void undoAfterNavigatingAwayAndBackRestoresTheListOnScreen() {
         navigate(PriceListEditorView.class);
-        runPendingSignalsTasks();
         test(button("Remove last product")).click();
 
         // Same UI, new view instance: the UI-scoped list and history are both

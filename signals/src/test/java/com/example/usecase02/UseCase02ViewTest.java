@@ -25,7 +25,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
     @Test
     void visaSectionHiddenByDefault() {
         navigate(UseCase02View.class);
-        runPendingSignalsTasks();
 
         // Only needsVisa checkbox visible; visa type ComboBox is in hidden
         // section
@@ -39,7 +38,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
         navigate(UseCase02View.class);
 
         test(findInView(Checkbox.class).single()).click();
-        runPendingSignalsTasks();
 
         // Visa type ComboBox now visible (in visaSection)
         assertTrue(findInView(ComboBox.class).all().stream()
@@ -54,7 +52,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
         navigate(UseCase02View.class);
 
         test(findInView(Checkbox.class).single()).click();
-        runPendingSignalsTasks();
 
         // H1B is default -> "Specialty Occupation" field should be visible
         assertTrue(findInView(TextField.class).all().stream()
@@ -66,7 +63,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
         navigate(UseCase02View.class);
 
         test(findInView(Checkbox.class).single()).click();
-        runPendingSignalsTasks();
 
         // hasH1BPreviously is false -> previous employer fields hidden
         assertFalse(findInView(TextField.class).all().stream()
@@ -79,14 +75,12 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
 
         // Check needsVisa
         test(findInView(Checkbox.class).single()).click();
-        runPendingSignalsTasks();
 
         // Check hasH1BPreviously
         Checkbox hasH1BPreviously = findInView(Checkbox.class).all().stream()
                 .filter(c -> c.getLabel().contains("H1-B")).findFirst()
                 .orElseThrow();
         test(hasH1BPreviously).click();
-        runPendingSignalsTasks();
 
         // Previous employer fields now visible
         assertTrue(findInView(TextField.class).all().stream()
@@ -101,7 +95,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
         navigate(UseCase02View.class);
 
         test(findInView(Checkbox.class).single()).click();
-        runPendingSignalsTasks();
 
         // Change visa type to L1
         ComboBox<VisaType> visaTypeSelect = (ComboBox<VisaType>) findInView(
@@ -109,7 +102,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
                 .filter(c -> "Visa Type".equals(c.getLabel())).findFirst()
                 .orElseThrow();
         test(visaTypeSelect).selectItem("L1");
-        runPendingSignalsTasks();
 
         // L1 fields visible, H1B fields hidden
         assertTrue(findInView(TextField.class).all().stream()
@@ -124,14 +116,12 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
         navigate(UseCase02View.class);
 
         test(findInView(Checkbox.class).single()).click();
-        runPendingSignalsTasks();
 
         ComboBox<VisaType> visaTypeSelect = (ComboBox<VisaType>) findInView(
                 ComboBox.class).all().stream()
                 .filter(c -> "Visa Type".equals(c.getLabel())).findFirst()
                 .orElseThrow();
         test(visaTypeSelect).selectItem("O1");
-        runPendingSignalsTasks();
 
         assertTrue(findInView(TextField.class).all().stream().anyMatch(
                 f -> "Field of Extraordinary Ability".equals(f.getLabel())));
@@ -143,7 +133,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
 
         // Check visa
         test(findInView(Checkbox.class).single()).click();
-        runPendingSignalsTasks();
         assertTrue(findInView(ComboBox.class).all().size() > 0);
 
         // Uncheck visa
@@ -151,7 +140,6 @@ class UseCase02ViewTest extends SpringBrowserlessTest {
                 .filter(c -> c.getLabel().contains("visa sponsorship"))
                 .findFirst().orElseThrow();
         test(needsVisa).click();
-        runPendingSignalsTasks();
 
         // No ComboBoxes visible (visa type is hidden)
         assertFalse(findInView(ComboBox.class).all().stream()

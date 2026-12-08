@@ -28,7 +28,6 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
     @Test
     void uploadStatusShowsIdleInitially() {
         navigate(UseCase10View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Paragraph.class).all().stream()
                 .anyMatch(p -> p.getText() != null && p.getText()
@@ -38,7 +37,6 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
     @Test
     void shortcutLabelShowsInitialText() {
         navigate(UseCase10View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Span.class).all().stream()
                 .anyMatch(s -> "None pressed yet".equals(s.getText())));
@@ -47,7 +45,6 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
     @Test
     void darkModeCallableUpdatesDarkModeSignal() {
         navigate(UseCase10View.class);
-        runPendingSignalsTasks();
 
         // Initially light mode
         assertTrue(findInView(Span.class).all().stream()
@@ -56,7 +53,6 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
         // Simulate OS dark mode change via @ClientCallable
         UseCase10View view = (UseCase10View) getCurrentView();
         view.onDarkModeChange(true);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Span.class).all().stream()
                 .anyMatch(s -> "Dark Mode".equals(s.getText())));
@@ -65,16 +61,13 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
     @Test
     void darkModeToggleBackToLight() {
         navigate(UseCase10View.class);
-        runPendingSignalsTasks();
 
         UseCase10View view = (UseCase10View) getCurrentView();
         view.onDarkModeChange(true);
-        runPendingSignalsTasks();
         assertTrue(findInView(Span.class).all().stream()
                 .anyMatch(s -> "Dark Mode".equals(s.getText())));
 
         view.onDarkModeChange(false);
-        runPendingSignalsTasks();
         assertTrue(findInView(Span.class).all().stream()
                 .anyMatch(s -> "Light Mode".equals(s.getText())));
     }
@@ -82,7 +75,6 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
     @Test
     void composedSummaryReflectsDarkModeChange() {
         navigate(UseCase10View.class);
-        runPendingSignalsTasks();
 
         // Default summary should contain "Theme: light"
         assertTrue(findInView(Paragraph.class).all().stream()
@@ -92,7 +84,6 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
         // Toggle dark mode
         UseCase10View view = (UseCase10View) getCurrentView();
         view.onDarkModeChange(true);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Paragraph.class).all().stream()
                 .anyMatch(p -> p.getText() != null
@@ -102,7 +93,6 @@ class UseCase10ViewTest extends SpringBrowserlessTest {
     @Test
     void composedSummaryContainsAllThreeParts() {
         navigate(UseCase10View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Paragraph.class).all().stream()
                 .anyMatch(p -> p.getText() != null

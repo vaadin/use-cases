@@ -67,9 +67,18 @@ module too when you merge `main` into a long-lived branch.
 
 ## CI and deployment
 
-- `build.yml` builds every module separately with `./mvnw -pl <module> -am
+- `build.yml` builds every module separately with `mvn -pl <module> -am
   install`. A change in `common` therefore has to keep every module building
-  and passing its tests.
+  and passing its tests. It uses the Maven installed on the GitHub runner, not
+  the wrapper: with the wrapper, every parallel job downloaded Maven from Maven
+  Central, and some of those downloads failed. CI's Maven version is
+  therefore the runner's, not the one `.mvn/wrapper/maven-wrapper.properties`
+  pins. The app images still build with `./mvnw` in each `Dockerfile`.
+- The `Prime Maven cache` job in `build.yml` fills the Maven repository cache
+  that every module job only restores. A dependency or plugin that module jobs
+  keep downloading belongs in that job, or the parallel downloads run into
+  Maven Central's rate limit. The job also builds and tests `common`, so a failing
+  `common` test fails it and no module job runs.
 - `fly-deploy.yml` deploys every directory holding a `fly.toml` when `main`
   changes, and every app when `common` or the parent pom changes.
 - `pr-preview.yml` deploys preview apps (`<app>-pr-<number>.fly.dev`) for a
@@ -102,6 +111,37 @@ hash, PDF output), look for a small, maintained library first. Compare size
 and transitive dependencies, and explain the choice in the pull request. A
 dependency that lives outside Maven Central gets its repository declared in the
 module pom only, releases only.
+
+### Testing against a local Flow or browserless-test build
+
+To try a use case against a Flow or browserless-test change that exists only
+on your machine, keep the local build in its own Maven repository. A plain
+`mvn install` puts it in `~/.m2/repository` under the same snapshot version
+as the published one, so the next online build replaces it, and a build with
+`-o` alone fails on artifacts that were never downloaded.
+
+```bash
+# 1. Once, online: download everything the module needs into ~/.m2
+./mvnw -pl <module> -am test
+
+# 2. Install the upstream change into ~/m2-local, reading the rest from ~/.m2
+(cd ../flow && mvn -pl flow-server -am install -DskipTests \
+   -Dmaven.repo.local=$HOME/m2-local -Dmaven.repo.local.tail=$HOME/.m2/repository)
+
+# 3. Build the use case offline: the local build wins, nothing is replaced
+./mvnw -o -pl <module> -am test \
+   -Dmaven.repo.local=$HOME/m2-local -Dmaven.repo.local.tail=$HOME/.m2/repository
+```
+
+Step 2 needs Maven 3.9 or newer: older versions ignore
+`maven.repo.local.tail`. The upstream branch must have the version the parent
+pom pins (`flow.version`, `browserless-test.version`). Repeat steps 2 and 3
+after each upstream change, and delete `~/m2-local` when you are done.
+
+The Vaadin build can regenerate the module's `package.json` and
+`package-lock.json`. Restore them with `git checkout <module>/package.json
+<module>/package-lock.json` before committing (see
+[Generated files](#generated-files)).
 
 ## Generated files
 

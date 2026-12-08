@@ -26,11 +26,9 @@ class CollaborativeFormViewTest extends SpringBrowserlessTest {
     @Test
     void aValueTypedByOnePeerAppearsInTheOthersFields() {
         navigate(CollaborativeFormView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         name(rig, 0).setValue("Acme Supply Co.");
-        runPendingSignalsTasks();
 
         assertEquals("Acme Supply Co.", name(rig, 1).getValue(),
                 "the other peer's field should follow the shared value");
@@ -41,25 +39,21 @@ class CollaborativeFormViewTest extends SpringBrowserlessTest {
     @Test
     void validityIsRecomputedFromTheSharedValueInEveryPanel() {
         navigate(CollaborativeFormView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         email(rig, 0).setValue("not-an-address");
-        runPendingSignalsTasks();
 
         // Written by one peer, judged invalid by the other: the check is an
         // effect over the shared value, not a validator on one binding.
         assertTrue(email(rig, 1).isInvalid());
 
         email(rig, 0).setValue("clerk@example.com");
-        runPendingSignalsTasks();
         assertTrue(!email(rig, 1).isInvalid());
     }
 
     @Test
     void aPeerThatDisappearsStopsEditing() {
         navigate(CollaborativeFormView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         var peer = rig.getPanel(0).getPeer();

@@ -59,7 +59,6 @@ class LanguageSwitcherViewTest extends SpringBrowserlessTest {
     void forgettingTheChoiceGoesBackToTheMatchedLanguage() {
         navigate(LanguageSwitcherView.class);
         test(button("Deutsch")).click();
-        runPendingSignalsTasks();
 
         test(button("Forget my choice")).click();
         runPendingSignalsTasks();

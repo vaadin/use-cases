@@ -23,7 +23,6 @@ class UseCase19ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersWithSixDataCards() {
         navigate(UseCase19View.class);
-        runPendingSignalsTasks();
 
         assertEquals(6, findInView(Card.class).all().size());
     }
@@ -47,14 +46,12 @@ class UseCase19ViewTest extends SpringBrowserlessTest {
     @Test
     void clickLoadAllTransitionsCardsToLoading() {
         navigate(UseCase19View.class);
-        runPendingSignalsTasks();
 
         // Click "Load All Items"
         Button loadButton = findInView(Button.class).all().stream()
                 .filter(b -> "Load All Items".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(loadButton).click();
-        runPendingSignalsTasks();
 
         // All 6 cards should transition to LOADING — ProgressBars become
         // visible
@@ -65,7 +62,6 @@ class UseCase19ViewTest extends SpringBrowserlessTest {
     @Test
     void cardBorderColorReflectsItemState() {
         navigate(UseCase19View.class);
-        runPendingSignalsTasks();
 
         Card card = findInView(Card.class).first();
 
@@ -78,14 +74,12 @@ class UseCase19ViewTest extends SpringBrowserlessTest {
     @Test
     void cardBorderColorUpdatesOnStateChange() {
         navigate(UseCase19View.class);
-        runPendingSignalsTasks();
 
         // Click Load All to transition items to LOADING
         Button loadButton = findInView(Button.class).all().stream()
                 .filter(b -> "Load All Items".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(loadButton).click();
-        runPendingSignalsTasks();
 
         // Cards in LOADING state should carry the state-loading class
         Card card = findInView(Card.class).first();
@@ -97,7 +91,6 @@ class UseCase19ViewTest extends SpringBrowserlessTest {
     @Test
     void errorCheckboxTogglesSignalValue() {
         navigate(UseCase19View.class);
-        runPendingSignalsTasks();
 
         Checkbox errorCheckbox = findInView(Checkbox.class).all().stream()
                 .filter(c -> "Simulate Random Errors".equals(c.getLabel()))

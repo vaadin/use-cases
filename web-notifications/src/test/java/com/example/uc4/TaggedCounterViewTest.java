@@ -1,6 +1,7 @@
 package com.example.uc4;
 
 import com.example.WebNotificationSimulator;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -21,10 +22,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ViewPackages(classes = TaggedCounterView.class)
 class TaggedCounterViewTest extends SpringBrowserlessTest {
 
+    private WebNotificationSimulator browser;
+
+    @BeforeEach
+    void captureNotificationCalls() {
+        browser = WebNotificationSimulator.capture();
+    }
+
     @Test
     void viewRendersHeadingAndCounter() {
         navigate(TaggedCounterView.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H1.class).all().stream().anyMatch(
                 h -> h.getText().equals("UC4 — Collapse repeated alerts")));
@@ -37,22 +44,18 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
         navigate(TaggedCounterView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
 
         test(button("Receive 3 in a burst")).click();
-        runPendingSignalsTasks();
 
         assertSpan("3 unread");
         assertLogContains("\"3 new messages\"  tag=inbox");
         // Same tag: only the latest notification is still live.
-        assertEquals(1, WebNotificationSimulator.shown().size());
-        assertEquals("3 new messages",
-                WebNotificationSimulator.shown().get(0).title());
+        assertEquals(1, browser.shown().size());
+        assertEquals("3 new messages", browser.shown().get(0).title());
 
         test(button("Mark all as read")).click();
-        runPendingSignalsTasks();
         assertSpan("0 unread");
-        assertTrue(WebNotificationSimulator.shown().isEmpty());
+        assertTrue(browser.shown().isEmpty());
     }
 
     @Test
@@ -60,14 +63,12 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
         navigate(TaggedCounterView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
 
         test(findInView(Checkbox.class).single()).click();
         test(button("Receive 3 in a burst")).click();
-        runPendingSignalsTasks();
 
         assertLogContains("tag=(none)");
-        assertEquals(3, WebNotificationSimulator.shown().size());
+        assertEquals(3, browser.shown().size());
     }
 
     @Test
@@ -75,14 +76,12 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
         navigate(TaggedCounterView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.PROMPT);
-        runPendingSignalsTasks();
 
         test(button("Receive a message")).click();
-        runPendingSignalsTasks();
 
         assertSpan("1 unread");
         assertLogContains("not shown — permission is prompt");
-        assertTrue(WebNotificationSimulator.shown().isEmpty());
+        assertTrue(browser.shown().isEmpty());
     }
 
     private Button button(String text) {

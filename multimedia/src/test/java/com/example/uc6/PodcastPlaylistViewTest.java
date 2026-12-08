@@ -24,7 +24,6 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void startsWithTheFirstEpisodeLoaded() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
 
         Audio audio = findInView(Audio.class).single();
         assertTrue(audio.isControlsVisible());
@@ -37,9 +36,8 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void pickingAnEpisodeSwapsTheSourceAndPlaysIt() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
-        MediaTester media = new MediaTester(audio);
+        MediaTester media = new MediaTester(audio, getExecutedJavaScript());
         media.takeJavaScript();
 
         episodeButtons().get(2).click();
@@ -59,9 +57,8 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void endedMovesOnOnlyWhenAutomaticPlaybackIsOn() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
-        MediaTester media = new MediaTester(audio);
+        MediaTester media = new MediaTester(audio, getExecutedJavaScript());
 
         media.fire("ended");
         runPendingSignalsTasks();
@@ -90,21 +87,20 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
     @Test
     void episodeInTheUrlIsLoadedWithoutAutoplay() {
         navigate("uc6/3", PodcastPlaylistView.class);
-        runPendingSignalsTasks();
         Audio audio = findInView(Audio.class).single();
 
         assertEquals(PodcastPlaylistView.EPISODES.get(2).file(),
                 audio.getSources().get(0).getSrc());
         assertTrue(episodeButtons().get(2).hasClassName("current"));
         // Browsers block autoplay on page load; the user presses play.
-        assertTrue(new MediaTester(audio).takeJavaScript().stream()
-                .noneMatch(js -> js.contains("play()")));
+        assertTrue(
+                new MediaTester(audio, getExecutedJavaScript()).takeJavaScript()
+                        .stream().noneMatch(js -> js.contains("play()")));
     }
 
     @Test
     void pickingAnEpisodePutsItInTheUrl() {
         navigate(PodcastPlaylistView.class);
-        runPendingSignalsTasks();
 
         episodeButtons().get(1).click();
         runPendingSignalsTasks();

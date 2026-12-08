@@ -31,7 +31,6 @@ class FormAccessViewTest extends SpringBrowserlessTest {
     @Test
     void theSecondClaimIsRejectedRatherThanQuietlyWinning() {
         navigate(FormAccessView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         claim(rig, 0);
@@ -52,13 +51,11 @@ class FormAccessViewTest extends SpringBrowserlessTest {
     @Test
     void onlyTheHolderCanWrite() {
         navigate(FormAccessView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         Peer holder = rig.getPanel(0).getPeer();
         Peer spectator = rig.getPanel(1).getPeer();
         claim(rig, 0);
-        runPendingSignalsTasks();
 
         // Read-only in the UI, and refused in the shared state. The second
         // half is what a disabled field cannot give you.
@@ -82,11 +79,9 @@ class FormAccessViewTest extends SpringBrowserlessTest {
     @Test
     void focusingAReadOnlyFieldDoesNotHighlightIt() {
         navigate(FormAccessView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         claim(rig, 0);
-        runPendingSignalsTasks();
 
         focus(name(rig, 1));
         runPendingSignalsTasks();
@@ -101,7 +96,6 @@ class FormAccessViewTest extends SpringBrowserlessTest {
     @Test
     void takingOverSaysFromWhom() {
         navigate(FormAccessView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         test(find(Button.class, rig.getPanel(0)).withText("Take over").single())
@@ -123,11 +117,9 @@ class FormAccessViewTest extends SpringBrowserlessTest {
     @Test
     void releasingHandsTheLockOn() {
         navigate(FormAccessView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         claim(rig, 0);
-        runPendingSignalsTasks();
 
         test(find(Button.class, rig.getPanel(0)).withText("Release").single())
                 .click();
@@ -142,7 +134,6 @@ class FormAccessViewTest extends SpringBrowserlessTest {
     @Test
     void aHolderThatDisconnectsReleasesTheLock() {
         navigate(FormAccessView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         claim(rig, 0);

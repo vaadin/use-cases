@@ -32,7 +32,6 @@ class UseCase04ViewTest extends SpringBrowserlessTest {
     @Test
     void gridShowsAllProductsInitially() {
         navigate(UseCase04View.class);
-        runPendingSignalsTasks();
 
         Grid<Product> grid = findInView(Grid.class).single();
         assertEquals(10, test(grid).size());
@@ -42,11 +41,9 @@ class UseCase04ViewTest extends SpringBrowserlessTest {
     @Test
     void filterByCategoryElectronics() {
         navigate(UseCase04View.class);
-        runPendingSignalsTasks();
 
         ComboBox<String> categoryFilter = findInView(ComboBox.class).single();
         test(categoryFilter).selectItem("Electronics");
-        runPendingSignalsTasks();
 
         Grid<Product> grid = findInView(Grid.class).single();
         assertEquals(3, test(grid).size());
@@ -56,11 +53,9 @@ class UseCase04ViewTest extends SpringBrowserlessTest {
     @Test
     void filterBySearchTerm() {
         navigate(UseCase04View.class);
-        runPendingSignalsTasks();
 
         TextField searchField = findInView(TextField.class).single();
         test(searchField).setValue("laptop");
-        runPendingSignalsTasks();
 
         Grid<Product> grid = findInView(Grid.class).single();
         assertEquals(1, test(grid).size());
@@ -70,11 +65,9 @@ class UseCase04ViewTest extends SpringBrowserlessTest {
     @Test
     void filterByInStockOnly() {
         navigate(UseCase04View.class);
-        runPendingSignalsTasks();
 
         Checkbox inStockCheckbox = findInView(Checkbox.class).single();
         test(inStockCheckbox).click();
-        runPendingSignalsTasks();
 
         Grid<Product> grid = findInView(Grid.class).single();
         // P003 (stock=0) and P005 (stock=0) excluded -> 8 items
@@ -85,14 +78,12 @@ class UseCase04ViewTest extends SpringBrowserlessTest {
     @Test
     void combinedFilters() {
         navigate(UseCase04View.class);
-        runPendingSignalsTasks();
 
         ComboBox<String> categoryFilter = findInView(ComboBox.class).single();
         test(categoryFilter).selectItem("Electronics");
 
         Checkbox inStockCheckbox = findInView(Checkbox.class).single();
         test(inStockCheckbox).click();
-        runPendingSignalsTasks();
 
         Grid<Product> grid = findInView(Grid.class).single();
         // Electronics: Laptop(15), Mouse(0), Keyboard(8) -> in-stock: 2
@@ -103,7 +94,6 @@ class UseCase04ViewTest extends SpringBrowserlessTest {
     @Test
     void clearingSearchRestoresAll() {
         navigate(UseCase04View.class);
-        runPendingSignalsTasks();
 
         TextField searchField = findInView(TextField.class).single();
         test(searchField).setValue("laptop");

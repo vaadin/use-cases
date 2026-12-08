@@ -32,14 +32,12 @@ class ConflictsViewTest extends SpringBrowserlessTest {
     @Test
     void theSecondSaveIsRefusedUntilItsUserLoadsTheLatestNote() {
         navigate(ConflictsView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         draft(rig, 0).setValue("Picked by the first user");
         draft(rig, 1).setValue("Picked by the second user");
 
         click(rig, 0, "Save");
-        runPendingSignalsTasks();
         click(rig, 1, "Save");
         runPendingSignalsTasks();
 
@@ -62,12 +60,10 @@ class ConflictsViewTest extends SpringBrowserlessTest {
     @Test
     void savingTwiceInARowIsNotAConflict() {
         navigate(ConflictsView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         draft(rig, 0).setValue("First");
         click(rig, 0, "Save");
-        runPendingSignalsTasks();
         draft(rig, 0).setValue("Second");
         click(rig, 0, "Save");
         runPendingSignalsTasks();

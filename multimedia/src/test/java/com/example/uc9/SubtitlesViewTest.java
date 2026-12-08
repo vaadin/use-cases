@@ -61,7 +61,8 @@ class SubtitlesViewTest extends SpringBrowserlessTest {
     @Test
     void pickerSwitchesTheShowingTrack() {
         navigate(SubtitlesView.class);
-        MediaTester media = new MediaTester(findInView(Video.class).single());
+        MediaTester media = new MediaTester(findInView(Video.class).single(),
+                getExecutedJavaScript());
         media.takeJavaScript();
 
         @SuppressWarnings("unchecked")

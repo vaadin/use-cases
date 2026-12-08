@@ -26,7 +26,6 @@ class UseCase20ViewTest extends SpringBrowserlessTest {
     @Test
     void defaultColorIsThemeBase() {
         navigate(UseCase20View.class);
-        runPendingSignalsTasks();
 
         RadioButtonGroup<String> colorPicker = findInView(
                 RadioButtonGroup.class).single();

@@ -31,7 +31,6 @@ class PendingStateViewTest extends SpringBrowserlessTest {
     @Test
     void aWriteIsOnlyReportedAsSavedOnceTheSharedStateAcceptedIt() {
         navigate(PendingStateView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         draft(rig, 0).setValue("Aisle 9");
@@ -51,7 +50,6 @@ class PendingStateViewTest extends SpringBrowserlessTest {
     @Test
     void aWriteTheValidatorRefusesNeverReachesTheSharedState() {
         navigate(PendingStateView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         draft(rig, 0).setValue("a label far too long for this field");

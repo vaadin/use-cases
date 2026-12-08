@@ -27,7 +27,6 @@ class UseCase05ViewTest extends SpringBrowserlessTest {
     @Test
     void countryHasDefaultValue() {
         navigate(UseCase05View.class);
-        runPendingSignalsTasks();
 
         ComboBox<String> countrySelect = findInView(ComboBox.class).atIndex(1);
         assertEquals("United States", countrySelect.getValue());
@@ -37,7 +36,6 @@ class UseCase05ViewTest extends SpringBrowserlessTest {
     @Test
     void stateEnabledWhenCountrySelected() {
         navigate(UseCase05View.class);
-        runPendingSignalsTasks();
 
         ComboBox<String> stateSelect = findInView(ComboBox.class).atIndex(2);
         assertTrue(stateSelect.isEnabled());
@@ -47,7 +45,6 @@ class UseCase05ViewTest extends SpringBrowserlessTest {
     @Test
     void cityDisabledWhenNoStateSelected() {
         navigate(UseCase05View.class);
-        runPendingSignalsTasks();
 
         ComboBox<String> citySelect = findInView(ComboBox.class).atIndex(3);
         assertFalse(citySelect.isEnabled());
@@ -57,11 +54,9 @@ class UseCase05ViewTest extends SpringBrowserlessTest {
     @Test
     void selectingStateEnablesCity() {
         navigate(UseCase05View.class);
-        runPendingSignalsTasks();
 
         ComboBox<String> stateSelect = findInView(ComboBox.class).atIndex(2);
         test(stateSelect).selectItem("California");
-        runPendingSignalsTasks();
 
         ComboBox<String> citySelect = findInView(ComboBox.class).atIndex(3);
         assertTrue(citySelect.isEnabled());
@@ -71,12 +66,10 @@ class UseCase05ViewTest extends SpringBrowserlessTest {
     @Test
     void changingCountryResetsState() {
         navigate(UseCase05View.class);
-        runPendingSignalsTasks();
 
         // Select a state first
         ComboBox<String> stateSelect = findInView(ComboBox.class).atIndex(2);
         test(stateSelect).selectItem("California");
-        runPendingSignalsTasks();
 
         // Change country
         ComboBox<String> countrySelect = findInView(ComboBox.class).atIndex(1);

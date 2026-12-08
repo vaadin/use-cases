@@ -59,7 +59,6 @@ class MonitoringStackViewTest extends SpringBrowserlessTest {
                 .record(java.time.Duration.ofMillis(12));
 
         navigate(MonitoringStackView.class);
-        runPendingSignalsTasks();
 
         Grid<Row> grid = findInView(Grid.class).single();
         Row exported = grid.getListDataView().getItems()
@@ -74,7 +73,6 @@ class MonitoringStackViewTest extends SpringBrowserlessTest {
     @Test
     void degradesWhenPrometheusIsNotRunning() {
         navigate(MonitoringStackView.class);
-        runPendingSignalsTasks();
 
         // No Prometheus in a test run: the badge and the scrape row must say so
         // rather than the view failing.
@@ -98,12 +96,10 @@ class MonitoringStackViewTest extends SpringBrowserlessTest {
     @Test
     void generatingTrafficAddsSamplesAndRefreshesTheReadout() {
         navigate(MonitoringStackView.class);
-        runPendingSignalsTasks();
 
         long before = requestTimerCount();
         test(findInView(Button.class).withText("Generate traffic").single())
                 .click();
-        runPendingSignalsTasks();
 
         assertTrue(requestTimerCount() > before,
                 "generating traffic should record request samples");

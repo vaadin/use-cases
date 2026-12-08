@@ -36,8 +36,8 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     @Test
     void pauseButtonTogglesPlayback() {
         navigate(BackgroundVideoView.class);
-        runPendingSignalsTasks();
-        MediaTester media = new MediaTester(findInView(Video.class).single());
+        MediaTester media = new MediaTester(findInView(Video.class).single(),
+                getExecutedJavaScript());
         media.takeJavaScript();
 
         Button button = find(Button.class).withText("Pause background")
@@ -59,7 +59,7 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     void selectSwitchesAndReloadsTheClip() {
         navigate(BackgroundVideoView.class);
         Video video = findInView(Video.class).single();
-        MediaTester media = new MediaTester(video);
+        MediaTester media = new MediaTester(video, getExecutedJavaScript());
         media.takeJavaScript();
 
         var sunset = BackgroundVideoView.BACKGROUNDS.get(1);
@@ -75,7 +75,6 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     @Test
     void pausedClipStaysPausedWhenTheBackgroundChanges() {
         navigate(BackgroundVideoView.class);
-        runPendingSignalsTasks();
         Video video = findInView(Video.class).single();
 
         find(Button.class).withText("Pause background").single().click();
