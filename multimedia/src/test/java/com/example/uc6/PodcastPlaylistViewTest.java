@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.example.MediaTester;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
@@ -12,7 +14,9 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Audio;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,19 +58,38 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         assertNowPlaying("3. Moving a ten-year-old app to the cloud");
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "NotAllowedError | The browser did not let the episode start. Press play in the player.",
+            "NotSupportedError | The episode cannot be played in this browser." })
+    void refusedPlayTellsTheVisitor(String error, String message) {
+        navigate(PodcastPlaylistView.class);
+        MediaTester media = new MediaTester(findInView(Audio.class).single(),
+                getExecutedJavaScript());
+        assertTrue($(Notification.class).all().isEmpty());
+
+        episodeButtons().get(1).click();
+        media.refusePlay(error);
+
+        assertEquals(List.of(message), $(Notification.class).all().stream()
+                .map(n -> test(n).getText()).toList());
+    }
+
     @Test
     void endedMovesOnOnlyWhenAutomaticPlaybackIsOn() {
         navigate(PodcastPlaylistView.class);
         Audio audio = findInView(Audio.class).single();
         MediaTester media = new MediaTester(audio, getExecutedJavaScript());
 
-        media.fire("ended");
+        media.fire("ended", PlaybackState.ENDED);
         runPendingSignalsTasks();
         assertEquals(PodcastPlaylistView.EPISODES.get(1).file(),
                 audio.getSources().get(0).getSrc());
 
+        // The next episode plays, so the state leaves ENDED before it ends.
+        media.fire("play", PlaybackState.PLAYING);
         test(find(Checkbox.class).single()).click();
-        media.fire("ended");
+        media.fire("ended", PlaybackState.ENDED);
         runPendingSignalsTasks();
         assertEquals(PodcastPlaylistView.EPISODES.get(1).file(),
                 audio.getSources().get(0).getSrc());
