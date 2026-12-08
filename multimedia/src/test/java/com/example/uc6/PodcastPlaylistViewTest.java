@@ -14,6 +14,7 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Audio;
 import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,6 +56,24 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         assertTrue(js.get(1).contains("play"));
         assertTrue(episodeButtons().get(2).hasClassName("current"));
         assertNowPlaying("3. Moving a ten-year-old app to the cloud");
+    }
+
+    @Test
+    void refusedPlayAsksToPressPlayInThePlayer() {
+        navigate(PodcastPlaylistView.class);
+        runPendingSignalsTasks();
+        MediaTester media = new MediaTester(findInView(Audio.class).single(),
+                getExecutedJavaScript());
+        assertTrue($(Notification.class).all().isEmpty());
+
+        episodeButtons().get(1).click();
+        media.refusePlay("NotAllowedError");
+
+        assertEquals(
+                List.of("The browser did not let the episode start. "
+                        + "Press play in the player."),
+                $(Notification.class).all().stream().map(n -> test(n).getText())
+                        .toList());
     }
 
     @Test

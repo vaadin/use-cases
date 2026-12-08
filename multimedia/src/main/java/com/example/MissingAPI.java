@@ -3,13 +3,13 @@ package com.example;
 import org.jspecify.annotations.Nullable;
 
 import com.vaadin.flow.component.html.Media;
-import com.vaadin.flow.component.html.Video;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
-import com.vaadin.flow.server.streams.AbstractDownloadHandler;
+import com.vaadin.flow.server.StreamResourceRegistry.ElementStreamResource;
+import com.vaadin.flow.server.streams.DownloadDisposition;
 import com.vaadin.flow.server.streams.DownloadHandler;
 import com.vaadin.flow.shared.Registration;
 
@@ -24,7 +24,6 @@ import com.vaadin.flow.shared.Registration;
  * <li>#4: {@link #addPauseListener}, {@link #addTimeUpdateListener},
  * {@link #addDurationListener}, {@link #addSourceChosenListener}</li>
  * <li>#6: {@link #addTextTrack}, {@link #showTextTrack}</li>
- * <li>#7: {@link #setPlaysInline}</li>
  * </ul>
  */
 public final class MissingAPI {
@@ -43,19 +42,6 @@ public final class MissingAPI {
      */
     public static void seekBy(Media media, double seconds) {
         media.getElement().executeJs(MediaJs.class).seekBy(seconds);
-    }
-
-    /**
-     * Sets the {@code playsinline} attribute, without which iOS Safari opens a
-     * video full screen and ignores {@code autoplay}.
-     *
-     * @param video
-     *            the player
-     * @param playsInline
-     *            {@code true} to play inside the page
-     */
-    public static void setPlaysInline(Video video, boolean playsInline) {
-        video.getElement().setAttribute("playsinline", playsInline);
     }
 
     /**
@@ -152,14 +138,12 @@ public final class MissingAPI {
      */
     public static Element addTextTrack(Media media, String kind,
             String language, String label, DownloadHandler src) {
-        if (src instanceof AbstractDownloadHandler<?> handler) {
-            handler.inline();
-        }
         Element track = new Element("track");
         track.setAttribute("kind", kind);
         track.setAttribute("srclang", language);
         track.setAttribute("label", label);
-        track.setAttribute("src", src.allowDisabled());
+        track.setAttribute("src", new ElementStreamResource(src.allowDisabled(),
+                track, DownloadDisposition.INLINE));
         media.getElement().appendChild(track);
         return track;
     }

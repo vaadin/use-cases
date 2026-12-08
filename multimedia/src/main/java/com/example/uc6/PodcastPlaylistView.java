@@ -14,9 +14,11 @@ import com.vaadin.flow.component.html.Audio;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Media.PlaybackErrorCode;
 import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -40,8 +42,11 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * Moving on follows {@link Audio#playbackStateSignal()} reaching
  * {@link PlaybackState#ENDED}. Swapping the {@code <source>} of a player only
  * takes effect after {@link Audio#load()}, and the new episode is then started
- * with {@link Audio#play()}. The browser allows that from a click, and also
- * without one once the visitor has started the player, as when moving on.
+ * with {@link Audio#play(com.vaadin.flow.function.SerializableConsumer)}. The
+ * browser allows that from a click, and also without one once the visitor has
+ * started the player, as when moving on. When the browser refuses, such as
+ * Safari after a slow round trip, the view asks the visitor to press play in
+ * the player.
  */
 @UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc6/:episode?", layout = MainLayout.class)
@@ -130,7 +135,11 @@ public class PodcastPlaylistView extends VerticalLayout
      */
     void playEpisode(int index) {
         loadEpisode(index);
-        audio.play();
+        audio.play(error -> Notification
+                .show(error.code() == PlaybackErrorCode.NOT_ALLOWED
+                        ? "The browser did not let the episode start. "
+                                + "Press play in the player."
+                        : "The episode cannot be played in this browser."));
         // beforeEnter sees the episode is already current, so the navigation
         // only updates the URL and neither reloads nor plays it again.
         UI.getCurrent().navigate(PodcastPlaylistView.class,

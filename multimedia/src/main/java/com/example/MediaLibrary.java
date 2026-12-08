@@ -35,7 +35,9 @@ public final class MediaLibrary {
     }
 
     /**
-     * Serves a bundled media file inline, with byte-range support.
+     * Serves a bundled media file with byte-range support. The media components
+     * register the handler so that the browser shows the file rather than
+     * saving it.
      *
      * @param path
      *            the path below {@code media/}, for example
@@ -45,7 +47,7 @@ public final class MediaLibrary {
      *             if there is no such file
      */
     public static FileDownloadHandler serve(String path) {
-        return DownloadHandler.forFile(file(path)).inline();
+        return DownloadHandler.forFile(file(path));
     }
 
     /**

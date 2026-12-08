@@ -19,10 +19,12 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Media;
+import com.vaadin.flow.component.html.Media.PlaybackErrorCode;
 import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Video;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -42,14 +44,17 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * highlighted as the video runs, and the position is shown next to the
  * controls.
  * <p>
- * Play/pause calls {@link Media#play()} or {@link Media#pause()} from its click
- * listener, and its label follows {@link Media#playbackStateSignal()}. A
- * chapter button calls {@link Media#seek(Duration)} and then
- * {@link Media#play()}, which reach the browser in the same response, so the
- * video does not play from the old position first. The component does not
- * report the position or the duration, and cannot skip relative to the current
- * position, so those come from {@link MissingAPI}, with the observed values
- * kept in signals.
+ * Play/pause calls
+ * {@link Media#play(com.vaadin.flow.function.SerializableConsumer)} or
+ * {@link Media#pause()} from its click listener, and its label follows
+ * {@link Media#playbackStateSignal()}. A chapter button calls
+ * {@link Media#seek(Duration)} and then {@code play}, which reach the browser
+ * in the same response, so the video does not play from the old position first.
+ * When the browser refuses to start the video, such as Safari after a slow
+ * round trip, a notification asks the visitor to press Play again. The
+ * component does not report the position or the duration, and cannot skip
+ * relative to the current position, so those come from {@link MissingAPI}, with
+ * the observed values kept in signals.
  * <p>
  * Jumping to a chapter puts its start time in the URL, such as
  * {@code uc7?t=23}, so a link can point at a chapter; opening it starts the
@@ -96,7 +101,7 @@ public class ChapterControlsView extends VerticalLayout
             if (video.playbackStateSignal().peek() == PlaybackState.PLAYING) {
                 video.pause();
             } else {
-                video.play();
+                play();
             }
         });
         Button back = new Button("−10 s", e -> MissingAPI.seekBy(video, -10));
@@ -120,7 +125,7 @@ public class ChapterControlsView extends VerticalLayout
                     Chapters.format(chapter.start()) + " · " + chapter.title(),
                     e -> {
                         jumpTo(chapter);
-                        video.play();
+                        play();
                     });
             button.addClassName("chapter");
             button.bindClassName("current", position
@@ -139,6 +144,14 @@ public class ChapterControlsView extends VerticalLayout
                     position.set(seconds);
                     video.seek(Chapters.toDuration(seconds));
                 });
+    }
+
+    private void play() {
+        video.play(error -> Notification
+                .show(error.code() == PlaybackErrorCode.NOT_ALLOWED
+                        ? "The browser did not let the video start. "
+                                + "Press Play again."
+                        : "The video cannot be played in this browser."));
     }
 
     private void jumpTo(Chapter chapter) {

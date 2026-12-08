@@ -37,12 +37,11 @@ class MediaLibraryTest {
     }
 
     @Test
-    void serveAnswersRangeRequestsInline() {
+    void serveAnswersRangeRequests() {
         FileDownloadHandler handler = MediaLibrary
                 .serve("quarterly-review.mp4");
 
         assertTrue(handler.isRangeRequestsEnabled());
-        assertTrue(handler.isInline());
     }
 
     @Test

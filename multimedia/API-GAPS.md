@@ -6,7 +6,7 @@ impossible or awkward:
 - `Media` (abstract base of `Video` and `Audio`): `addSource(String, type)` /
   `addSource(DownloadHandler, type)`, `getSources()`, and the `controls`,
   `autoplay`, `loop`, `muted` and `preload` attributes.
-- `Video#setPoster(String | DownloadHandler)`.
+- `Video#setPoster(String | DownloadHandler)` and `Video#setPlaysInline(boolean)`.
 - `Source` with `src` (URL or `DownloadHandler`) and `type`.
 
 The components cover the declarative part well: UC1 (private recording with a
@@ -106,17 +106,14 @@ at once on the first visit.
 `src` as URL or `DownloadHandler`), plus `Media#setShowingTrack(String
 language)` or a signal for it.
 
-## 7. No `playsinline`
+## 7. A few `<video>` attributes have no setter
 
-**Where it bites:** UC5 / `BackgroundVideoView.java`.
-**Symptom:** iOS Safari plays a video full screen, and ignores `autoplay`,
-unless the video has `playsinline`. A background video therefore needs
-`muted`, `autoplay`, `loop` and `playsinline`, and `Video` has no setter for
-the last one. `crossorigin`, `disablepictureinpicture`,
-`disableremoteplayback` and `controlslist` have no setter either.
-**Workaround used:** `MissingAPI.setPlaysInline(video, true)` sets the
-attribute through the element API.
-**Suggested API:** `Video#setPlaysInline(boolean)`.
+**Where it bites:** no view yet.
+**Symptom:** `Video#setPlaysInline(boolean)` covers what UC5 needs, but
+`crossorigin`, `disablepictureinpicture`, `disableremoteplayback` and
+`controlslist` still have no setter.
+**Workaround used:** none needed here; the element API sets them.
+**Suggested API:** setters on `Media` or `Video` when a use case needs them.
 
 ## 8. A handler serves exactly one URL, so HLS and DASH streams need rewriting
 

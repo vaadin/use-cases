@@ -2,7 +2,6 @@ package com.example.uc5;
 
 import java.util.List;
 
-import com.example.MissingAPI;
 import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
@@ -28,15 +27,17 @@ import com.vaadin.flow.router.Route;
  * <p>
  * A landing page plays a short silent clip behind its headline. Browsers only
  * allow autoplay without a user gesture when the video is muted, and iOS Safari
- * additionally needs {@code playsinline}. The clip is decorative, so it is
- * hidden from assistive technology and has no controls — but moving content
- * that lasts more than five seconds needs a way to pause it (WCAG 2.2.2), so
- * the view adds its own pause button. Its label follows
- * {@link Media#playbackStateSignal()}, so it says "Play background" when the
- * browser blocked the autoplay too. The button calls {@link Media#pause()} or
- * {@link Media#play()}, which the browser allows from a click, and also for a
- * muted clip. A select switches between three clips; the new clip only plays
- * after {@link Media#load()}, and keeps the paused state.
+ * additionally needs {@link Video#setPlaysInline(boolean) playsinline}. The
+ * clip is decorative, so it is hidden from assistive technology and has no
+ * controls — but moving content that lasts more than five seconds needs a way
+ * to pause it (WCAG 2.2.2), so the view adds its own pause button. Its label
+ * follows {@link Media#playbackStateSignal()}: it says "Pause background" only
+ * while the clip plays, so it offers to play when the browser blocked the
+ * autoplay, and also before the browser has reported the state. The button
+ * calls {@link Media#pause()} or {@link Media#play()}, which the browser allows
+ * from a click, and also for a muted clip. A select switches between three
+ * clips; the new clip only plays after {@link Media#load()}, and keeps the
+ * paused state.
  */
 @UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc5", layout = MainLayout.class)
@@ -85,7 +86,7 @@ public class BackgroundVideoView extends VerticalLayout {
         video.setLoop(true);
         video.setControlsVisible(false);
         video.setPreload(Media.Preload.AUTO);
-        MissingAPI.setPlaysInline(video, true);
+        video.setPlaysInline(true);
         video.getElement().setAttribute("aria-hidden", "true");
         video.addSource(BACKGROUNDS.get(0).file(), "video/mp4");
 
@@ -93,8 +94,9 @@ public class BackgroundVideoView extends VerticalLayout {
         pause.addClassName("hero-pause");
         pause.addThemeVariants(ButtonVariant.PRIMARY);
         pause.bindText(video.playbackStateSignal()
-                .map(state -> state == PlaybackState.PAUSED ? "Play background"
-                        : "Pause background"));
+                .map(state -> state == PlaybackState.PLAYING
+                        ? "Pause background"
+                        : "Play background"));
         pause.addClickListener(e -> {
             boolean pausing = video.playbackStateSignal()
                     .peek() == PlaybackState.PLAYING;

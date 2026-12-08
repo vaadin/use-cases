@@ -13,6 +13,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.Video;
+import com.vaadin.flow.component.notification.Notification;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -60,6 +61,24 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         media.fire("pause", PlaybackState.PAUSED);
         runPendingSignalsTasks();
         assertEquals("Play", playPause.getText());
+    }
+
+    @Test
+    void refusedPlayAsksToPressPlayAgain() {
+        navigate(ChapterControlsView.class);
+        runPendingSignalsTasks();
+        MediaTester media = new MediaTester(findInView(Video.class).single(),
+                getExecutedJavaScript());
+        assertTrue($(Notification.class).all().isEmpty());
+
+        find(Button.class).withText("Play").single().click();
+        media.refusePlay("NotAllowedError");
+
+        assertEquals(
+                List.of("The browser did not let the video start. "
+                        + "Press Play again."),
+                $(Notification.class).all().stream().map(n -> test(n).getText())
+                        .toList());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.example;
 
 import java.util.List;
+import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.node.ObjectNode;
@@ -116,6 +117,33 @@ public class MediaTester extends ComponentTester<Media> {
         ObjectNode data = JacksonUtils.createObjectNode();
         data.put(PLAYBACK_STATE_KEY, state.name());
         fireDomEvent(event, data);
+    }
+
+    /**
+     * Answers the latest play request the way the browser does when it refuses
+     * to start the playback, so that the callback of
+     * {@link Media#play(com.vaadin.flow.function.SerializableConsumer)} runs.
+     *
+     * @param errorName
+     *            the name of the error the browser rejects {@code play()} with,
+     *            such as {@code NotAllowedError}
+     */
+    public void refusePlay(String errorName) {
+        if (executed == null) {
+            throw new IllegalStateException(
+                    "Create the tester with a capture to answer a play request");
+        }
+        List<ExecutedJavaScript.Execution> plays = executed
+                .getExecutions(getComponent()).stream()
+                .filter(execution -> execution.getJsCall()
+                        .filter(call -> call.methodName().equals("play"))
+                        .isPresent())
+                .toList();
+        if (plays.isEmpty()) {
+            throw new IllegalStateException("No play request was sent");
+        }
+        plays.get(plays.size() - 1).resolve(
+                Map.of("name", errorName, "message", "refused in a test"));
     }
 
     /**
