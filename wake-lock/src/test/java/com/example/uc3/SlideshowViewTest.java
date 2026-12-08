@@ -36,17 +36,14 @@ class SlideshowViewTest extends SpringBrowserlessTest {
         navigate(SlideshowView.class);
         assertFalse(browser.answerWakeLockCalls().contains(REQUEST),
                 "the lock is not requested before the presentation starts");
-        runPendingSignalsTasks();
         assertBadge("Released");
 
         test(button("Start presentation")).click();
         assertEquals(List.of(REQUEST), browser.answerWakeLockCalls());
-        runPendingSignalsTasks();
         assertBadge("Holding — the screen stays on until you stop");
 
         test(button("Stop")).click();
         assertEquals(List.of(RELEASE), browser.answerWakeLockCalls());
-        runPendingSignalsTasks();
         assertBadge("Released");
     }
 
@@ -55,11 +52,9 @@ class SlideshowViewTest extends SpringBrowserlessTest {
         navigate(SlideshowView.class);
         test(button("Start presentation")).click();
         browser.answerWakeLockCalls();
-        runPendingSignalsTasks();
         assertSlideTitle("Welcome");
 
         test(button("Next slide")).click();
-        runPendingSignalsTasks();
         assertSlideTitle("Why hold the lock");
 
         // Three more clicks reach the last of the five slides, one more

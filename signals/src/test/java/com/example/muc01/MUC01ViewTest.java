@@ -47,7 +47,6 @@ class MUC01ViewTest extends SpringBrowserlessTest {
     @Test
     void sendMessageAppearsInChat() {
         navigate(MUC01View.class);
-        runPendingSignalsTasks();
 
         TextField messageInput = findInView(TextField.class).single();
         test(messageInput).setValue("Hello from User A");
@@ -56,7 +55,6 @@ class MUC01ViewTest extends SpringBrowserlessTest {
                 .filter(b -> "Send Message".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(sendButton).click();
-        runPendingSignalsTasks();
 
         // Message count should show 1
         assertTrue(findInView(Div.class).all().stream()
@@ -68,7 +66,6 @@ class MUC01ViewTest extends SpringBrowserlessTest {
     @WithAnonymousUser
     void anonymousVisitorCanChatAsGuest() {
         navigate(MUC01View.class);
-        runPendingSignalsTasks();
 
         test(findInView(TextField.class).single()).setValue("Hello as guest");
         test(findInView(Button.class).all().stream()
@@ -92,7 +89,6 @@ class MUC01ViewTest extends SpringBrowserlessTest {
             bob.navigate(MUC01View.class);
 
             sendMessage(bob, "Hello from Bob");
-            alice.runPendingSignalsTasks();
 
             assertTrue(alice.findInView(Div.class).all().stream()
                     .anyMatch(d -> "Total messages: 1".equals(d.getText())));
@@ -117,14 +113,12 @@ class MUC01ViewTest extends SpringBrowserlessTest {
             sendMessage(alice, "Message 1");
             sendMessage(bob, "Message 2");
             for (var window : List.of(alice, bob)) {
-                window.runPendingSignalsTasks();
                 assertTrue(window.findInView(Div.class).all().stream().anyMatch(
                         d -> "Total messages: 2".equals(d.getText())));
             }
 
             alice.test(alice.findInView(Button.class)
                     .withText("Clear All Messages").single()).click();
-            bob.runPendingSignalsTasks();
 
             assertTrue(bob.findInView(Div.class).all().stream()
                     .anyMatch(d -> "Total messages: 0".equals(d.getText())));

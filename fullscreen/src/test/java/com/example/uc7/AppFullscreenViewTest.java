@@ -18,19 +18,15 @@ class AppFullscreenViewTest extends SpringBrowserlessTest {
     @Test
     void badgeReflectsFullscreenSignal() {
         navigate(AppFullscreenView.class);
-        runPendingSignalsTasks();
 
         FullscreenTestSupport
                 .setFullscreenState(FullscreenState.NOT_FULLSCREEN);
-        runPendingSignalsTasks();
         assertBadgeContains("Enter fullscreen");
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.FULLSCREEN);
-        runPendingSignalsTasks();
         assertBadgeContains("App is fullscreen");
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.UNSUPPORTED);
-        runPendingSignalsTasks();
         assertBadgeContains("not supported");
     }
 

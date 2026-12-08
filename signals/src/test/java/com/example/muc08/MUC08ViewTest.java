@@ -62,7 +62,6 @@ class MUC08ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersWithBannerHiddenAndConsole() {
         navigate(MUC08View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H2.class).single().getText()
                 .contains("Broadcast an Announcement"));
@@ -77,12 +76,10 @@ class MUC08ViewTest extends SpringBrowserlessTest {
     @Test
     void postingShowsBannerAndNotification() {
         navigate(MUC08View.class);
-        runPendingSignalsTasks();
 
         test(findInView(TextArea.class).single())
                 .setValue("Maintenance in 10 minutes");
         test(button("Post announcement")).click();
-        runPendingSignalsTasks();
 
         assertTrue(bannerShown());
         assertEquals("Maintenance in 10 minutes", bannerText().getText());
@@ -101,7 +98,6 @@ class MUC08ViewTest extends SpringBrowserlessTest {
     @WithAnonymousUser
     void anonymousVisitorCanPostAsGuest() {
         navigate(MUC08View.class);
-        runPendingSignalsTasks();
 
         test(findInView(TextArea.class).single())
                 .setValue("Hello from a guest");
@@ -119,7 +115,6 @@ class MUC08ViewTest extends SpringBrowserlessTest {
     @Test
     void blankMessageIsNotPosted() {
         navigate(MUC08View.class);
-        runPendingSignalsTasks();
 
         test(findInView(TextArea.class).single()).setValue("   ");
         test(button("Post announcement")).click();
@@ -138,7 +133,6 @@ class MUC08ViewTest extends SpringBrowserlessTest {
             admin.navigate(MUC08View.class);
 
             post(admin, "Coffee in the lobby");
-            alice.runPendingSignalsTasks();
 
             assertEquals("Coffee in the lobby", alice.findInView(Span.class)
                     .withClassName("announcement-text").single().getText());
@@ -158,7 +152,6 @@ class MUC08ViewTest extends SpringBrowserlessTest {
             // This session opens the view after the announcement was posted
             var alice = app.newUser("alice", "USER").newWindow();
             alice.navigate(MUC08View.class);
-            alice.runPendingSignalsTasks();
 
             assertEquals("System update", alice.findInView(Span.class)
                     .withClassName("announcement-text").single().getText());
@@ -175,7 +168,6 @@ class MUC08ViewTest extends SpringBrowserlessTest {
             alice.navigate(MUC08View.class);
             admin.navigate(MUC08View.class);
             post(admin, "Fire drill");
-            alice.runPendingSignalsTasks();
             assertFalse(alice.findInView(Div.class)
                     .withClassName("announcement-banner").all().isEmpty());
 

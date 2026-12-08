@@ -51,7 +51,6 @@ class MUC04ViewTest extends SpringBrowserlessTest {
     @Test
     void fieldsEnabledWhenNoEditors() {
         navigate(MUC04View.class);
-        runPendingSignalsTasks();
 
         findInView(TextField.class).all().forEach(f -> assertTrue(f.isEnabled(),
                 "Field '" + f.getLabel() + "' should be enabled"));
@@ -88,10 +87,8 @@ class MUC04ViewTest extends SpringBrowserlessTest {
             bob.navigate(MUC04View.class);
 
             alice.test(alice.findInView(Checkbox.class).first()).click();
-            alice.runPendingSignalsTasks();
 
             bob.test(field(bob, "Company Name")).focus();
-            alice.runPendingSignalsTasks();
 
             assertFalse(field(alice, "Company Name").isEnabled(),
                     "Field should be disabled when locking is on and another user is editing");
@@ -113,12 +110,10 @@ class MUC04ViewTest extends SpringBrowserlessTest {
             Checkbox lockingCheckbox = alice.findInView(Checkbox.class).first();
             alice.test(lockingCheckbox).click();
             bob.test(field(bob, "Company Name")).focus();
-            alice.runPendingSignalsTasks();
 
             assertFalse(field(alice, "Company Name").isEnabled());
 
             alice.test(lockingCheckbox).click();
-            alice.runPendingSignalsTasks();
 
             assertTrue(field(alice, "Company Name").isEnabled(),
                     "Field should be re-enabled when locking is toggled off");
@@ -128,7 +123,6 @@ class MUC04ViewTest extends SpringBrowserlessTest {
     @Test
     void editingFieldUpdatesSharedSignalValue() {
         navigate(MUC04View.class);
-        runPendingSignalsTasks();
 
         TextField companyNameField = getFieldByLabel("Company Name");
         test(companyNameField).setValue("Acme Corp");
@@ -146,7 +140,6 @@ class MUC04ViewTest extends SpringBrowserlessTest {
             bob.navigate(MUC04View.class);
 
             bob.test(field(bob, "Address")).setValue("123 Main St");
-            alice.runPendingSignalsTasks();
 
             assertEquals("123 Main St", field(alice, "Address").getValue());
         }

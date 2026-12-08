@@ -27,7 +27,6 @@ class UseCase11ViewTest extends SpringBrowserlessTest {
     @Test
     void initialContainerSizeIsSmall() {
         navigate(UseCase11View.class);
-        runPendingSignalsTasks();
 
         // Initial size from sizeSignal is (0, 0) which is small (< 400px)
         // until the ResizeObserver reports the actual size from the browser

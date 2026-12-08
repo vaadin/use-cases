@@ -29,7 +29,6 @@ class UseCase16ViewTest extends SpringBrowserlessTest {
     @Test
     void initiallyShowsAllArticles() {
         navigate(UseCase16View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H3.class).all().stream()
                 .anyMatch(h -> h.getText() != null
@@ -39,11 +38,9 @@ class UseCase16ViewTest extends SpringBrowserlessTest {
     @Test
     void filterBySearchTerm() {
         navigate(UseCase16View.class);
-        runPendingSignalsTasks();
 
         TextField searchField = findInView(TextField.class).single();
         test(searchField).setValue("signal");
-        runPendingSignalsTasks();
 
         // Multiple articles mention "signal" in title or content
         assertTrue(findInView(H3.class).all().stream()
@@ -55,11 +52,9 @@ class UseCase16ViewTest extends SpringBrowserlessTest {
     @Test
     void filterByCategory() {
         navigate(UseCase16View.class);
-        runPendingSignalsTasks();
 
         Select<String> categorySelect = findInView(Select.class).single();
         test(categorySelect).selectItem("Tutorial");
-        runPendingSignalsTasks();
 
         // 4 Tutorial articles
         assertTrue(findInView(H3.class).all().stream()
@@ -71,14 +66,12 @@ class UseCase16ViewTest extends SpringBrowserlessTest {
     @Test
     void combinedFilters() {
         navigate(UseCase16View.class);
-        runPendingSignalsTasks();
 
         TextField searchField = findInView(TextField.class).single();
         test(searchField).setValue("signal");
 
         Select<String> categorySelect = findInView(Select.class).single();
         test(categorySelect).selectItem("Tutorial");
-        runPendingSignalsTasks();
 
         // Articles matching "signal" in Tutorial category
         assertTrue(findInView(H3.class).all().stream()

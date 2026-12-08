@@ -40,7 +40,6 @@ class UseCase06ViewTest extends SpringBrowserlessTest {
     @Test
     void subtotalIsZeroInitially() {
         navigate(UseCase06View.class);
-        runPendingSignalsTasks();
 
         Span subtotalLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().startsWith("Subtotal:"))
@@ -51,14 +50,12 @@ class UseCase06ViewTest extends SpringBrowserlessTest {
     @Test
     void addProductToCart() {
         navigate(UseCase06View.class);
-        runPendingSignalsTasks();
 
         // Click first "Add" button (Laptop - $999.99)
         Button addLaptop = findInView(Button.class).all().stream()
                 .filter(b -> "Add".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(addLaptop).click();
-        runPendingSignalsTasks();
 
         Span subtotalLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().startsWith("Subtotal:"))
@@ -85,7 +82,6 @@ class UseCase06ViewTest extends SpringBrowserlessTest {
     @Test
     void shippingDefaultsToStandard() {
         navigate(UseCase06View.class);
-        runPendingSignalsTasks();
 
         Span shippingLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().startsWith("Shipping:"))
@@ -96,7 +92,6 @@ class UseCase06ViewTest extends SpringBrowserlessTest {
     @Test
     void totalReflectsShippingWhenCartEmpty() {
         navigate(UseCase06View.class);
-        runPendingSignalsTasks();
 
         Span totalLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().startsWith("Total:"))
@@ -108,21 +103,18 @@ class UseCase06ViewTest extends SpringBrowserlessTest {
     @Test
     void discountCodeSAVE10AppliesDiscount() {
         navigate(UseCase06View.class);
-        runPendingSignalsTasks();
 
         // Add Laptop ($999.99)
         Button addLaptop = findInView(Button.class).all().stream()
                 .filter(b -> "Add".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(addLaptop).click();
-        runPendingSignalsTasks();
 
         // Enter discount code
         TextField discountField = findInView(TextField.class).all().stream()
                 .filter(f -> "Discount Code".equals(f.getLabel())).findFirst()
                 .orElseThrow();
         test(discountField).setValue("SAVE10");
-        runPendingSignalsTasks();
 
         // Discount label should be visible (> $0)
         assertTrue(findInView(Span.class).all().stream()
@@ -133,14 +125,12 @@ class UseCase06ViewTest extends SpringBrowserlessTest {
     @Test
     void addSameProductTwiceIncrementsQuantity() {
         navigate(UseCase06View.class);
-        runPendingSignalsTasks();
 
         // Add Laptop ($999.99) once
         Button addLaptop = findInView(Button.class).all().stream()
                 .filter(b -> "Add".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(addLaptop).click();
-        runPendingSignalsTasks();
 
         Span subtotalLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().startsWith("Subtotal:"))
@@ -157,21 +147,18 @@ class UseCase06ViewTest extends SpringBrowserlessTest {
     @Test
     void emptyCartResetsSubtotal() {
         navigate(UseCase06View.class);
-        runPendingSignalsTasks();
 
         // Add a product
         Button addLaptop = findInView(Button.class).all().stream()
                 .filter(b -> "Add".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(addLaptop).click();
-        runPendingSignalsTasks();
 
         // Click "Empty cart"
         Button emptyCartButton = findInView(Button.class).all().stream()
                 .filter(b -> "Empty cart".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(emptyCartButton).click();
-        runPendingSignalsTasks();
 
         Span subtotalLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().startsWith("Subtotal:"))

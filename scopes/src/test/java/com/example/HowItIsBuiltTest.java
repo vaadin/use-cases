@@ -59,7 +59,6 @@ class HowItIsBuiltTest extends SpringBrowserlessTest {
     void showsOnlyTheCodeThatUsesTheScope(Class<? extends Component> view,
             List<String> scopeCode) {
         navigate(view);
-        runPendingSignalsTasks();
 
         assertTrue($(H2.class).all().stream()
                 .anyMatch(h -> "How it is built".equals(h.getText())));

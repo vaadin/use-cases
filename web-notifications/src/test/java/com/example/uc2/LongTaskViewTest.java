@@ -61,15 +61,12 @@ class LongTaskViewTest extends SpringBrowserlessTest {
         LongTaskView view = navigate(LongTaskView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
 
         test(startButton()).click();
-        runPendingSignalsTasks();
         assertFalse(startButton().isEnabled());
         assertTrue(findInView(ProgressBar.class).single().isVisible());
 
         view.finish(UI.getCurrent());
-        runPendingSignalsTasks();
         assertTrue(startButton().isEnabled());
         assertSpan("Report ready.");
         assertLogContains("→ OS notification");
@@ -94,10 +91,8 @@ class LongTaskViewTest extends SpringBrowserlessTest {
         LongTaskView view = navigate(LongTaskView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.DENIED);
-        runPendingSignalsTasks();
 
         view.finish(UI.getCurrent());
-        runPendingSignalsTasks();
         assertLogContains("→ in-app notification");
         assertTrue(browser.shown().isEmpty());
     }

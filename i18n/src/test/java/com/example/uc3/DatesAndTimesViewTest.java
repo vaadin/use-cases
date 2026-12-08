@@ -61,7 +61,6 @@ class DatesAndTimesViewTest extends SpringBrowserlessTest {
 
         test(view.datePicker())
                 .setValue(DatesAndTimesView.INITIAL_DATE.plusMonths(1));
-        runPendingSignalsTasks();
 
         assertTrue(summaryContains("Sunday, April 5, 2026"));
     }

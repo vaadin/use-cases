@@ -29,7 +29,6 @@ class FormEventsViewTest extends SpringBrowserlessTest {
     @Test
     void aChangeIsLoggedWithBothValuesAndItsAuthor() {
         navigate(FormEventsView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         var author = rig.getPanel(0).getPeer();
@@ -50,7 +49,6 @@ class FormEventsViewTest extends SpringBrowserlessTest {
     @Test
     void editorArrivalsAndDeparturesAreLogged() {
         navigate(FormEventsView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         var peer = rig.getPanel(0).getPeer();

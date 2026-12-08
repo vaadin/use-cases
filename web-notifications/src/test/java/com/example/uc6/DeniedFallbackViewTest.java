@@ -32,7 +32,6 @@ class DeniedFallbackViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersHeadingAndHidesHelpUntilDenied() {
         navigate(DeniedFallbackView.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H1.class).all().stream()
                 .anyMatch(h -> h.getText().equals("UC6 — Denied permission")));
@@ -44,7 +43,6 @@ class DeniedFallbackViewTest extends SpringBrowserlessTest {
         DeniedFallbackView view = navigate(DeniedFallbackView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.DENIED);
-        runPendingSignalsTasks();
 
         assertTrue(helpPanelShown());
         assertTrue(findInView(Button.class).all().stream()
@@ -58,7 +56,6 @@ class DeniedFallbackViewTest extends SpringBrowserlessTest {
         // reports the change and the view switches back.
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
         assertFalse(helpPanelShown());
 
         view.send(UI.getCurrent());

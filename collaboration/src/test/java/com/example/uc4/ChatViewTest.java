@@ -31,14 +31,12 @@ class ChatViewTest extends SpringBrowserlessTest {
     @Test
     void aMessageSentByOnePeerArrivesAtTheOthers() {
         navigate(ChatView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         int before = messages(rig, 1);
 
         test(find(MessageInput.class, rig.getPanel(0)).single())
                 .send("Where is order 1041?");
-        runPendingSignalsTasks();
 
         assertEquals(before + 1, messages(rig, 1));
         assertTrue(
@@ -77,12 +75,10 @@ class ChatViewTest extends SpringBrowserlessTest {
             var bob = app.newUser().newWindow();
             alice.navigate(ChatView.class);
             bob.navigate(ChatView.class);
-            alice.runPendingSignalsTasks();
 
             PeerRig bobsRig = bob.findInView(PeerRig.class).single();
             bob.test(bob.find(MessageInput.class, bobsRig.getPanel(0)).single())
                     .send("Shipped this morning");
-            alice.runPendingSignalsTasks();
 
             PeerRig alicesRig = alice.findInView(PeerRig.class).single();
             assertTrue(alice
@@ -98,19 +94,16 @@ class ChatViewTest extends SpringBrowserlessTest {
     @Test
     void restartingTheServerRebuildsTheListFromTheStore() {
         navigate(ChatView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         test(find(MessageInput.class, rig.getPanel(0)).single())
                 .send("Please confirm");
-        runPendingSignalsTasks();
         int live = messages(rig, 0);
 
         // The signal is not durable; the store next to it is. This is the
         // hand-written half of what a persister would have done.
         test(findInView(Button.class).withText("Restart the server").single())
                 .click();
-        runPendingSignalsTasks();
 
         assertEquals(live, messages(rig, 0),
                 "every message should come back from the store");

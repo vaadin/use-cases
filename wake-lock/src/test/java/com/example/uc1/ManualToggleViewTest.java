@@ -41,16 +41,13 @@ class ManualToggleViewTest extends SpringBrowserlessTest {
         assertBadge("Released — the screen may sleep");
 
         test(button("Keep screen awake")).click();
-        runPendingSignalsTasks();
         assertBadge("Requested — waiting for the browser");
 
         assertEquals(List.of(REQUEST), browser.answerWakeLockCalls());
-        runPendingSignalsTasks();
         assertBadge("Holding the lock — the screen stays on");
 
         test(button("Allow screen to sleep")).click();
         assertEquals(List.of(RELEASE), browser.answerWakeLockCalls());
-        runPendingSignalsTasks();
         assertBadge("Released — the screen may sleep");
         button("Keep screen awake");
     }
@@ -86,13 +83,11 @@ class ManualToggleViewTest extends SpringBrowserlessTest {
         navigate(ManualToggleView.class);
 
         simulateAvailability(WakeLockAvailability.UNSUPPORTED);
-        runPendingSignalsTasks();
 
         assertFalse(button("Keep screen awake").isEnabled());
         assertBadge("Not available — needs a supporting browser and HTTPS");
 
         simulateAvailability(WakeLockAvailability.SUPPORTED);
-        runPendingSignalsTasks();
         assertTrue(button("Keep screen awake").isEnabled());
     }
 

@@ -46,7 +46,6 @@ class LongRunningJobViewTest extends SpringBrowserlessTest {
     void progressAdvancesBatchByBatchUntilDone() {
         LongRunningJobView view = navigate(LongRunningJobView.class);
         test(button("Import price list")).click();
-        runPendingSignalsTasks();
         assertFalse(button("Import price list").isEnabled());
 
         completeBatches(3);

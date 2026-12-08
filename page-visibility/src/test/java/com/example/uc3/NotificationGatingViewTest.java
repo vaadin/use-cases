@@ -35,18 +35,15 @@ class NotificationGatingViewTest extends SpringBrowserlessTest {
     @Test
     void fireNotificationLogsChannelBasedOnPageVisibility() {
         NotificationGatingView view = navigate(NotificationGatingView.class);
-        runPendingSignalsTasks();
 
         // Without a stored subscription, a hidden tab should hit the
         // "no subscription" fallback path; visible should hit the in-tab path.
         setPageVisibility(PageVisibility.VISIBLE);
         view.fireNotification(UI.getCurrent());
-        runPendingSignalsTasks();
         assertLogContains("→  in-tab");
 
         setPageVisibility(PageVisibility.HIDDEN);
         view.fireNotification(UI.getCurrent());
-        runPendingSignalsTasks();
         assertLogContains("→  no subscription");
     }
 

@@ -27,7 +27,6 @@ class UseCase13ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersWithUserCountDisplay() {
         navigate(UseCase13View.class);
-        runPendingSignalsTasks();
 
         // The counter box should show "Currently Online" text
         assertTrue(findInView(H3.class).all().stream()
@@ -38,7 +37,6 @@ class UseCase13ViewTest extends SpringBrowserlessTest {
     @Test
     void registeringUsersCreatesCards() {
         navigate(UseCase13View.class);
-        runPendingSignalsTasks();
 
         // The mock user's own session is already registered by the framework
         int initialCount = findInView(Card.class).all().size();
@@ -46,7 +44,6 @@ class UseCase13ViewTest extends SpringBrowserlessTest {
         // Register 2 additional fake users
         userSessionRegistry.registerUser("alice", "session-a");
         userSessionRegistry.registerUser("bob", "session-b");
-        runPendingSignalsTasks();
 
         // Should have 2 more cards than initial
         assertEquals(initialCount + 2, findInView(Card.class).all().size());
@@ -55,13 +52,11 @@ class UseCase13ViewTest extends SpringBrowserlessTest {
     @Test
     void userCountReflectsRegisteredUsers() {
         navigate(UseCase13View.class);
-        runPendingSignalsTasks();
 
         int initialCount = userSessionRegistry.getActiveUserCount();
 
         userSessionRegistry.registerUser("alice", "session-a");
         userSessionRegistry.registerUser("bob", "session-b");
-        runPendingSignalsTasks();
 
         int expectedCount = initialCount + 2;
         // Counter should show the expected count
