@@ -96,7 +96,7 @@ public class MUC02View extends VerticalLayout {
                 myCursorSignal.set(new MUC02Signals.CursorPosition(
                         (int) clientX, (int) clientY));
             }
-        }).addEventData("event.offsetX").addEventData("event.offsetY");
+        }).addEventDataPath("event.offsetX").addEventDataPath("event.offsetY");
 
         // Active sessions display
         ActiveUsersDisplay activeSessionsBox = new ActiveUsersDisplay(

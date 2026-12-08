@@ -47,7 +47,7 @@ public final class MissingAPI {
         owner.getElement()
                 .addEventListener(event, e -> matches
                         .set(e.getEventData().get("event.detail").asBoolean()))
-                .addEventData("event.detail");
+                .addEventDataPath("event.detail");
         owner.whenAttached(ui -> {
             owner.getElement().executeJs(ThemingJs.class)
                     .dispatchMediaQuery(query, event);
