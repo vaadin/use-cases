@@ -54,10 +54,11 @@ public final class SourceMaps {
      * A chunk location as a stack frame writes it: an absolute URL or a path
      * ending in {@code /VAADIN/build/<chunk>.js:<line>:<column>}. The chunk
      * name may not contain a slash, so a location cannot reach a map outside
-     * the build folder.
+     * the build folder. Line and column are capped at nine digits, so they
+     * always fit an {@code int}.
      */
     private static final Pattern CHUNK_LOCATION = Pattern
-            .compile("/VAADIN/build/([\\w.-]+\\.js):(\\d+):(\\d+)$");
+            .compile("/VAADIN/build/([\\w.-]+\\.js):(\\d{1,9}):(\\d{1,9})$");
 
     /**
      * Parsed maps by chunk name. Chunk names carry a content hash, so an entry
@@ -65,7 +66,7 @@ public final class SourceMaps {
      * comes from a browser's report, so caching misses would let any client
      * grow this without bound — which bounds it by the build output.
      */
-    static final Map<String, Chunk> MAPS = new ConcurrentHashMap<>();
+    static final Map<String, ReadableSourceMap> MAPS = new ConcurrentHashMap<>();
 
     private SourceMaps() {
     }
@@ -111,79 +112,54 @@ public final class SourceMaps {
         if (!matcher.find()) {
             return Optional.empty();
         }
-        int line;
-        int column;
-        try {
-            line = Integer.parseInt(matcher.group(2));
-            column = Integer.parseInt(matcher.group(3));
-        } catch (NumberFormatException e) {
-            return Optional.empty();
-        }
         // A null from load leaves no entry, so a miss is looked up again.
-        Chunk chunk = MAPS.computeIfAbsent(matcher.group(1), SourceMaps::load);
-        return chunk == null ? Optional.empty() : chunk.resolve(line, column);
+        ReadableSourceMap map = MAPS.computeIfAbsent(matcher.group(1),
+                SourceMaps::load);
+        return map == null ? Optional.empty()
+                : resolve(map, Integer.parseInt(matcher.group(2)),
+                        Integer.parseInt(matcher.group(3)));
     }
 
-    private static @Nullable Chunk load(String name) {
+    private static @Nullable ReadableSourceMap load(String name) {
         try (InputStream in = SourceMaps.class.getClassLoader()
                 .getResourceAsStream(BUILD_ON_CLASSPATH + name + ".map")) {
             return in == null ? null
                     // A Reader, not the stream: the library would decode a
                     // stream with the platform charset, and a map is UTF-8.
-                    : new Chunk(ReadableSourceMapImpl.fromSource(
-                            new InputStreamReader(in, StandardCharsets.UTF_8)));
+                    : ReadableSourceMapImpl.fromSource(
+                            new InputStreamReader(in, StandardCharsets.UTF_8));
         } catch (IOException | RuntimeException e) {
             return null;
         }
     }
 
-    /** One chunk's parsed map. */
-    static final class Chunk {
-
-        private final ReadableSourceMap map;
-
-        Chunk(ReadableSourceMap map) {
-            this.map = map;
+    private static Optional<Original> resolve(ReadableSourceMap map, int line,
+            int column) {
+        Mapping mapping;
+        try {
+            mapping = map.getMapping(line - 1, column - 1);
+        } catch (RuntimeException e) {
+            return Optional.empty();
         }
-
-        Optional<Original> resolve(int line, int column) {
-            Mapping mapping;
-            try {
-                mapping = map.getMapping(line - 1, column - 1);
-            } catch (RuntimeException e) {
-                return Optional.empty();
-            }
-            // The reader answers a column before a line's first mapping, or
-            // a line with none, with the last mapping of an earlier line. For
-            // a chunk with a banner or a line of imports above the code that
-            // would be a confident, wrong answer, so only the requested
-            // line's own mappings count.
-            if (mapping == null || mapping.getGeneratedLine() != line - 1) {
-                return Optional.empty();
-            }
-            String file = mapping.getSourceFileName();
-            int index = map.getSources().indexOf(file);
-            List<String> contents = map.getSourcesContent();
-            String content = index >= 0 && contents != null
-                    && index < contents.size() ? contents.get(index) : null;
-            return Optional.of(new Original(sourcePath(file),
-                    mapping.getSourceLine() + 1, mapping.getSourceColumn() + 1,
-                    content == null ? null
-                            : lineOf(content, mapping.getSourceLine())));
+        // The reader answers a column before a line's first mapping, or a
+        // line with none, with the last mapping of an earlier line. For a
+        // chunk with a banner or a line of imports above the code that would
+        // be a confident, wrong answer, so only the requested line's own
+        // mappings count.
+        if (mapping == null || mapping.getGeneratedLine() != line - 1) {
+            return Optional.empty();
         }
-    }
-
-    /**
-     * A source path as the build writes it, relative to the map — a run of
-     * {@code ../} up to the module — with that run dropped, so it reads from
-     * the module root the way a developer would open it.
-     */
-    private static String sourcePath(String path) {
-        String result = path;
-        while (result.startsWith("../") || result.startsWith("./")) {
-            result = result.substring(result.indexOf('/') + 1);
-        }
-        return result;
+        String file = mapping.getSourceFileName();
+        int index = map.getSources().indexOf(file);
+        List<String> contents = map.getSourcesContent();
+        String content = index >= 0 && contents != null
+                && index < contents.size() ? contents.get(index) : null;
+        // The build writes the source relative to the map: a run of ../ up to
+        // the module. Dropping it reads the path from the module root.
+        return Optional.of(new Original(file.replaceFirst("^(\\.\\.?/)+", ""),
+                mapping.getSourceLine() + 1, mapping.getSourceColumn() + 1,
+                content == null ? null
+                        : lineOf(content, mapping.getSourceLine())));
     }
 
     private static @Nullable String lineOf(String content, int line) {

@@ -62,6 +62,8 @@ class SourceMapsTest {
                 .isEmpty(), "a development-mode module is already the source");
         assertTrue(SourceMaps.resolve(chunk + ":1").isEmpty(),
                 "a source without a column is not a frame");
+        assertTrue(SourceMaps.resolve(chunk + ":1:99999999999").isEmpty(),
+                "a column past an int is not a frame either");
         // A real map, reached through the parent folder: only the chunk
         // name's ban on slashes keeps this from resolving.
         assertTrue(
