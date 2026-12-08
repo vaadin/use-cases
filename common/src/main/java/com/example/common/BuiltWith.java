@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 
 import com.vaadin.flow.component.AttachEvent;
-import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.NpmPackage;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.details.Details;
@@ -27,6 +26,7 @@ import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.js.JsDefinition;
+import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
 
@@ -46,7 +46,6 @@ import com.vaadin.flow.js.JsInvokers;
  */
 @StyleSheet("built-with.css")
 @NpmPackage(value = "highlight.js", version = "11.11.1")
-@JsModule("./built-with.ts")
 public class BuiltWith extends Div {
 
     private static final String SHOWN_SOURCES = "shown-sources/";
@@ -238,9 +237,10 @@ public class BuiltWith extends Div {
     }
 
     @JsDefinition
+    @JsDefinitionImport(from = "./built-with.ts", exports = "highlightSource")
     private interface SourceJs extends JsInvokers {
 
-        @JsExpression("window.highlightSource(this)")
+        @JsExpression("highlightSource(this)")
         void highlight();
     }
 }

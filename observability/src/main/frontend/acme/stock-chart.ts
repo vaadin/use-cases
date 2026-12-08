@@ -48,7 +48,7 @@ function drawStockChart(response: LegacyStockResponse): string[] {
  * out of an executeJs call it would be caught by Flow and handed back to the
  * server as a failed result instead.
  */
-function showStockLevels(): void {
+export function showStockLevels(): void {
   setTimeout(() => drawStockChart(SAMPLE as unknown as LegacyStockResponse), 0);
 }
 
@@ -61,16 +61,6 @@ async function fetchStock(): Promise<StockResponse> {
  * handles, so it reaches window.onunhandledrejection with its stack, and the
  * frame it reports is in this file too.
  */
-function syncStock(): void {
+export function syncStock(): void {
   void fetchStock().then((response) => response.levels.length);
 }
-
-declare global {
-  interface Window {
-    acmeStock: { showStockLevels(): void; syncStock(): void };
-  }
-}
-
-window.acmeStock = { showStockLevels, syncStock };
-
-export {};

@@ -24,7 +24,6 @@ import org.jspecify.annotations.Nullable;
 import com.vaadin.flow.component.ClientCallable;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -44,6 +43,7 @@ import com.vaadin.flow.component.page.PendingJavaScriptResult;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.js.JsDefinition;
+import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.router.Menu;
@@ -147,7 +147,6 @@ import com.vaadin.observability.spring.boot.VaadinObservabilityEndpoint;
 @Route(value = ConnectionInsightsView.ROUTE, layout = MainLayout.class)
 @RouteAlias(value = "uc5", layout = MainLayout.class)
 @PageTitle("UC5 — Browser-side failures")
-@JsModule("./acme/stock-chart.ts")
 @UseCaseDescription("Catching lost connections and browser errors")
 @Menu(order = 5, title = "UC5 — Browser-side failures")
 public class ConnectionInsightsView extends VerticalLayout {
@@ -198,17 +197,6 @@ public class ConnectionInsightsView extends VerticalLayout {
                 }, millis);
             }, 300);
             """;
-
-    /**
-     * The two broken features of the screen, in {@code acme/stock-chart.ts}.
-     * They are application code rather than executeJs strings, so the frame
-     * the kit retains for them names a real file; each fails asynchronously,
-     * so the error goes uncaught rather than coming back as a failed executeJs
-     * result.
-     */
-    private static final String SHOW_STOCK = "window.acmeStock.showStockLevels();";
-
-    private static final String SYNC_STOCK = "window.acmeStock.syncStock();";
 
     /**
      * Asks the collector to send what it is holding, so the meters move without
@@ -329,12 +317,12 @@ public class ConnectionInsightsView extends VerticalLayout {
         // browser. Nothing about either failure is server-side, which is the
         // whole point of the story.
         Button stock = new Button("Show stock levels",
-                event -> raise(PickingJs::showStockLevels,
+                event -> raise(StockJs::showStockLevels,
                         "Rendering the stock chart failed"));
         stock.setId("show-stock");
 
         Button sync = new Button("Sync stock from the API",
-                event -> raise(PickingJs::syncStock,
+                event -> raise(StockJs::syncStock,
                         "GET /api/warehouse/stock failed"));
         sync.setId("sync-stock");
 
@@ -419,10 +407,10 @@ public class ConnectionInsightsView extends VerticalLayout {
      * call's own return value — the ordering UC2's flush button relies on. If
      * it ever does not hold, the next pick refreshes the readout anyway.
      */
-    private void raise(Function<PickingJs, PendingJavaScriptResult> feature,
+    private void raise(Function<StockJs, PendingJavaScriptResult> feature,
             String message) {
         investigation.reveal();
-        feature.apply(getElement().executeJs(PickingJs.class))
+        feature.apply(getElement().executeJs(StockJs.class))
                 .then(thrown -> getElement().executeJs(PickingJs.class).flush()
                         .then(flushed -> investigation.refreshNow()));
         Notification.show(message + " — in the browser. Nothing was thrown on "
@@ -805,13 +793,25 @@ public class ConnectionInsightsView extends VerticalLayout {
         @JsExpression(SIMULATE)
         void simulate(String state, int millis);
 
-        @JsExpression(SHOW_STOCK)
-        PendingJavaScriptResult showStockLevels();
-
-        @JsExpression(SYNC_STOCK)
-        PendingJavaScriptResult syncStock();
-
         @JsExpression(FLUSH)
         PendingJavaScriptResult flush();
+    }
+
+    /**
+     * The two broken features of the screen, in {@code acme/stock-chart.ts}.
+     * They are application code rather than JavaScript in Java, so the frame
+     * the kit retains for them names a real file; each fails asynchronously,
+     * so the error goes uncaught rather than coming back as a failed call.
+     */
+    @JsDefinition
+    @JsDefinitionImport(from = "./acme/stock-chart.ts", exports = {
+            "showStockLevels", "syncStock" })
+    private interface StockJs extends JsInvokers {
+
+        @JsExpression("showStockLevels()")
+        PendingJavaScriptResult showStockLevels();
+
+        @JsExpression("syncStock()")
+        PendingJavaScriptResult syncStock();
     }
 }

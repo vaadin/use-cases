@@ -6,7 +6,7 @@ import Hls from 'hls.js';
  * Extensions. Returns how the stream is played: 'native', 'hls.js' or
  * 'unsupported'.
  */
-function attachHls(video: HTMLVideoElement): string {
+export function attachHls(video: HTMLVideoElement): string {
   const source = video.querySelector<HTMLSourceElement>('source[type="application/vnd.apple.mpegurl"]');
   if (!source) {
     return 'unsupported';
@@ -22,5 +22,3 @@ function attachHls(video: HTMLVideoElement): string {
   }
   return 'unsupported';
 }
-
-(window as any).multimediaAttachHls = attachHls;

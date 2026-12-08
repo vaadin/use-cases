@@ -210,12 +210,12 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
         // The browser throws, the collector captures the error, and the view
         // then asks it to flush and refreshes once that is done.
         capture("uncaught", ConnectionInsightsView.ROUTE, chartError(), 0);
-        pickingCall(view, "showStockLevels").resolve(null);
+        jsCall(view, "StockJs", "showStockLevels").resolve(null);
         assertFalse(verdictText().contains("Cannot read properties"),
                 "the readout waits until the collector has flushed: "
                         + verdictText());
 
-        pickingCall(view, "flush").resolve(null);
+        jsCall(view, "PickingJs", "flush").resolve(null);
         assertTrue(verdictText().contains("Cannot read properties"),
                 "the flushed error should show without waiting for a "
                         + "reconnect: " + verdictText());
@@ -638,12 +638,12 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
     }
 
     /** The view's call of the given picking script function. */
-    private ExecutedJavaScript.Execution pickingCall(
-            ConnectionInsightsView view, String method) {
+    private ExecutedJavaScript.Execution jsCall(ConnectionInsightsView view,
+            String definition, String method) {
         return getExecutedJavaScript().getExecutions(view).stream()
                 .filter(execution -> execution.getJsCall()
                         .filter(call -> call.definitionType().getSimpleName()
-                                .equals("PickingJs")
+                                .equals(definition)
                                 && call.methodName().equals(method))
                         .isPresent())
                 .findFirst().orElseThrow();

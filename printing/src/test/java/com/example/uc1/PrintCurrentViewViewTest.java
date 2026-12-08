@@ -118,8 +118,10 @@ class PrintCurrentViewViewTest extends SpringBrowserlessTest {
 
         assertTrue(
                 executed.getExecutions().stream()
-                        .anyMatch(execution -> execution.getExpression()
-                                .contains("delete registry")),
+                        .anyMatch(execution -> execution.getJsCall()
+                                .filter(call -> call.methodName()
+                                        .equals("abortPrintListeners"))
+                                .isPresent()),
                 "Detaching must abort the window listeners, or every visit "
                         + "leaks another beforeprint/afterprint pair");
     }

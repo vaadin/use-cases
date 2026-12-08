@@ -118,8 +118,12 @@ When a use case needs JavaScript:
   `JsSnippets.of(Xxx.class)`;
 - read event data that is a property path with `addEventDataPath`, and declare
   any other event data with `@EventData` or a `@JsDefinition`;
-- keep more than a few lines out of the definition: put them in a TypeScript
-  module under `src/main/frontend/` and call it from the definition.
+- keep more than a few lines out of the definition: export them from a
+  TypeScript module under `src/main/frontend/` and import them into the
+  definition with `@JsDefinitionImport`, instead of putting them on `window`.
+  The module is then loaded the first time the definition is called. A
+  `JsSnippets` definition can not import, so its JavaScript stays in the
+  definition.
 
 Run it from `whenAttached`, so it runs again when Flow recreates the element.
 
