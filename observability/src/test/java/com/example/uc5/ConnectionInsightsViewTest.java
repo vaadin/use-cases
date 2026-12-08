@@ -228,6 +228,7 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
         click("sync-stock");
 
         assertTrue(investigationOf(view).isVisible());
+        jsCall(view, "StockJs", "syncStock");
     }
 
     @Test
@@ -637,7 +638,7 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
                 .getTextRecursively();
     }
 
-    /** The view's call of the given picking script function. */
+    /** The view's call of the given method of a JavaScript definition. */
     private ExecutedJavaScript.Execution jsCall(ConnectionInsightsView view,
             String definition, String method) {
         return getExecutedJavaScript().getExecutions(view).stream()

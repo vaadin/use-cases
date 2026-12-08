@@ -1,5 +1,6 @@
 package com.example.uc1;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.example.PrintTestSupport;
@@ -112,17 +113,21 @@ class PrintCurrentViewViewTest extends SpringBrowserlessTest {
     void leavingTheViewTakesTheWindowListenersWithIt() {
         PrintCurrentViewView view = navigate(PrintCurrentViewView.class);
         PrintEvents events = findInView(PrintEvents.class).single();
+        Object key = getExecutedJavaScript().getExecutions(events).stream()
+                .flatMap(execution -> execution.getJsCall().stream())
+                .filter(call -> call.methodName().equals("listen"))
+                .findFirst().orElseThrow().arguments().get(0);
         ExecutedJavaScript executed = ExecutedJavaScript.capture();
 
         view.remove(events);
 
-        assertTrue(
-                executed.getExecutions().stream()
-                        .anyMatch(execution -> execution.getJsCall()
-                                .filter(call -> call.methodName()
-                                        .equals("abortPrintListeners"))
-                                .isPresent()),
-                "Detaching must abort the window listeners, or every visit "
-                        + "leaks another beforeprint/afterprint pair");
+        assertTrue(executed.getExecutions().stream()
+                .flatMap(execution -> execution.getJsCall().stream())
+                .anyMatch(call -> call.methodName()
+                        .equals("abortPrintListeners")
+                        && call.arguments().equals(List.of(key))),
+                "Detaching must abort the window listeners it registered, or "
+                        + "every visit leaks another beforeprint/afterprint "
+                        + "pair");
     }
 }
