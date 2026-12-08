@@ -69,13 +69,10 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         assertTrue($(Notification.class).all().isEmpty());
 
         episodeButtons().get(1).click();
-        media.refusePlay("NotAllowedError");
+        media.refusePlay(error);
 
-        assertEquals(
-                List.of("The browser did not let the episode start. "
-                        + "Press play in the player."),
-                $(Notification.class).all().stream().map(n -> test(n).getText())
-                        .toList());
+        assertEquals(List.of(message), $(Notification.class).all().stream()
+                .map(n -> test(n).getText()).toList());
     }
 
     @Test
