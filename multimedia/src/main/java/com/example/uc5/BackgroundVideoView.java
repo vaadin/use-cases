@@ -2,7 +2,6 @@ package com.example.uc5;
 
 import java.util.List;
 
-import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -39,7 +38,6 @@ import com.vaadin.flow.router.Route;
  * the new clip only plays after {@link Media#load()}, and keeps the paused
  * state.
  */
-@UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc5", layout = MainLayout.class)
 @PageTitle("UC5 — Background video")
 @UseCaseDescription("Autoplaying a muted looping background video with a pause button")

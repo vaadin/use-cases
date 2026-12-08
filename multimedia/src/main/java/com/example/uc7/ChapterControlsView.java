@@ -7,7 +7,6 @@ import com.example.Chapters;
 import com.example.Chapters.Chapter;
 import com.example.MediaLibrary;
 import com.example.MissingAPI;
-import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -60,7 +59,6 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * {@code uc7?t=23}, so a link can point at a chapter; opening it starts the
  * player there.
  */
-@UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc7", layout = MainLayout.class)
 @PageTitle("UC7 — Chapters & controls")
 @UseCaseDescription("Driving playback and chapter jumps from the server with custom controls")
