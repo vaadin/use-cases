@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.example.MediaTester;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
@@ -58,8 +60,11 @@ class PodcastPlaylistViewTest extends SpringBrowserlessTest {
         assertNowPlaying("3. Moving a ten-year-old app to the cloud");
     }
 
-    @Test
-    void refusedPlayAsksToPressPlayInThePlayer() {
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "NotAllowedError | The browser did not let the episode start. Press play in the player.",
+            "NotSupportedError | The episode cannot be played in this browser." })
+    void refusedPlayTellsTheVisitor(String error, String message) {
         navigate(PodcastPlaylistView.class);
         runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Audio.class).single(),

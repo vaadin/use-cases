@@ -31,13 +31,13 @@ import com.vaadin.flow.router.Route;
  * clip is decorative, so it is hidden from assistive technology and has no
  * controls — but moving content that lasts more than five seconds needs a way
  * to pause it (WCAG 2.2.2), so the view adds its own pause button. Its label
- * follows {@link Media#playbackStateSignal()}: it says "Pause background" only
- * while the clip plays, so it offers to play when the browser blocked the
- * autoplay, and also before the browser has reported the state. The button
- * calls {@link Media#pause()} or {@link Media#play()}, which the browser allows
- * from a click, and also for a muted clip. A select switches between three
- * clips; the new clip only plays after {@link Media#load()}, and keeps the
- * paused state.
+ * follows {@link Media#playbackStateSignal()}. It says "Pause background" only
+ * while the clip plays. Otherwise it offers to play, also when the browser
+ * blocked the autoplay or has not reported a state yet. The button calls
+ * {@link Media#pause()} or {@link Media#play()}, which the browser allows from
+ * a click, and also for a muted clip. A select switches between three clips;
+ * the new clip only plays after {@link Media#load()}, and keeps the paused
+ * state.
  */
 @UnreleasedApi("https://github.com/vaadin/flow/pull/27158")
 @Route(value = "uc5", layout = MainLayout.class)

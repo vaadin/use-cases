@@ -4,6 +4,8 @@ import java.util.List;
 
 import com.example.MediaTester;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
@@ -63,22 +65,26 @@ class ChapterControlsViewTest extends SpringBrowserlessTest {
         assertEquals("Play", playPause.getText());
     }
 
-    @Test
-    void refusedPlayAsksToPressPlayAgain() {
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "false | NotAllowedError | The browser did not let the video start. Press Play again.",
+            "true | NotAllowedError | The browser did not let the video start. Press Play again.",
+            "false | NotSupportedError | The video cannot be played in this browser." })
+    void refusedPlayTellsTheVisitor(boolean chapter, String error,
+            String message) {
         navigate(ChapterControlsView.class);
         runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
                 getExecutedJavaScript());
         assertTrue($(Notification.class).all().isEmpty());
 
-        find(Button.class).withText("Play").single().click();
-        media.refusePlay("NotAllowedError");
+        Button button = chapter ? chapterButtons().get(1)
+                : find(Button.class).withText("Play").single();
+        button.click();
+        media.refusePlay(error);
 
-        assertEquals(
-                List.of("The browser did not let the video start. "
-                        + "Press Play again."),
-                $(Notification.class).all().stream().map(n -> test(n).getText())
-                        .toList());
+        assertEquals(List.of(message), $(Notification.class).all().stream()
+                .map(n -> test(n).getText()).toList());
     }
 
     @Test
