@@ -91,7 +91,7 @@ public class ColorSchemeSwitchView extends VerticalLayout {
     }
 
     @JsDefinition
-    private interface RootJs extends JsInvokers {
+    interface RootJs extends JsInvokers {
 
         @JsExpression("""
                 document.documentElement.style.setProperty('--uc6-x', $0);

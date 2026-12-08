@@ -13,7 +13,6 @@ import com.example.common.BuiltWith;
 import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.TaskScheduler;
 
 import com.vaadin.flow.component.UI;
@@ -50,6 +49,8 @@ public class LiveScoreboardView extends VerticalLayout {
     record Team(String name, int points) {
     }
 
+    private static final Duration SCORE_INTERVAL = Duration.ofSeconds(2);
+
     static final List<String> TEAMS = List.of("Harbour Hawks", "Northside Owls",
             "Valley Rovers", "Granite FC", "Lakeside Lions");
 
@@ -59,8 +60,7 @@ public class LiveScoreboardView extends VerticalLayout {
     private final List<Div> rows = new ArrayList<>();
     private final List<Span> points = new ArrayList<>();
 
-    public LiveScoreboardView(TaskScheduler taskScheduler,
-            @Value("${uc5.score-interval:2s}") Duration scoreInterval) {
+    public LiveScoreboardView(TaskScheduler taskScheduler) {
         add(new H1("UC5 — Animate pushed updates"));
         add(new Paragraph("Just watch: every two seconds a random team "
                 + "scores. The server pushes the new standings, and teams "
@@ -97,7 +97,7 @@ public class LiveScoreboardView extends VerticalLayout {
             ScheduledFuture<?> job = taskScheduler.scheduleAtFixedRate(
                     () -> score(
                             ThreadLocalRandom.current().nextInt(TEAMS.size())),
-                    Instant.now().plus(scoreInterval), scoreInterval);
+                    Instant.now().plus(SCORE_INTERVAL), SCORE_INTERVAL);
             return () -> job.cancel(false);
         });
 

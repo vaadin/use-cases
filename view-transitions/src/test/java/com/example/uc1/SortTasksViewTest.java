@@ -50,7 +50,11 @@ class SortTasksViewTest extends SpringBrowserlessTest {
 
         selectSortOrder("Title");
 
-        assertEquals("Answer the support backlog", titles().getFirst());
+        assertEquals(
+                List.of("Answer the support backlog", "Book the team offsite",
+                        "Clean up feature flags", "Draft the release notes",
+                        "Fix the login redirect", "Renew the TLS certificate"),
+                titles());
         assertFalse(takeTransitionRequest());
     }
 

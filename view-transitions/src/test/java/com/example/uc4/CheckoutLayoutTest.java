@@ -68,6 +68,17 @@ class CheckoutLayoutTest extends SpringBrowserlessTest {
         assertEquals("back", direction());
     }
 
+    @Test
+    void reloadingTheSameStepIsNotAnimated() {
+        navigate(CartStepView.class);
+        takeTransitionRequest();
+
+        navigate(CartStepView.class);
+
+        assertEquals("Cart", findInView(H2.class).single().getText());
+        assertFalse(takeTransitionRequest());
+    }
+
     private String direction() {
         return find(CheckoutLayout.class).single().getElement()
                 .getAttribute("data-direction");

@@ -89,10 +89,8 @@ public class InboxView extends VerticalLayout {
         Div row = new Div(new Span(message.sender()), new Span(message.text()),
                 archive);
         row.addClassName("uc2-message");
-        // tag::names[]
         MissingAPI.setViewTransitionName(row, "uc2-message-" + id);
         MissingAPI.setViewTransitionClass(row, "uc2-message");
-        // end::names[]
         archive.addClickListener(e -> {
             UI.getCurrent().enableViewTransition();
             inbox.remove(row);

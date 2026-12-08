@@ -64,13 +64,11 @@ public class CheckoutLayout extends Div
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
         int target = STEPS.indexOf(event.getNavigationTarget());
-        // tag::transition[]
         if (currentStep >= 0 && target >= 0 && target != currentStep) {
             UI.getCurrent().enableViewTransition();
             getElement().setAttribute("data-direction",
                     target > currentStep ? "forward" : "back");
         }
-        // end::transition[]
         currentStep = target;
         for (int i = 0; i < indicators.size(); i++) {
             indicators.get(i).setClassName("uc4-active", i == target);

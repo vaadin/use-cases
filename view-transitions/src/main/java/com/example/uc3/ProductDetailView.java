@@ -15,6 +15,7 @@ import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -94,20 +95,13 @@ public class ProductDetailView extends VerticalLayout {
     private Component card(Product product) {
         Div picture = picture(product);
         Span name = new Span(product.name());
-        Div card = new Div(picture, name, new Span(product.price()));
+        // A native button, so Enter and Space open the card too
+        NativeButton card = new NativeButton("", e -> open(product));
+        card.add(picture, name, new Span(product.price()));
         card.addClassName("uc3-card");
-        // tag::names[]
         MissingAPI.setViewTransitionName(picture,
                 "uc3-picture-" + product.id());
         MissingAPI.setViewTransitionName(name, "uc3-name-" + product.id());
-        // end::names[]
-        card.getElement().setAttribute("role", "button");
-        card.getElement().setAttribute("tabindex", "0");
-        card.getElement().setAttribute("aria-label", "Show " + product.name());
-        card.addClickListener(e -> open(product));
-        card.getElement().addEventListener("keydown", e -> open(product))
-                .setFilter("event.key === 'Enter' || event.key === ' '")
-                .preventDefault();
         return card;
     }
 
@@ -116,12 +110,10 @@ public class ProductDetailView extends VerticalLayout {
 
         Div picture = picture(product);
         H2 name = new H2(product.name());
-        // tag::names[]
         // Same names as the card, so the browser morphs one into the other
         MissingAPI.setViewTransitionName(picture,
                 "uc3-picture-" + product.id());
         MissingAPI.setViewTransitionName(name, "uc3-name-" + product.id());
-        // end::names[]
         Button back = new Button("Back to the catalogue", e -> close());
         detail.removeAll();
         detail.add(picture, name, new Paragraph(product.description()),

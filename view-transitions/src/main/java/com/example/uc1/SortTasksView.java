@@ -107,10 +107,8 @@ public class SortTasksView extends VerticalLayout {
             Div row = new Div(new Span("P" + task.priority()),
                     new Span(task.title()), new Span(task.due().toString()));
             row.addClassName("uc1-row");
-            // tag::name[]
             // The browser pairs the row's old and new position by this name
             MissingAPI.setViewTransitionName(row, "uc1-task-" + task.id());
-            // end::name[]
             rows.add(row);
         }
         showSorted(SortOrder.PRIORITY);

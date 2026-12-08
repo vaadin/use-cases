@@ -142,4 +142,3 @@ paragraph.
 **Suggested API:** No new API: apply the tree changes inside the update
 callback as well, or defer the visibility update to the flush, so every change
 of the response is inside the transition.
-Upstream: https://github.com/vaadin/flow/pull/24816

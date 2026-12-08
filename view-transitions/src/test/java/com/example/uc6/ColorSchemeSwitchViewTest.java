@@ -1,5 +1,7 @@
 package com.example.uc6;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -10,6 +12,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.page.ColorScheme;
+import com.vaadin.flow.js.JsCall;
 
 import static com.example.ViewTransitionTestSupport.takeTransitionRequest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +35,8 @@ class ColorSchemeSwitchViewTest extends SpringBrowserlessTest {
         assertTrue(takeTransitionRequest());
         assertEquals(ColorScheme.Value.DARK, colorScheme());
         assertTrue(view.hasClassName("uc6-reveal"));
+        // A browserless click reports (0, 0), as a keyboard click does
+        assertEquals(List.of(List.of("50vw", "50vh")), revealOrigins());
     }
 
     @Test
@@ -46,6 +51,14 @@ class ColorSchemeSwitchViewTest extends SpringBrowserlessTest {
         assertTrue(takeTransitionRequest());
         assertEquals(ColorScheme.Value.LIGHT, colorScheme());
         assertFalse(view.hasClassName("uc6-reveal"));
+        assertTrue(revealOrigins().isEmpty());
+    }
+
+    private List<List<Object>> revealOrigins() {
+        return getExecutedJavaScript()
+                .getCalls(ColorSchemeSwitchView.RootJs.class,
+                        js -> js.setRevealOrigin("", ""))
+                .stream().map(JsCall::arguments).toList();
     }
 
     private static ColorScheme.Value colorScheme() {
