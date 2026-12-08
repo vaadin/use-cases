@@ -25,12 +25,10 @@ class KioskExitDetectionViewTest extends SpringBrowserlessTest {
     @Test
     void signInFlowAdvancesThroughScreensAndLogs() {
         navigate(KioskExitDetectionView.class);
-        runPendingSignalsTasks();
 
         // The sign-in flow is driven by screenSignal alone, not by the
         // fullscreen state, so it is exercised without entering fullscreen.
         clickButton("Start sign-in");
-        runPendingSignalsTasks();
 
         TextField name = findInView(TextField.class).all().stream()
                 .filter(f -> "Your name".equals(f.getLabel())).findFirst()
@@ -42,7 +40,6 @@ class KioskExitDetectionViewTest extends SpringBrowserlessTest {
                 .filter(s -> "Purpose of visit".equals(s.getLabel()))
                 .findFirst().orElseThrow();
         purpose.setValue("Meeting");
-        runPendingSignalsTasks();
 
         clickButton("Submit");
         runPendingSignalsTasks();
@@ -62,7 +59,6 @@ class KioskExitDetectionViewTest extends SpringBrowserlessTest {
     @Test
     void unexpectedExitLogsWarning() {
         navigate(KioskExitDetectionView.class);
-        runPendingSignalsTasks();
 
         clickButton("Enter kiosk");
         runPendingSignalsTasks();
@@ -86,7 +82,6 @@ class KioskExitDetectionViewTest extends SpringBrowserlessTest {
     @Test
     void reattachedViewStillLogsEachExitOnce() {
         KioskExitDetectionView view = navigate(KioskExitDetectionView.class);
-        runPendingSignalsTasks();
 
         // Detach and attach the same view instance again.
         Element parent = view.getElement().getParent();
@@ -94,10 +89,8 @@ class KioskExitDetectionViewTest extends SpringBrowserlessTest {
         parent.appendChild(view.getElement());
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.FULLSCREEN);
-        runPendingSignalsTasks();
         FullscreenTestSupport
                 .setFullscreenState(FullscreenState.NOT_FULLSCREEN);
-        runPendingSignalsTasks();
 
         assertEquals(1, logLinesContaining("UNEXPECTED"),
                 "one exit should be logged once");
@@ -106,14 +99,11 @@ class KioskExitDetectionViewTest extends SpringBrowserlessTest {
     @Test
     void staffPinExitLogsExpected() {
         navigate(KioskExitDetectionView.class);
-        runPendingSignalsTasks();
 
         clickButton("Enter kiosk");
         FullscreenTestSupport.setFullscreenState(FullscreenState.FULLSCREEN);
-        runPendingSignalsTasks();
 
         clickButton("Staff");
-        runPendingSignalsTasks();
 
         PasswordField pin = findInView(PasswordField.class).all().stream()
                 .findFirst().orElseThrow();
@@ -138,16 +128,13 @@ class KioskExitDetectionViewTest extends SpringBrowserlessTest {
     @Test
     void wrongStaffPinIsLoggedAndDoesNotExit() {
         navigate(KioskExitDetectionView.class);
-        runPendingSignalsTasks();
 
         // Staff button is bindVisible(isFullscreen), so enter fullscreen
         // before clicking it.
         clickButton("Enter kiosk");
         FullscreenTestSupport.setFullscreenState(FullscreenState.FULLSCREEN);
-        runPendingSignalsTasks();
 
         clickButton("Staff");
-        runPendingSignalsTasks();
 
         PasswordField pin = findInView(PasswordField.class).all().stream()
                 .findFirst().orElseThrow();

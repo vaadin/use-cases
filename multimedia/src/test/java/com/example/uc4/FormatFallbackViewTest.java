@@ -32,18 +32,15 @@ class FormatFallbackViewTest extends SpringBrowserlessTest {
     @Test
     void badgeReportsTheSourceTheBrowserChose() {
         navigate(FormatFallbackView.class);
-        runPendingSignalsTasks();
         assertBadge("Browser chose: not loaded yet");
 
         MediaTester media = new MediaTester(findInView(Video.class).single());
         media.fire("loadedmetadata", "element.currentSrc",
                 "http://localhost:8080/media/trailer-av1.mp4");
-        runPendingSignalsTasks();
         assertBadge("Browser chose: AV1");
 
         media.fire("loadedmetadata", "element.currentSrc",
                 "http://localhost:8080/media/trailer.mp4");
-        runPendingSignalsTasks();
         assertBadge("Browser chose: H.264");
     }
 

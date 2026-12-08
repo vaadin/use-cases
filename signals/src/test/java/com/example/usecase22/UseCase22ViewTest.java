@@ -32,7 +32,6 @@ class UseCase22ViewTest extends SpringBrowserlessTest {
     @Test
     void initialValuesPopulated() {
         navigate(UseCase22View.class);
-        runPendingSignalsTasks();
 
         TextField firstNameField = findInView(TextField.class).all().stream()
                 .filter(f -> "First Name".equals(f.getLabel())).findFirst()
@@ -53,7 +52,6 @@ class UseCase22ViewTest extends SpringBrowserlessTest {
                 .filter(f -> "First Name".equals(f.getLabel())).findFirst()
                 .orElseThrow();
         test(firstNameField).setValue("Jane");
-        runPendingSignalsTasks();
 
         Span fullNameLabel = findInView(Span.class).all().stream()
                 .filter(s -> s.getText().startsWith("Full name:")).findFirst()
@@ -69,7 +67,6 @@ class UseCase22ViewTest extends SpringBrowserlessTest {
                 .filter(f -> "Last Name".equals(f.getLabel())).findFirst()
                 .orElseThrow();
         test(lastNameField).setValue("Smith");
-        runPendingSignalsTasks();
 
         Span fullNameLabel = findInView(Span.class).all().stream()
                 .filter(s -> s.getText().startsWith("Full name:")).findFirst()
@@ -85,7 +82,6 @@ class UseCase22ViewTest extends SpringBrowserlessTest {
                 .filter(f -> "City".equals(f.getLabel())).findFirst()
                 .orElseThrow();
         test(cityField).setValue("Portland");
-        runPendingSignalsTasks();
 
         Span addressLabel = findInView(Span.class).all().stream()
                 .filter(s -> s.getText().startsWith("Formatted:")).findFirst()
@@ -101,7 +97,6 @@ class UseCase22ViewTest extends SpringBrowserlessTest {
                 .filter(f -> "Street".equals(f.getLabel())).findFirst()
                 .orElseThrow();
         test(streetField).setValue("456 Oak Ave");
-        runPendingSignalsTasks();
 
         Span addressLabel = findInView(Span.class).all().stream()
                 .filter(s -> s.getText().startsWith("Formatted:")).findFirst()
@@ -115,7 +110,6 @@ class UseCase22ViewTest extends SpringBrowserlessTest {
 
         IntegerField ageField = findInView(IntegerField.class).single();
         test(ageField).setValue(25);
-        runPendingSignalsTasks();
 
         Pre stateDisplay = findInView(Pre.class).atIndex(1);
         assertTrue(stateDisplay.getText().contains("\"age\": 25"));
@@ -124,7 +118,6 @@ class UseCase22ViewTest extends SpringBrowserlessTest {
     @Test
     void stateDisplayShowsAllFields() {
         navigate(UseCase22View.class);
-        runPendingSignalsTasks();
 
         Pre stateDisplay = findInView(Pre.class).atIndex(1);
         String text = stateDisplay.getText();

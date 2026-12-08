@@ -38,7 +38,6 @@ class UseCase09ViewTest extends SpringBrowserlessTest {
     @Test
     void submitButtonDisabledInitially() {
         navigate(UseCase09View.class);
-        runPendingSignalsTasks();
 
         Button submitButton = findInView(Button.class).single();
         assertFalse(submitButton.isEnabled());
@@ -51,7 +50,6 @@ class UseCase09ViewTest extends SpringBrowserlessTest {
 
         // Override username with short value
         test(findInView(TextField.class).single()).setValue("ab");
-        runPendingSignalsTasks();
 
         assertFalse(findInView(Button.class).single().isEnabled());
     }
@@ -62,7 +60,6 @@ class UseCase09ViewTest extends SpringBrowserlessTest {
         fillValidForm();
 
         test(findInView(EmailField.class).single()).setValue("notanemail");
-        runPendingSignalsTasks();
 
         assertFalse(findInView(Button.class).single().isEnabled());
     }
@@ -74,7 +71,6 @@ class UseCase09ViewTest extends SpringBrowserlessTest {
 
         test(findInView(PasswordField.class).atIndex(1)).setValue("short");
         test(findInView(PasswordField.class).atIndex(2)).setValue("short");
-        runPendingSignalsTasks();
 
         assertFalse(findInView(Button.class).single().isEnabled());
     }
@@ -85,7 +81,6 @@ class UseCase09ViewTest extends SpringBrowserlessTest {
         fillValidForm();
 
         test(findInView(PasswordField.class).atIndex(2)).setValue("different1");
-        runPendingSignalsTasks();
 
         assertFalse(findInView(Button.class).single().isEnabled());
     }
@@ -101,7 +96,6 @@ class UseCase09ViewTest extends SpringBrowserlessTest {
         test(accountType).selectItem("BUSINESS");
         // Age 15 is valid for PERSONAL but not BUSINESS
         test(findInView(IntegerField.class).single()).setValue(15);
-        runPendingSignalsTasks();
 
         assertFalse(findInView(Button.class).single().isEnabled());
     }
@@ -129,7 +123,6 @@ class UseCase09ViewTest extends SpringBrowserlessTest {
     @Test
     void statusLabelShowsInvalidWhenFormInvalid() {
         navigate(UseCase09View.class);
-        runPendingSignalsTasks();
 
         Span statusLabel = findInView(Span.class).all().stream()
                 .filter(s -> s.getText().contains("Form is valid")

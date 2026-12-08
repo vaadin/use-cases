@@ -98,7 +98,6 @@ class StructuredSkeletonViewTest extends SpringBrowserlessTest {
 
         // The older summary's next part answers late: it must not show up.
         latency.completeNext();
-        runPendingSignalsTasks();
         assertEquals(1, shownBars("bar-title"));
         assertEquals(1, latency.pending().size(),
                 "the older summary must stop asking for parts");

@@ -58,38 +58,30 @@ class SeatSelectionViewTest extends SpringBrowserlessTest {
             bob.navigate(SeatSelectionView.class);
 
             aliceTab.test(seat(aliceTab, "A1")).click();
-            aliceTab.runPendingSignalsTasks();
             assertTrue(seat(aliceTab, "A1").hasThemeName("primary"));
 
             // A second tab of the same session has a booking of its own: the
             // first tab's seat is taken there.
-            aliceOtherTab.runPendingSignalsTasks();
             assertFalse(seat(aliceOtherTab, "A1").isEnabled());
             aliceOtherTab.test(seat(aliceOtherTab, "A2")).click();
-            aliceOtherTab.runPendingSignalsTasks();
             assertTrue(seat(aliceOtherTab, "A2").hasThemeName("primary"));
-            aliceTab.runPendingSignalsTasks();
             assertTrue(seat(aliceTab, "A1").hasThemeName("primary"));
             assertFalse(seat(aliceTab, "A2").isEnabled());
 
             // Another user holds B2.
             bob.test(seat(bob, "B2")).click();
-            bob.runPendingSignalsTasks();
             assertFalse(seat(bob, "A1").isEnabled());
-            aliceTab.runPendingSignalsTasks();
             assertFalse(seat(aliceTab, "B2").isEnabled());
 
             // Ending Alice's session destroys her browser tabs; the browser-tab
             // scoped bookings release A1 and A2. B2 is still held by Bob.
             aliceTab.getUser().close();
-            bob.runPendingSignalsTasks();
             assertTrue(seat(bob, "A1").isEnabled());
             assertTrue(seat(bob, "A2").isEnabled());
             assertTrue(seat(bob, "B2").hasThemeName("primary"));
 
             var carol = app.newUser().newWindow();
             carol.navigate(SeatSelectionView.class);
-            carol.runPendingSignalsTasks();
             assertTrue(seat(carol, "A1").isEnabled());
             assertFalse(seat(carol, "B2").isEnabled());
         }
@@ -105,15 +97,12 @@ class SeatSelectionViewTest extends SpringBrowserlessTest {
 
             alice.test(seat(alice, "A1")).click();
             alice.test(seat(alice, "A2")).click();
-            alice.runPendingSignalsTasks();
             assertTrue(seat(alice, "A2").hasThemeName("primary"));
 
             // A1 is free again: another user can take it.
-            bob.runPendingSignalsTasks();
             assertTrue(seat(bob, "A1").isEnabled());
             assertFalse(seat(bob, "A2").isEnabled());
             bob.test(seat(bob, "A1")).click();
-            bob.runPendingSignalsTasks();
             assertTrue(seat(bob, "A1").hasThemeName("primary"));
         }
     }

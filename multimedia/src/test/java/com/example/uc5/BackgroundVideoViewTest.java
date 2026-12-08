@@ -42,7 +42,6 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
         Video video = findInView(Video.class).single();
         MediaTester media = new MediaTester(video, getExecutedJavaScript());
         media.fire("play", PlaybackState.PLAYING);
-        runPendingSignalsTasks();
         media.takeJavaScript();
 
         Button button = find(Button.class).withText("Pause background")
@@ -72,7 +71,6 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
     @Test
     void offersToPlayUntilTheClipPlays() {
         navigate(BackgroundVideoView.class);
-        runPendingSignalsTasks();
         // Not reported yet: the click would play, so the label says so.
         assertEquals(1,
                 find(Button.class).withText("Play background").all().size());
@@ -80,7 +78,6 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
         // The browser blocked the autoplay.
         new MediaTester(findInView(Video.class).single())
                 .fire("vaadin-report-playback-state", PlaybackState.PAUSED);
-        runPendingSignalsTasks();
 
         assertEquals(1,
                 find(Button.class).withText("Play background").all().size());
@@ -109,11 +106,9 @@ class BackgroundVideoViewTest extends SpringBrowserlessTest {
         Video video = findInView(Video.class).single();
         MediaTester media = new MediaTester(video);
         media.fire("play", PlaybackState.PLAYING);
-        runPendingSignalsTasks();
 
         find(Button.class).withText("Pause background").single().click();
         media.fire("pause", PlaybackState.PAUSED);
-        runPendingSignalsTasks();
         select().setValue(BackgroundVideoView.BACKGROUNDS.get(2));
         assertFalse(video.isAutoplay());
 

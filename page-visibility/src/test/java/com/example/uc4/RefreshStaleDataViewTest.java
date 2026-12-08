@@ -20,7 +20,6 @@ class RefreshStaleDataViewTest extends SpringBrowserlessTest {
     @Test
     void manualRefreshUpdatesRateValue() {
         navigate(RefreshStaleDataView.class);
-        runPendingSignalsTasks();
 
         Span before = findInView(Span.class).all().stream()
                 .filter(s -> s.getText() != null

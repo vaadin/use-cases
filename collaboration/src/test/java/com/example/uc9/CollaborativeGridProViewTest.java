@@ -31,11 +31,9 @@ class CollaborativeGridProViewTest extends SpringBrowserlessTest {
     @Test
     void aCellEditedByOnePeerAppearsInTheOthers() {
         navigate(CollaborativeGridProView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         tester(rig, 0).setValue(0, 2, "0.15");
-        runPendingSignalsTasks();
 
         assertEquals("0.15", tester(rig, 1).getCellText(0, 2));
         assertEquals("0.15", topic.rows().peek().getFirst().peek().price());
@@ -44,7 +42,6 @@ class CollaborativeGridProViewTest extends SpringBrowserlessTest {
     @Test
     void twoPeersEditingDifferentColumnsOfOneRowBothKeepTheirChange() {
         navigate(CollaborativeGridProView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         SharedValueSignal<Product> row = topic.rows().peek().getFirst();
@@ -65,7 +62,6 @@ class CollaborativeGridProViewTest extends SpringBrowserlessTest {
     @Test
     void startingToEditMarksTheRowForTheOtherPeers() {
         navigate(CollaborativeGridProView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         var peer = rig.getPanel(0).getPeer();
@@ -87,7 +83,6 @@ class CollaborativeGridProViewTest extends SpringBrowserlessTest {
     @Test
     void aPeerThatLeavesMidEditStopsMarkingTheRow() {
         navigate(CollaborativeGridProView.class);
-        runPendingSignalsTasks();
 
         PeerRig rig = findInView(PeerRig.class).single();
         startEditing(rig, 0, 0);

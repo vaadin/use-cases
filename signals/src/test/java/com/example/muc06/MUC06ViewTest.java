@@ -44,7 +44,6 @@ class MUC06ViewTest extends SpringBrowserlessTest {
     @Test
     void initialTaskCount() {
         navigate(MUC06View.class);
-        runPendingSignalsTasks();
 
         assertTrue(getStatText("Total:").contains("4"),
                 "Should have 4 seed tasks");
@@ -53,13 +52,11 @@ class MUC06ViewTest extends SpringBrowserlessTest {
     @Test
     void userAddsTaskViaButton() {
         navigate(MUC06View.class);
-        runPendingSignalsTasks();
 
         Button addButton = findInView(Button.class).all().stream()
                 .filter(b -> "Add Task".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(addButton).click();
-        runPendingSignalsTasks();
 
         assertTrue(getStatText("Total:").contains("5"),
                 "Count should increase to 5 after adding");
@@ -78,7 +75,6 @@ class MUC06ViewTest extends SpringBrowserlessTest {
             bob.test(addTaskButton(bob)).click();
 
             for (var window : List.of(alice, bob)) {
-                window.runPendingSignalsTasks();
                 assertEquals("Total: 6", statText(window, "Total:"),
                         "Should show 6 tasks (4 seed + 1 from each user)");
                 assertEquals(6,
@@ -103,7 +99,6 @@ class MUC06ViewTest extends SpringBrowserlessTest {
                     "Checkbox should initially be unchecked");
 
             bob.test(bob.findInView(Checkbox.class).first()).click();
-            alice.runPendingSignalsTasks();
 
             assertEquals("Completed: 2", statText(alice, "Completed:"),
                     "Completed count should increase when Bob completes a task");

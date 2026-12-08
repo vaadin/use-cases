@@ -32,7 +32,6 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersHeadingAndCounter() {
         navigate(TaggedCounterView.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(H1.class).all().stream().anyMatch(
                 h -> h.getText().equals("UC4 — Collapse repeated alerts")));
@@ -45,10 +44,8 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
         navigate(TaggedCounterView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
 
         test(button("Receive 3 in a burst")).click();
-        runPendingSignalsTasks();
 
         assertSpan("3 unread");
         assertLogContains("\"3 new messages\"  tag=inbox");
@@ -57,7 +54,6 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
         assertEquals("3 new messages", browser.shown().get(0).title());
 
         test(button("Mark all as read")).click();
-        runPendingSignalsTasks();
         assertSpan("0 unread");
         assertTrue(browser.shown().isEmpty());
     }
@@ -67,11 +63,9 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
         navigate(TaggedCounterView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.GRANTED);
-        runPendingSignalsTasks();
 
         test(findInView(Checkbox.class).single()).click();
         test(button("Receive 3 in a burst")).click();
-        runPendingSignalsTasks();
 
         assertLogContains("tag=(none)");
         assertEquals(3, browser.shown().size());
@@ -82,10 +76,8 @@ class TaggedCounterViewTest extends SpringBrowserlessTest {
         navigate(TaggedCounterView.class);
         WebNotificationSimulator
                 .setPermission(WebNotificationPermission.PROMPT);
-        runPendingSignalsTasks();
 
         test(button("Receive a message")).click();
-        runPendingSignalsTasks();
 
         assertSpan("1 unread");
         assertLogContains("not shown — permission is prompt");

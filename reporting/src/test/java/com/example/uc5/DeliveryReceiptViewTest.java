@@ -71,7 +71,6 @@ class DeliveryReceiptViewTest extends SpringBrowserlessTest {
                     PDF_COLUMN);
             ByteArrayOutputStream pdf = new ByteArrayOutputStream();
             colleague.test(link).download(pdf);
-            colleague.runPendingSignalsTasks();
             String sent = "Sent, " + pdf.size() + " bytes";
             assertEquals(sent, badge(colleague, 1).getText());
 

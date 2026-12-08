@@ -21,7 +21,6 @@ class UseCase18ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersWithInitialTasks() {
         navigate(UseCase18View.class);
-        runPendingSignalsTasks();
 
         assertEquals(1, findInView(MessageList.class).all().size());
         assertEquals(1, findInView(MessageInput.class).all().size());
@@ -31,7 +30,6 @@ class UseCase18ViewTest extends SpringBrowserlessTest {
     @Test
     void gridShowsThreeInitialTasks() {
         navigate(UseCase18View.class);
-        runPendingSignalsTasks();
 
         Grid<Task> grid = findInView(Grid.class).single();
         assertEquals(3, test(grid).size());

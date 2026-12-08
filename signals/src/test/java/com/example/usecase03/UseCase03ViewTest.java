@@ -29,7 +29,6 @@ class UseCase03ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersWithSliders() {
         navigate(UseCase03View.class);
-        runPendingSignalsTasks();
 
         // Rectangle tab is shown by default with its sliders
         assertTrue(findInView(IntegerSlider.class).all().size() >= 5);
@@ -46,7 +45,6 @@ class UseCase03ViewTest extends SpringBrowserlessTest {
     @Test
     void viewRendersWithColorPickers() {
         navigate(UseCase03View.class);
-        runPendingSignalsTasks();
 
         // Rectangle controls: Fill and Stroke ComboBoxes
         assertTrue(findInView(ComboBox.class).all().size() >= 2);
@@ -55,7 +53,6 @@ class UseCase03ViewTest extends SpringBrowserlessTest {
     @Test
     void tabSwitchingTogglesControlVisibility() {
         navigate(UseCase03View.class);
-        runPendingSignalsTasks();
 
         // Rectangle tab (index 0) is selected by default
         // Rectangle controls should have a "Width" slider visible
@@ -66,7 +63,6 @@ class UseCase03ViewTest extends SpringBrowserlessTest {
         Tabs tabs = findInView(Tabs.class).single();
         Tab starTab = (Tab) tabs.getComponentAt(1);
         tabs.setSelectedTab(starTab);
-        runPendingSignalsTasks();
 
         // Star controls should now show "Points" slider
         assertTrue(findInView(IntegerSlider.class).all().stream()
@@ -76,7 +72,6 @@ class UseCase03ViewTest extends SpringBrowserlessTest {
     @Test
     void resetButtonRevertsSliderToDefault() {
         navigate(UseCase03View.class);
-        runPendingSignalsTasks();
 
         // Find the Width slider and change its value (default is 150)
         IntegerSlider widthSlider = findInView(IntegerSlider.class).all()
@@ -100,7 +95,6 @@ class UseCase03ViewTest extends SpringBrowserlessTest {
     @Test
     void sliderValueChangeUpdatesSignal() {
         navigate(UseCase03View.class);
-        runPendingSignalsTasks();
 
         // Find the X position slider and set a value
         IntegerSlider xSlider = findInView(IntegerSlider.class).all().stream()
@@ -115,7 +109,6 @@ class UseCase03ViewTest extends SpringBrowserlessTest {
     @Test
     void rectangleControlsVisibleByDefault() {
         navigate(UseCase03View.class);
-        runPendingSignalsTasks();
 
         // Rectangle-specific sliders should be present
         assertTrue(findInView(IntegerSlider.class).all().stream()

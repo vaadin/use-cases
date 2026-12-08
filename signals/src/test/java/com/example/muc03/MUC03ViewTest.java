@@ -43,7 +43,6 @@ class MUC03ViewTest extends SpringBrowserlessTest {
     @Test
     void initialStatusShowsClickStart() {
         navigate(MUC03View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Div.class).all().stream()
                 .anyMatch(d -> "Click START to begin".equals(d.getText())));
@@ -52,14 +51,12 @@ class MUC03ViewTest extends SpringBrowserlessTest {
     @Test
     void startRoundUpdatesSharedState() {
         navigate(MUC03View.class);
-        runPendingSignalsTasks();
 
         // Click START ROUND
         Button startButton = findInView(Button.class).all().stream()
                 .filter(b -> "START ROUND".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(startButton).click();
-        runPendingSignalsTasks();
 
         // Round number should update to 1
         assertTrue(findInView(Div.class).all().stream()
@@ -103,7 +100,6 @@ class MUC03ViewTest extends SpringBrowserlessTest {
 
             // No score spans remain for anyone (leaderboard cleared)
             for (var window : List.of(alice, bob)) {
-                window.runPendingSignalsTasks();
                 assertTrue(window.findInView(Span.class).all().stream()
                         .noneMatch(s -> s.getText() != null
                                 && s.getText().contains("points")));

@@ -40,7 +40,6 @@ class CustomMessageViewTest extends SpringBrowserlessTest {
     @Test
     void shareButtonFollowsTheSupportSignal() {
         navigate(CustomMessageView.class);
-        runPendingSignalsTasks();
 
         Button share = findInView(Button.class).all().stream()
                 .filter(b -> "Share".equals(b.getText())).findFirst()

@@ -47,10 +47,8 @@ class PresenceAvatarsViewTest extends SpringBrowserlessTest {
     @Test
     void avatarReflectsVisibilityStateClasses() {
         navigate(PresenceAvatarsView.class);
-        runPendingSignalsTasks();
 
         PageVisibilityTestSupport.setPageVisibility(PageVisibility.VISIBLE);
-        runPendingSignalsTasks();
 
         ColoredAvatar avatar = findInView(ColoredAvatar.class).all().stream()
                 .findFirst()

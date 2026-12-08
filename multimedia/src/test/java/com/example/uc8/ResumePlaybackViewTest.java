@@ -28,7 +28,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
     @Test
     void firstVisitStartsFromTheBeginning() {
         navigate(ResumePlaybackView.class);
-        runPendingSignalsTasks();
 
         assertStatus("Starting from the beginning");
         assertFalse(
@@ -38,7 +37,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
     @Test
     void pausingSavesThePosition() {
         navigate(ResumePlaybackView.class);
-        runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single());
 
         media.fire("timeupdate", "element.currentTime", 12.0);
@@ -51,7 +49,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
     void startOverForgetsThePosition() {
         PlaybackPositions.current().save(ResumePlaybackView.RECORDING, 40);
         navigate(ResumePlaybackView.class);
-        runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single(),
                 getExecutedJavaScript());
         assertStatus("Resuming from 0:40");
@@ -59,7 +56,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
                 js -> js.contains("currentTime") && js.contains("40.0")));
 
         test(find(Button.class).withText("Start over").single()).click();
-        runPendingSignalsTasks();
 
         assertStatus("Starting from the beginning");
         assertTrue(media.takeJavaScript().stream().anyMatch(
@@ -71,7 +67,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
     @Test
     void finishingTheRecordingForgetsThePosition() {
         navigate(ResumePlaybackView.class);
-        runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single());
 
         media.fire("pause", "element.currentTime", 60.0);
@@ -87,7 +82,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
     @Test
     void playingAgainAfterTheEndSavesThePositionAgain() {
         navigate(ResumePlaybackView.class);
-        runPendingSignalsTasks();
         MediaTester media = new MediaTester(findInView(Video.class).single());
 
         media.fire("ended", PlaybackState.ENDED);
@@ -107,7 +101,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
             var alice = app.newUser().newWindow();
             var bob = app.newUser().newWindow();
             alice.navigate(ResumePlaybackView.class);
-            alice.runPendingSignalsTasks();
 
             // Alice watches half a minute and pauses.
             alice.activate();
@@ -125,7 +118,6 @@ class ResumePlaybackViewTest extends SpringBrowserlessTest {
 
             // Alice, reloading, still gets her own position back.
             alice.reload();
-            alice.runPendingSignalsTasks();
             assertTrue(alice.findInView(Span.class).all().stream()
                     .anyMatch(s -> "Resuming from 0:30".equals(s.getText())));
         }

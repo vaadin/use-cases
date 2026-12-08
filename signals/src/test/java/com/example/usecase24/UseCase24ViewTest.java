@@ -59,7 +59,6 @@ class UseCase24ViewTest extends SpringBrowserlessTest {
     @Test
     void initialNotificationCount() {
         navigate(UseCase24View.class);
-        runPendingSignalsTasks();
 
         // 8 seed notifications, 5 unread
         Span countLabel = findInView(Span.class).all().stream().filter(
@@ -72,7 +71,6 @@ class UseCase24ViewTest extends SpringBrowserlessTest {
     @Test
     void unreadBadgePresent() {
         navigate(UseCase24View.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Span.class).all().stream().anyMatch(
                 s -> s.getText() != null && s.getText().contains("unread")));
@@ -81,13 +79,11 @@ class UseCase24ViewTest extends SpringBrowserlessTest {
     @Test
     void addInfoIncreasesCount() {
         navigate(UseCase24View.class);
-        runPendingSignalsTasks();
 
         Button addInfo = findInView(Button.class).all().stream()
                 .filter(b -> "Add Info".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(addInfo).click();
-        runPendingSignalsTasks();
 
         Span countLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().contains("Showing"))
@@ -98,13 +94,11 @@ class UseCase24ViewTest extends SpringBrowserlessTest {
     @Test
     void clearAllRemovesNotifications() {
         navigate(UseCase24View.class);
-        runPendingSignalsTasks();
 
         Button clearAll = findInView(Button.class).all().stream()
                 .filter(b -> "Clear All".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(clearAll).click();
-        runPendingSignalsTasks();
 
         Span countLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().contains("Showing"))
@@ -115,7 +109,6 @@ class UseCase24ViewTest extends SpringBrowserlessTest {
     @Test
     void markAllReadSetsUnreadToZero() {
         navigate(UseCase24View.class);
-        runPendingSignalsTasks();
 
         // Verify we start with 5 unread
         Span countLabel = findInView(Span.class).all().stream().filter(
@@ -128,7 +121,6 @@ class UseCase24ViewTest extends SpringBrowserlessTest {
                 .filter(b -> "Mark All Read".equals(b.getText())).findFirst()
                 .orElseThrow();
         test(markAllRead).click();
-        runPendingSignalsTasks();
 
         // Verify 0 unread
         countLabel = findInView(Span.class).all().stream().filter(
@@ -207,14 +199,12 @@ class UseCase24ViewTest extends SpringBrowserlessTest {
     @Test
     void filterByTypeNarrowsResults() {
         navigate(UseCase24View.class);
-        runPendingSignalsTasks();
 
         ComboBox<String> typeFilter = (ComboBox<String>) findInView(
                 ComboBox.class).all().stream()
                 .filter(c -> "Type".equals(c.getLabel())).findFirst()
                 .orElseThrow();
         test(typeFilter).selectItem("ERROR");
-        runPendingSignalsTasks();
 
         Span countLabel = findInView(Span.class).all().stream().filter(
                 s -> s.getText() != null && s.getText().contains("Showing"))

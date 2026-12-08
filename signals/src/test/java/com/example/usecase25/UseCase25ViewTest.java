@@ -33,7 +33,6 @@ class UseCase25ViewTest extends SpringBrowserlessTest {
     @Test
     void initialPricesDisplayed() {
         navigate(UseCase25View.class);
-        runPendingSignalsTasks();
 
         // Verify some initial prices are displayed
         assertTrue(findInView(Span.class).all().stream().anyMatch(
@@ -45,7 +44,6 @@ class UseCase25ViewTest extends SpringBrowserlessTest {
     @Test
     void initialChangesAreAllZero() {
         navigate(UseCase25View.class);
-        runPendingSignalsTasks();
 
         // All initial change values should be +0.00
         long zeroChanges = findInView(Span.class).all().stream()
@@ -67,7 +65,6 @@ class UseCase25ViewTest extends SpringBrowserlessTest {
         for (int i = 0; i < 5; i++) {
             StockPriceSimulator.updatePrices(view.stockSignals);
         }
-        runPendingSignalsTasks();
 
         // At least some change values should no longer be +0.00
         long zeroChanges = findInView(Span.class).all().stream()

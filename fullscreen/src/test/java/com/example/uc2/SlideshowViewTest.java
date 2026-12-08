@@ -22,7 +22,6 @@ class SlideshowViewTest extends SpringBrowserlessTest {
     void arrowKeysMoveThroughTheSlidesWhilePresenting() {
         navigate(SlideshowView.class);
         FullscreenTestSupport.setFullscreenState(FullscreenState.FULLSCREEN);
-        runPendingSignalsTasks();
         assertSlideCounterShows("Slide 1 of 5");
 
         fireShortcut(Key.ARROW_RIGHT);

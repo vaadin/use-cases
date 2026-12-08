@@ -46,7 +46,6 @@ class OrderDetailViewTest extends SpringBrowserlessTest {
     @Test
     void routeRendersAtOnceAndDetailsFollow() {
         navigate(OrderDetailView.class, 42L);
-        runPendingSignalsTasks();
 
         assertEquals("Order #42", findInView(H2.class).single().getText());
         assertTrue(visibleWithClass("skeleton"),
@@ -54,7 +53,6 @@ class OrderDetailViewTest extends SpringBrowserlessTest {
         assertEquals(1, latency.pending().size());
 
         latency.completeNext();
-        runPendingSignalsTasks();
 
         assertFalse(visibleWithClass("skeleton"));
         assertTrue(visibleWithClass("order-fields"));
@@ -66,7 +64,6 @@ class OrderDetailViewTest extends SpringBrowserlessTest {
     void unknownOrderBecomesNotFoundMessage() {
         navigate(OrderDetailView.class, 9_999_999L);
         latency.completeNext();
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Span.class).all().stream().anyMatch(
                 span -> span.isVisible() && "Order #9999999 does not exist."
@@ -78,16 +75,13 @@ class OrderDetailViewTest extends SpringBrowserlessTest {
     void switchingOrdersDropsTheOlderAnswer() {
         navigate(OrderDetailView.class, 42L);
         navigate(OrderDetailView.class, 9_999_999L);
-        runPendingSignalsTasks();
 
         // The lookup for #42 answers after the user moved on.
         latency.complete(0);
-        runPendingSignalsTasks();
         assertTrue(visibleWithClass("skeleton"),
                 "the answer for the previous order must not be shown");
 
         latency.completePending();
-        runPendingSignalsTasks();
         assertFalse(visibleWithClass("order-fields"));
     }
 
@@ -99,7 +93,6 @@ class OrderDetailViewTest extends SpringBrowserlessTest {
         // the user switches orders before that update runs.
         latency.completeNext();
         navigate(OrderDetailView.class, 9_999_999L);
-        runPendingSignalsTasks();
 
         assertEquals("Order #9999999", findInView(H2.class).single().getText());
         assertTrue(visibleWithClass("skeleton"));

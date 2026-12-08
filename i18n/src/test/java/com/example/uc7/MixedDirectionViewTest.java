@@ -59,7 +59,6 @@ class MixedDirectionViewTest extends SpringBrowserlessTest {
     @Test
     void freeTextFollowsItsOwnDirection() {
         navigate(MixedDirectionView.class);
-        runPendingSignalsTasks();
 
         assertTrue(findInView(Paragraph.class).all().stream().anyMatch(
                 p -> "auto".equals(p.getElement().getAttribute("dir"))));

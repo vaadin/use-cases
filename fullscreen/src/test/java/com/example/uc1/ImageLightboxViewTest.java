@@ -61,7 +61,6 @@ class ImageLightboxViewTest extends SpringBrowserlessTest {
 
         FullscreenTestSupport
                 .setFullscreenState(FullscreenState.NOT_FULLSCREEN);
-        runPendingSignalsTasks();
         assertEquals("Click a thumbnail to enlarge", badgeText());
 
         FullscreenTestSupport.setFullscreenState(FullscreenState.UNSUPPORTED);
