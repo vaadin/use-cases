@@ -27,6 +27,8 @@ class ProductDetailViewTest extends SpringBrowserlessTest {
         navigate(ProductDetailView.class);
         assertEquals("UC3 — Expand a card",
                 findInView(H1.class).single().getText());
+        assertTrue(visible("uc3-catalogue"));
+        assertFalse(visible("uc3-detail"));
         takeTransitionRequest();
 
         test(card("Sleeping bag")).click();

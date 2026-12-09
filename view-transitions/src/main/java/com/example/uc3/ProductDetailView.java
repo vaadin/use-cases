@@ -33,10 +33,9 @@ import com.vaadin.flow.router.Route;
  * The browser pairs elements by {@code view-transition-name}, and it reads the
  * names of the old state before the response is applied. The clicked card must
  * therefore carry its name already, so every card gets a unique name up front
- * ({@code API-GAPS.md} #3). The panel's picture takes the same name. Only one
- * of the catalogue and the panel is visible at a time, and a hidden element
- * does not take part in the transition, so each name is on one rendered element
- * in each state.
+ * ({@code API-GAPS.md} #3). The panel's picture takes the same name. Only the
+ * catalogue or the panel is visible at a time. A hidden element takes no part
+ * in the transition, so each name is on one rendered element in each state.
  */
 @Route(value = "uc3", layout = MainLayout.class)
 @PageTitle("UC3 — Expand a card")

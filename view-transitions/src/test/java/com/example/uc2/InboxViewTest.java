@@ -45,6 +45,9 @@ class InboxViewTest extends SpringBrowserlessTest {
 
         assertEquals(List.of("uc2-message-3", "uc2-message-1"), names());
         assertTrue(takeTransitionRequest());
+        // find() only matches visible components
+        assertTrue(find(Paragraph.class).withClassName("uc2-inbox-zero").all()
+                .isEmpty());
     }
 
     @Test
@@ -60,9 +63,6 @@ class InboxViewTest extends SpringBrowserlessTest {
     @Test
     void archivingEveryMessageEmptiesTheInbox() {
         navigate(InboxView.class);
-        // find() only matches visible components
-        assertTrue(find(Paragraph.class).withClassName("uc2-inbox-zero").all()
-                .isEmpty());
 
         find(Button.class).withText("Archive").all()
                 .forEach(archive -> test(archive).click());
