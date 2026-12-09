@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.example.MissingAPI;
 import com.example.common.BuiltWith;
-import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -32,7 +31,6 @@ import com.vaadin.flow.router.Route;
  * {@code view-transition-name} and a shared {@code view-transition-class}, so a
  * single CSS rule animates all rows that enter or leave.
  */
-@UnreleasedApi("https://github.com/vaadin/flow/pull/24816")
 @Route(value = "uc2", layout = MainLayout.class)
 @PageTitle("UC2 — Add and remove items")
 @UseCaseDescription("Sliding new items in and archived items out while the rest of the list makes room")

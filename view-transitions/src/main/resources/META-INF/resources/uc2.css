@@ -21,7 +21,6 @@
     font-weight: 600;
 }
 
-/* CSS rather than a hidden component: see API-GAPS.md #10 */
 .uc2-inbox:empty::after {
     content: "Inbox zero.";
     color: var(--vaadin-text-color-secondary);

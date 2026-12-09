@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.example.MissingAPI;
 import com.example.common.BuiltWith;
-import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -29,7 +28,6 @@ import com.vaadin.flow.router.Route;
  * whole: the Grid cross-fades from the old order to the new one while the rest
  * of the page stays still.
  */
-@UnreleasedApi("https://github.com/vaadin/flow/pull/24816")
 @Route(value = "uc7", layout = MainLayout.class)
 @PageTitle("UC7 — Sort a Grid")
 @UseCaseDescription("Animating the rows of a Grid when it is sorted, and why it only cross-fades")

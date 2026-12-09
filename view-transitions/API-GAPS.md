@@ -124,21 +124,3 @@ page.
 **Suggested API:** A transition scoped to a component, for example
 `Component#runInViewTransition(Command)` mapped to an element-scoped view
 transition where the browser supports one.
-
-## 10. `setVisible()` changes escape the transition
-
-**Where it bites:** UC2 / InboxView.java, UC3 / ProductDetailView.java
-**Symptom:** The client applies the tree changes of a response before it calls
-`document.startViewTransition()`, and only the reactive flush runs inside the
-update callback. Most DOM updates wait for that flush, but the `VISIBLE`
-property's change listener in `SimpleElementBindingStrategy` updates the element
-right away. A component hidden or shown with `setVisible()` in the same response
-has therefore already changed when the browser takes the "before" snapshot.
-Hiding the catalogue in UC3 made the clicked card disappear before the
-snapshot, so its picture and name faded in instead of morphing.
-**Workaround used:** UC3 swaps the catalogue and the panel with `replace(...)`,
-and UC2 shows "Inbox zero." with an `:empty` CSS rule instead of a hidden
-paragraph.
-**Suggested API:** No new API: apply the tree changes inside the update
-callback as well, or defer the visibility update to the flush, so every change
-of the response is inside the transition.

@@ -32,7 +32,6 @@ class ProductDetailViewTest extends SpringBrowserlessTest {
         test(card("Sleeping bag")).click();
 
         assertTrue(takeTransitionRequest());
-        // Taken out of the page, not hidden (API-GAPS.md #10)
         assertFalse(inPage(view, "uc3-catalogue"));
         assertTrue(inPage(view, "uc3-detail"));
         H2 heading = find(H2.class).withText("Sleeping bag").single();

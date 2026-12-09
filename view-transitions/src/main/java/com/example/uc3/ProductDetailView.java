@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.example.MissingAPI;
 import com.example.common.BuiltWith;
-import com.example.common.UnreleasedApi;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -36,11 +35,8 @@ import com.vaadin.flow.router.Route;
  * therefore carry its name already, so every card gets a unique name up front
  * ({@code API-GAPS.md} #3). The panel's picture takes the same name, and the
  * panel replaces the catalogue in the page, so a name is never on two elements
- * at once. The view swaps the two instead of hiding one with
- * {@code setVisible(false)}: a visibility change is applied before the browser
- * takes its "before" snapshot ({@code API-GAPS.md} #10).
+ * at once.
  */
-@UnreleasedApi("https://github.com/vaadin/flow/pull/24816")
 @Route(value = "uc3", layout = MainLayout.class)
 @PageTitle("UC3 — Expand a card")
 @UseCaseDescription("Morphing a card into its detail panel and back")
@@ -87,7 +83,6 @@ public class ProductDetailView extends VerticalLayout {
                 "enableViewTransition() + a name shared by two elements")
                 .point("Each card's picture and name have a unique view-transition-name, such as uc3-picture-2.")
                 .point("The detail panel gives its picture and heading the same names as the card it shows, and replaces the catalogue, so each name is on one element in each state.")
-                .point("It swaps the components instead of calling setVisible(false): a visibility change is applied before the browser takes its \"before\" snapshot (API-GAPS.md #10).")
                 .point("The browser pairs the old and new element by name and animates position and size between them.")
                 .java("uc3/ProductDetailView").css("uc3.css"));
     }

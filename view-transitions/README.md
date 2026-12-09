@@ -7,10 +7,8 @@ so a server-driven change can animate instead of appearing at once. CSS decides
 how it animates: `view-transition-name` and `view-transition-class` on the
 elements, and the `::view-transition-*` pseudo-elements.
 
-The API is not released yet. This module builds against the snapshot of
-[vaadin/flow#24816](https://github.com/vaadin/flow/pull/24816)
-(`25.5.wrap-server-updates-in-view-transition-SNAPSHOT`, pinned in `pom.xml`).
-It is experimental: `src/main/resources/vaadin-featureflags.properties` turns on
+The API comes from [vaadin/flow#24816](https://github.com/vaadin/flow/pull/24816)
+and is part of Vaadin 25.5. It is experimental: `src/main/resources/vaadin-featureflags.properties` turns on
 the `viewTransitions` feature flag, without which the method throws. Browsers
 without the View Transitions API, such as Safari 17 and Firefox before 144,
 apply the changes without animation.

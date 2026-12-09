@@ -1,7 +1,5 @@
 package com.example.uc4;
 
-import com.example.common.UnreleasedApi;
-
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.ListItem;
@@ -15,7 +13,6 @@ import com.vaadin.flow.router.RouterLink;
 /**
  * The second step of the UC4 checkout.
  */
-@UnreleasedApi("https://github.com/vaadin/flow/pull/24816")
 @Route(value = "uc4/shipping", layout = CheckoutLayout.class)
 @PageTitle("UC4 — Shipping")
 public class ShippingStepView extends Div {
