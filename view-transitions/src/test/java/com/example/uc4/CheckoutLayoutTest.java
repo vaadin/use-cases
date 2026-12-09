@@ -4,6 +4,7 @@ import com.example.home.HomeView;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import com.vaadin.browserless.BrowserlessTestConfig;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.html.H1;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * for by the layout they share.
  */
 @SpringBootTest
+@BrowserlessTestConfig(featureFlags = "viewTransitions")
 @ViewPackages(classes = { CartStepView.class, ShippingStepView.class,
         PaymentStepView.class, HomeView.class })
 class CheckoutLayoutTest extends SpringBrowserlessTest {

@@ -8,8 +8,10 @@ how it animates: `view-transition-name` and `view-transition-class` on the
 elements, and the `::view-transition-*` pseudo-elements.
 
 The API comes from [vaadin/flow#24816](https://github.com/vaadin/flow/pull/24816)
-and is part of Vaadin 25.5. It is experimental: `src/main/resources/vaadin-featureflags.properties` turns on
-the `viewTransitions` feature flag, without which the method throws. Browsers
+and is part of Vaadin 25.5. It is experimental: the method throws unless the
+`viewTransitions` feature flag is on. The app turns it on in
+`src/main/resources/vaadin-featureflags.properties`, and each test with
+`@BrowserlessTestConfig(featureFlags = "viewTransitions")`. Browsers
 without the View Transitions API, such as Safari 17 and Firefox before 144,
 apply the changes without animation.
 
