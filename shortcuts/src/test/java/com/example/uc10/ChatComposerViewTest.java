@@ -15,6 +15,7 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 
 import static com.example.ShortcutTestSupport.fireShortcutOn;
+import static com.example.ShortcutTestSupport.messages;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
@@ -59,7 +60,7 @@ class ChatComposerViewTest extends SpringBrowserlessTest {
 
         assertEquals(List.of("Lunch at noon?"), sent());
         assertEquals("Enter in search: 1 message contains \"noon\"",
-                find(ShortcutLog.class).single().getMessages().getFirst());
+                messages(find(ShortcutLog.class).single()).getFirst());
     }
 
     private List<String> sent() {

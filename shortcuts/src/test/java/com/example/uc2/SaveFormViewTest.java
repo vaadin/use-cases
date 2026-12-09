@@ -15,6 +15,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.textfield.EmailField;
 import com.vaadin.flow.component.textfield.TextField;
 
+import static com.example.ShortcutTestSupport.messages;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,11 +31,11 @@ class SaveFormViewTest extends SpringBrowserlessTest {
         fireShortcut(Key.KEY_S, KeyModifier.CONTROL);
 
         assertFalse(saveButton().isEnabled());
-        assertEquals(List.of(), log().getMessages());
+        assertEquals(List.of(), messages(log()));
     }
 
     @Test
-    void ctrlSSavesTheChangesAndDisablesSaveAgain() {
+    void cmdSSavesTheChangesAndDisablesSaveAgain() {
         navigate(SaveFormView.class);
         test(find(TextField.class).single()).setValue("Ada");
         test(find(EmailField.class).single()).setValue("ada@example.com");
@@ -56,7 +57,7 @@ class SaveFormViewTest extends SpringBrowserlessTest {
         fireShortcut(Key.KEY_S, KeyModifier.CONTROL);
 
         assertEquals(List.of("Not saved: the form has errors"),
-                log().getMessages());
+                messages(log()));
     }
 
     private Button saveButton() {

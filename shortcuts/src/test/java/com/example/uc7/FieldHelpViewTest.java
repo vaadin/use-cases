@@ -15,6 +15,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.TextField;
 
 import static com.example.ShortcutTestSupport.fireShortcutOn;
+import static com.example.ShortcutTestSupport.messages;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,7 +55,7 @@ class FieldHelpViewTest extends SpringBrowserlessTest {
         fireShortcut(Key.F1);
 
         assertEquals(Optional.empty(), help());
-        assertEquals(List.of(), find(ShortcutLog.class).single().getMessages());
+        assertEquals(List.of(), messages(find(ShortcutLog.class).single()));
     }
 
     private TextField field(String label) {

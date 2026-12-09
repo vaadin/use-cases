@@ -2,7 +2,6 @@ package com.example.views;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -46,16 +45,5 @@ public class ShortcutLog extends Div {
         if (entries.getComponentCount() > MAX_ENTRIES) {
             entries.remove(entries.getComponentAt(MAX_ENTRIES));
         }
-    }
-
-    /**
-     * Gets the messages in the log, newest first.
-     *
-     * @return the messages, without their times
-     */
-    public List<String> getMessages() {
-        return entries.getChildren().map(
-                entry -> ((Div) entry).getComponentAt(1).getElement().getText())
-                .toList();
     }
 }

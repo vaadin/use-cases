@@ -4,17 +4,20 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import com.example.uc3.DialogEditorView.Task;
+import com.example.views.ShortcutLog;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.Key;
+import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.textfield.TextField;
 
+import static com.example.ShortcutTestSupport.messages;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -37,6 +40,18 @@ class DialogEditorViewTest extends SpringBrowserlessTest {
         assertEquals(
                 List.of("Review the pull request", "Book the meeting room"),
                 titles());
+        assertTrue(find(Grid.class).single().getSelectedItems().isEmpty());
+    }
+
+    @Test
+    void ctrlSAndCmdSSaveTheList() {
+        navigate(DialogEditorView.class);
+
+        fireShortcut(Key.KEY_S, KeyModifier.CONTROL);
+        fireShortcut(Key.KEY_S, KeyModifier.META);
+
+        assertEquals(List.of("Cmd+S: saved 3 tasks", "Ctrl+S: saved 3 tasks"),
+                messages(find(ShortcutLog.class).single()));
     }
 
     @Test

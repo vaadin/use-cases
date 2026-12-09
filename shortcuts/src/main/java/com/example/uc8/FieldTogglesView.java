@@ -26,7 +26,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 /**
- * UC8 — Toggle options while typing.
+ * UC8 — Toggle while typing.
  * <p>
  * A search field has two options, "Match case" (Alt+C) and "Whole word"
  * (Alt+W), that the user toggles without leaving the field. A quantity field
@@ -44,7 +44,7 @@ import com.vaadin.flow.router.Route;
  * so they also work on a Mac, where Option+C types "ç".
  */
 @Route(value = "uc8", layout = MainLayout.class)
-@PageTitle("UC8 — Toggle options while typing")
+@PageTitle("UC8 — Toggle while typing")
 @UseCaseDescription("Toggling a field's options with shortcuts without leaving the field")
 @Menu(order = 8, title = "UC8 — Toggle while typing")
 public class FieldTogglesView extends VerticalLayout {

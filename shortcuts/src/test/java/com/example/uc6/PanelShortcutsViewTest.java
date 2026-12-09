@@ -15,6 +15,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.textfield.TextArea;
 
 import static com.example.ShortcutTestSupport.fireShortcutOn;
+import static com.example.ShortcutTestSupport.messages;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -35,7 +36,7 @@ class PanelShortcutsViewTest extends SpringBrowserlessTest {
         assertEquals(
                 List.of("Page: added a quick note", "Reply: sent \"On my way\"",
                         "Inbox: archived \"Invoice 1042\""),
-                log().getMessages());
+                messages(log()));
         assertEquals("", find(TextArea.class).single().getValue());
     }
 
@@ -47,7 +48,7 @@ class PanelShortcutsViewTest extends SpringBrowserlessTest {
         navigate(FieldHelpView.class);
         fireShortcut(Key.ENTER, KeyModifier.CONTROL);
 
-        assertEquals(List.of(), log.getMessages());
+        assertEquals(List.of(), messages(log));
         assertFalse(view.isAttached());
     }
 

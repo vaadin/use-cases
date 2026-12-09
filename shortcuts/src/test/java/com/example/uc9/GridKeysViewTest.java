@@ -31,19 +31,24 @@ class GridKeysViewTest extends SpringBrowserlessTest {
 
         assertEquals(List.of("Write the release notes", "Book the meeting room",
                 "Update the roadmap"), titles());
+        assertTrue(grid().getSelectedItems().isEmpty());
     }
 
     @Test
-    void deleteInTheOpenEditorDoesNotRemoveTheRow() {
+    void deleteWhileTheEditorIsOpenDoesNotRemoveTheRow() {
         navigate(GridKeysView.class);
         test(grid()).select(1);
         fireShortcutOn(grid(), Key.F2);
         roundTrip();
         assertTrue(grid().getEditor().isOpen());
 
-        fireShortcutOn(find(TextField.class).single(), Key.DELETE);
+        // In the browser, Delete in the editor's field reaches the grid
+        fireShortcutOn(grid(), Key.DELETE);
 
-        assertEquals(4, titles().size());
+        assertEquals(
+                List.of("Write the release notes", "Review the pull request",
+                        "Book the meeting room", "Update the roadmap"),
+                titles());
     }
 
     @Test

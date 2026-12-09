@@ -13,6 +13,7 @@ import com.vaadin.flow.component.KeyModifier;
 import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.textfield.TextArea;
 
+import static com.example.ShortcutTestSupport.messages;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
@@ -35,7 +36,7 @@ class SaveDraftViewTest extends SpringBrowserlessTest {
         assertEquals(
                 List.of("Cmd+S: saved 22 characters",
                         "Ctrl+S: saved 10 characters"),
-                find(ShortcutLog.class).single().getMessages());
+                messages(find(ShortcutLog.class).single()));
     }
 
     @Test
@@ -44,6 +45,6 @@ class SaveDraftViewTest extends SpringBrowserlessTest {
 
         fireShortcut(Key.KEY_S, KeyModifier.CONTROL, KeyModifier.SHIFT);
 
-        assertEquals(List.of(), find(ShortcutLog.class).single().getMessages());
+        assertEquals(List.of(), messages(find(ShortcutLog.class).single()));
     }
 }

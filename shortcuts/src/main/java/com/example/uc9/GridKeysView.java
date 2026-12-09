@@ -131,6 +131,7 @@ public class GridKeysView extends VerticalLayout {
     private void deleteSelected() {
         grid.getSelectedItems().stream().findFirst().ifPresentOrElse(task -> {
             tasks.remove(task);
+            grid.deselect(task);
             grid.getDataProvider().refreshAll();
             log.log("Delete: removed \"" + task.getTitle() + "\"");
         }, () -> log.log("Delete: no row selected"));
