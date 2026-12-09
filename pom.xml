@@ -38,6 +38,7 @@
         <module>web-share</module>
         <module>screen-orientation</module>
         <module>observability</module>
+        <module>shortcuts</module>
         <module>signals</module>
         <module>triggers</module>
         <module>wake-lock</module>
