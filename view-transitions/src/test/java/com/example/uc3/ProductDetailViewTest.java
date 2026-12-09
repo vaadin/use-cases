@@ -24,7 +24,7 @@ class ProductDetailViewTest extends SpringBrowserlessTest {
 
     @Test
     void openingACardShowsItsDetailsUnderTheCardsNames() {
-        ProductDetailView view = navigate(ProductDetailView.class);
+        navigate(ProductDetailView.class);
         assertEquals("UC3 — Expand a card",
                 findInView(H1.class).single().getText());
         takeTransitionRequest();
@@ -32,8 +32,8 @@ class ProductDetailViewTest extends SpringBrowserlessTest {
         test(card("Sleeping bag")).click();
 
         assertTrue(takeTransitionRequest());
-        assertFalse(inPage(view, "uc3-catalogue"));
-        assertTrue(inPage(view, "uc3-detail"));
+        assertFalse(visible("uc3-catalogue"));
+        assertTrue(visible("uc3-detail"));
         H2 heading = find(H2.class).withText("Sleeping bag").single();
         assertEquals("uc3-name-3",
                 heading.getStyle().get("view-transition-name"));
@@ -42,7 +42,7 @@ class ProductDetailViewTest extends SpringBrowserlessTest {
 
     @Test
     void closingTheDetailsShowsTheCatalogueAgain() {
-        ProductDetailView view = navigate(ProductDetailView.class);
+        navigate(ProductDetailView.class);
         test(card("Camp stove")).click();
         takeTransitionRequest();
 
@@ -50,9 +50,9 @@ class ProductDetailViewTest extends SpringBrowserlessTest {
                 .click();
 
         assertTrue(takeTransitionRequest());
-        assertTrue(inPage(view, "uc3-catalogue"));
-        assertFalse(inPage(view, "uc3-detail"));
-        // The panel's picture is gone, so no name is on two elements
+        assertTrue(visible("uc3-catalogue"));
+        assertFalse(visible("uc3-detail"));
+        // The hidden panel's picture does not count, so no name is shown twice
         assertEquals(List.of("uc3-picture-1", "uc3-picture-2", "uc3-picture-3",
                 "uc3-picture-4"), pictureNames());
     }
@@ -63,9 +63,9 @@ class ProductDetailViewTest extends SpringBrowserlessTest {
                 .single();
     }
 
-    private static boolean inPage(ProductDetailView view, String className) {
-        return view.getChildren().anyMatch(child -> child instanceof Div div
-                && div.hasClassName(className));
+    private boolean visible(String className) {
+        // find() only matches visible components
+        return !find(Div.class).withClassName(className).all().isEmpty();
     }
 
     private List<String> pictureNames() {

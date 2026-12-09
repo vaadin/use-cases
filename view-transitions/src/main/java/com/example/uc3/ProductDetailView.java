@@ -25,17 +25,18 @@ import com.vaadin.flow.router.Route;
 /**
  * UC3 — Expand a card into its details.
  * <p>
- * A catalogue shows products as small cards. Clicking one replaces the
- * catalogue with a detail panel, and closing the panel brings the catalogue
- * back. The card's picture and name morph into the panel's larger picture and
+ * A catalogue shows products as small cards. Clicking one hides the catalogue
+ * and shows a detail panel, and closing the panel brings the catalogue back.
+ * The card's picture and name morph into the panel's larger picture and
  * heading, so the user sees where the panel came from.
  * <p>
  * The browser pairs elements by {@code view-transition-name}, and it reads the
  * names of the old state before the response is applied. The clicked card must
  * therefore carry its name already, so every card gets a unique name up front
- * ({@code API-GAPS.md} #3). The panel's picture takes the same name, and the
- * panel replaces the catalogue in the page, so a name is never on two elements
- * at once.
+ * ({@code API-GAPS.md} #3). The panel's picture takes the same name. Only one
+ * of the catalogue and the panel is visible at a time, and a hidden element
+ * does not take part in the transition, so each name is on one rendered element
+ * in each state.
  */
 @Route(value = "uc3", layout = MainLayout.class)
 @PageTitle("UC3 — Expand a card")
@@ -78,11 +79,12 @@ public class ProductDetailView extends VerticalLayout {
         catalogue.addClassName("uc3-catalogue");
         PRODUCTS.forEach(product -> catalogue.add(card(product)));
         detail.addClassName("uc3-detail");
+        detail.setVisible(false);
 
-        add(catalogue, new BuiltWith(
+        add(catalogue, detail, new BuiltWith(
                 "enableViewTransition() + a name shared by two elements")
                 .point("Each card's picture and name have a unique view-transition-name, such as uc3-picture-2.")
-                .point("The detail panel gives its picture and heading the same names as the card it shows, and replaces the catalogue, so each name is on one element in each state.")
+                .point("The detail panel gives its picture and heading the same names as the card it shows. setVisible() shows either the catalogue or the panel, so each name is on one visible element in each state.")
                 .point("The browser pairs the old and new element by name and animates position and size between them.")
                 .java("uc3/ProductDetailView").css("uc3.css"));
     }
@@ -113,14 +115,16 @@ public class ProductDetailView extends VerticalLayout {
         detail.removeAll();
         detail.add(picture, name, new Paragraph(product.description()),
                 new Span(product.price()), back);
-        replace(catalogue, detail);
+        catalogue.setVisible(false);
+        detail.setVisible(true);
         back.focus();
     }
 
     private void close() {
         UI.getCurrent().enableViewTransition();
-        // The panel leaves the page with its names as the cards come back
-        replace(detail, catalogue);
+        // The hidden panel's names stop counting as the cards come back
+        detail.setVisible(false);
+        catalogue.setVisible(true);
     }
 
     private static Div picture(Product product) {

@@ -49,6 +49,7 @@ public class InboxView extends VerticalLayout {
             "The build is green again.");
 
     private final Div inbox = new Div();
+    private final Paragraph inboxZero = new Paragraph("Inbox zero.");
     private int received;
 
     public InboxView() {
@@ -65,11 +66,12 @@ public class InboxView extends VerticalLayout {
         receive.addThemeVariants(ButtonVariant.PRIMARY);
 
         inbox.addClassName("uc2-inbox");
+        inboxZero.addClassName("uc2-inbox-zero");
         for (int i = 0; i < 3; i++) {
             receive();
         }
 
-        add(receive, inbox, new BuiltWith(
+        add(receive, inbox, inboxZero, new BuiltWith(
                 "enableViewTransition() + view-transition-class")
                 .point("Receiving and archiving both call UI.enableViewTransition() before changing the list.")
                 .point("Every row has a unique view-transition-name, so rows that stay move to their new places.")
@@ -92,7 +94,9 @@ public class InboxView extends VerticalLayout {
         archive.addClickListener(e -> {
             UI.getCurrent().enableViewTransition();
             inbox.remove(row);
+            inboxZero.setVisible(inbox.getComponentCount() == 0);
         });
         inbox.addComponentAsFirst(row);
+        inboxZero.setVisible(false);
     }
 }

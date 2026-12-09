@@ -21,8 +21,8 @@
     font-weight: 600;
 }
 
-.uc2-inbox:empty::after {
-    content: "Inbox zero.";
+.uc2-inbox-zero {
+    margin: 0;
     color: var(--vaadin-text-color-secondary);
 }
 

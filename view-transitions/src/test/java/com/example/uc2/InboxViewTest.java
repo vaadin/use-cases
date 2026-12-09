@@ -10,6 +10,7 @@ import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Paragraph;
 
 import static com.example.ViewTransitionTestSupport.takeTransitionRequest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -59,15 +60,16 @@ class InboxViewTest extends SpringBrowserlessTest {
     @Test
     void archivingEveryMessageEmptiesTheInbox() {
         navigate(InboxView.class);
+        // find() only matches visible components
+        assertTrue(find(Paragraph.class).withClassName("uc2-inbox-zero").all()
+                .isEmpty());
 
         find(Button.class).withText("Archive").all()
                 .forEach(archive -> test(archive).click());
 
         assertTrue(rows().isEmpty());
-        assertEquals(0,
-                find(Div.class).withClassName("uc2-inbox").single()
-                        .getComponentCount(),
-                "the CSS shows \"Inbox zero.\" only when the inbox is :empty");
+        assertEquals("Inbox zero.", find(Paragraph.class)
+                .withClassName("uc2-inbox-zero").single().getText());
     }
 
     private List<Div> rows() {
