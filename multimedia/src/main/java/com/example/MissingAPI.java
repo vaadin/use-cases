@@ -63,7 +63,8 @@ public final class MissingAPI {
                 .addEventListener("timeupdate",
                         event -> listener.accept(event.getEventData()
                                 .get("element.currentTime").asDouble()))
-                .addEventData("element.currentTime").throttle(intervalMillis);
+                .addEventDataPath("element.currentTime")
+                .throttle(intervalMillis);
     }
 
     /**
@@ -81,7 +82,7 @@ public final class MissingAPI {
                 .addEventListener("loadedmetadata",
                         event -> listener.accept(event.getEventData()
                                 .get("element.duration").asDouble()))
-                .addEventData("element.duration");
+                .addEventDataPath("element.duration");
     }
 
     /**
@@ -99,7 +100,7 @@ public final class MissingAPI {
                 .addEventListener("pause",
                         event -> listener.accept(event.getEventData()
                                 .get("element.currentTime").asDouble()))
-                .addEventData("element.currentTime");
+                .addEventDataPath("element.currentTime");
     }
 
     /**
@@ -117,7 +118,7 @@ public final class MissingAPI {
                 .addEventListener("loadedmetadata",
                         event -> listener.accept(event.getEventData()
                                 .get("element.currentSrc").asString()))
-                .addEventData("element.currentSrc");
+                .addEventDataPath("element.currentSrc");
     }
 
     /**

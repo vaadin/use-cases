@@ -165,12 +165,12 @@ public class AttachDocumentsView extends VerticalLayout {
         // Files that never reach the server: cancelled, or lost on the way.
         upload.getElement().addEventListener("upload-abort",
                 e -> receiptFailed(fileName(e), fileName(e) + " was cancelled"))
-                .addEventData(FILE_NAME);
+                .addEventDataPath(FILE_NAME);
         upload.getElement()
                 .addEventListener("upload-error",
                         e -> receiptFailed(fileName(e),
                                 fileName(e) + " did not arrive"))
-                .addEventData(FILE_NAME);
+                .addEventDataPath(FILE_NAME);
         upload.setUploadButton(addReceipts);
         MissingAPI.addQueueSizeListener(upload, count -> {
             queued = count;

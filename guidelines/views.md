@@ -108,10 +108,20 @@ timeLabel.bindText(time.map(TIME::format));
 
 ## Client-side code
 
-Prefer a Flow API to JavaScript. When a use case needs JavaScript, keep more
-than a few lines out of `executeJs` strings: put it in a TypeScript module under
-`src/main/frontend/` and call it from the view. Run it from `whenAttached`, so
-it runs again when Flow recreates the element.
+Prefer a Flow API to JavaScript. Every app runs under a strict Content
+Security Policy (`vaadin.contentSecurityPolicy=strict`), so Flow refuses
+JavaScript sent as a string, such as `executeJs("...")` or `JsFunction.of("...")`.
+When a use case needs JavaScript:
+
+- declare it in a private `@JsDefinition` interface that extends `JsInvokers`
+  or `JsSnippets`, and call it with `executeJs(Xxx.class)` or
+  `JsSnippets.of(Xxx.class)`;
+- read event data that is a property path with `addEventDataPath`, and declare
+  any other event data with `@EventData` or a `@JsDefinition`;
+- keep more than a few lines out of the definition: put them in a TypeScript
+  module under `src/main/frontend/` and call it from the definition.
+
+Run it from `whenAttached`, so it runs again when Flow recreates the element.
 
 ## Security and guest access
 

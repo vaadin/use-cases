@@ -62,7 +62,7 @@ highlighted chapter), UC8 (saving the position).
 paused or ended, which covers UC6 moving on, UC7's play/pause label and UC8
 forgetting a finished recording. It says nothing about where the playback is,
 how long the recording is, or which source was chosen. Views add raw DOM
-listeners with `addEventData("element.currentTime")` and pick their own
+listeners with `addEventDataPath("element.currentTime")` and pick their own
 throttling for `timeupdate`, which fires four times a second.
 **Workaround used:** `MissingAPI.addTimeUpdateListener(media, intervalMillis,
 ...)`, `addPauseListener`, `addDurationListener` and
