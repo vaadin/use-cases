@@ -1,0 +1,18 @@
+.uc1-view {
+    .uc1-draft {
+        max-width: 40rem;
+        min-height: 9rem;
+    }
+
+    .uc1-saved {
+        width: 100%;
+        max-width: 40rem;
+        box-sizing: border-box;
+        margin: 0;
+        padding: var(--vaadin-padding-s);
+        background: var(--vaadin-background-container);
+        border-radius: var(--vaadin-radius-m);
+        white-space: pre-wrap;
+        overflow-x: auto;
+    }
+}
