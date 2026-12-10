@@ -1,0 +1,14 @@
+/* The column checkboxes wrap onto more lines on a narrow screen. */
+.uc9-column-toggles {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--vaadin-gap-s);
+}
+
+/* A rendered status cell: an icon next to the label, which is what the copy
+   holds as text. */
+.uc9-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vaadin-gap-xs);
+}
