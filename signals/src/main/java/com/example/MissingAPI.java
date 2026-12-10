@@ -101,7 +101,7 @@ public class MissingAPI {
             DomListenerRegistration reg = component.getElement()
                     .addEventListener(RESIZE_EVENT, event -> {
                         signal.set(event.getEventDetail(ComponentSize.class));
-                    }).addEventData("event.detail");
+                    }).addEventDataPath("event.detail");
 
             component.getElement().executeJs(ResizeObserverJs.class)
                     .observe(cleanupKey, RESIZE_EVENT);

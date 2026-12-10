@@ -92,8 +92,8 @@ public final class MissingAPI {
             // it is added once, here, and needs no cleanup.
             element.addEventListener(SELECTION_CHANGE,
                     event -> created.set(read(event.getEventData())))
-                    .addEventData(START).addEventData(END).addEventData(VALUE)
-                    .debounce(100);
+                    .addEventDataPath(START).addEventDataPath(END)
+                    .addEventDataPath(VALUE).debounce(100);
             ComponentUtil.setData(component, DATA_KEY, created);
             signal = created;
         }
