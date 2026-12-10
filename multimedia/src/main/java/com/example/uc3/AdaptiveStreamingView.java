@@ -4,7 +4,6 @@ import com.example.HlsDownloadHandler;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
-import com.vaadin.flow.component.dependency.JsModule;
 import com.vaadin.flow.component.dependency.NpmPackage;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.ListItem;
@@ -17,6 +16,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.page.PendingJavaScriptResult;
 import com.vaadin.flow.js.JsDefinition;
+import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.router.Menu;
@@ -43,7 +43,6 @@ import com.vaadin.flow.signals.local.ValueSignal;
 @UseCaseDescription("Switching video quality as the connection changes with HLS")
 @Menu(order = 3, title = "UC3 — Adaptive streaming")
 @NpmPackage(value = "hls.js", version = "1.7.3")
-@JsModule("./hls-fallback.ts")
 public class AdaptiveStreamingView extends VerticalLayout {
 
     static final String HLS_TYPE = "application/vnd.apple.mpegurl";
@@ -90,9 +89,10 @@ public class AdaptiveStreamingView extends VerticalLayout {
     }
 
     @JsDefinition
+    @JsDefinitionImport(from = "./hls-fallback.ts", exports = "attachHls")
     private interface HlsJs extends JsInvokers {
 
-        @JsExpression("return window.multimediaAttachHls(this)")
+        @JsExpression("return attachHls(this)")
         PendingJavaScriptResult attachHls();
     }
 }

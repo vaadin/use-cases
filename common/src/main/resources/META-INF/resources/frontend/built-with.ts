@@ -14,6 +14,6 @@ hljs.registerLanguage('typescript', typescript);
  * Highlights a source shown by BuiltWith, in the language its
  * `language-<name>` class names.
  */
-(window as any).highlightSource = (code: HTMLElement) => {
+export function highlightSource(code: HTMLElement): void {
   hljs.highlightElement(code);
-};
+}

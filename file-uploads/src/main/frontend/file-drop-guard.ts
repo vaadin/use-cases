@@ -12,11 +12,11 @@ interface DropZone extends HTMLElement {
 
 const types = ['dragenter', 'dragover', 'drop'];
 
-function remove(zone: DropZone): void {
+export function remove(zone: DropZone): void {
   zone.__fileDropGuard?.();
 }
 
-function install(zone: DropZone): void {
+export function install(zone: DropZone): void {
   remove(zone);
   const guard = (e: Event) => {
     const event = e as DragEvent;
@@ -36,5 +36,3 @@ function install(zone: DropZone): void {
     delete zone.__fileDropGuard;
   };
 }
-
-(window as any).fileDropGuard = { install, remove };

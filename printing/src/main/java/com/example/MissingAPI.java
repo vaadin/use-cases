@@ -2,6 +2,7 @@ package com.example;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.js.JsDefinition;
+import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
 
@@ -128,8 +129,8 @@ public final class MissingAPI {
      * {@link com.example.print.PrintEvents} listens on {@code window}, which
      * outlives any view, and JavaScript scheduled on an element that is being
      * detached is dropped before it reaches the browser. It therefore parks its
-     * {@code AbortController} in a registry on {@code window} under a key of
-     * its own, and cancels it from {@code onDetach} through the Page.
+     * {@code AbortController} in {@code print-listeners.ts} under a key of its
+     * own, and cancels it from {@code onDetach} through the Page.
      * {@link com.example.print.PrintTrigger} does not need this: the trigger
      * API removes its listener when the host is detached.
      *
@@ -139,28 +140,8 @@ public final class MissingAPI {
      *            the registry key they were registered under
      */
     public static void abortPrintListeners(UI ui, String key) {
-        ui.getPage().executeJs(PrintingJs.class).abortPrintListeners(key);
+        ui.getPage().executeJs(PrintListenersJs.class).abortPrintListeners(key);
     }
-
-    /**
-     * The JavaScript prologue of a window-listener shim: abort what an earlier
-     * instance registered under the same key, then open a fresh
-     * {@code AbortController} and expose its {@code signal} to the statements
-     * that follow.
-     * <p>
-     * Concatenated in front of the caller's {@code @JsExpression} rather than
-     * executed on its own, so that the listeners are registered in the same
-     * round trip that opens the controller. The statements that follow can use
-     * {@code signal} and {@code self}, and {@code $0} is the key.
-     */
-    public static final String PRINT_LISTENER_REGISTRY = """
-            const self = this;
-            const registry = (window.__printListenerRegistry ??= {});
-            registry[$0]?.abort();
-            const controller = new AbortController();
-            registry[$0] = controller;
-            const signal = controller.signal;
-            """;
 
     @JsDefinition
     private interface PrintingJs extends JsInvokers {
@@ -190,14 +171,13 @@ public final class MissingAPI {
 
         @JsExpression("document.getElementById($0)?.remove()")
         void clearPageRule(String id);
+    }
 
-        @JsExpression("""
-                const registry = window.__printListenerRegistry;
-                if (registry && registry[$0]) {
-                    registry[$0].abort();
-                    delete registry[$0];
-                }
-                """)
+    @JsDefinition
+    @JsDefinitionImport(from = "./print-listeners.ts", exports = "abortListeners")
+    private interface PrintListenersJs extends JsInvokers {
+
+        @JsExpression("abortListeners($0)")
         void abortPrintListeners(String key);
     }
 }

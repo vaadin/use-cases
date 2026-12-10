@@ -11,6 +11,7 @@ import com.vaadin.flow.component.ClientCallable;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.js.JsDefinition;
+import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.shared.Registration;
@@ -32,8 +33,8 @@ import com.vaadin.flow.shared.Registration;
  * components for print takes a print stylesheet, or a {@link PrintTrigger},
  * whose actions run in the browser itself, inside the event.
  * <p>
- * The listeners are registered against an {@code AbortController} kept on
- * {@code window} under this component's own key, and
+ * The listeners are registered against an {@code AbortController} kept in
+ * {@code print-listeners.ts} under this component's own key, and
  * {@link MissingAPI#abortPrintListeners} cancels it on detach, so that
  * navigating away really removes them — a plain {@code window.addEventListener}
  * in {@code onAttach} leaks one listener per visit for the lifetime of the
@@ -115,13 +116,15 @@ public class PrintEvents extends Div {
     }
 
     @JsDefinition
+    @JsDefinitionImport(from = "./print-listeners.ts", exports = "listenerSignal")
     private interface PrintEventsJs extends JsInvokers {
 
-        @JsExpression(MissingAPI.PRINT_LISTENER_REGISTRY + """
+        @JsExpression("""
+                const signal = listenerSignal($0);
                 window.addEventListener('beforeprint',
-                        () => self.$server.beforePrint(), { signal });
+                        () => this.$server.beforePrint(), { signal });
                 window.addEventListener('afterprint',
-                        () => self.$server.afterPrint(), { signal });
+                        () => this.$server.afterPrint(), { signal });
                 """)
         void listen(String key);
     }
