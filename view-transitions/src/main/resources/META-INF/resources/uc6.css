@@ -1,0 +1,21 @@
+/*
+ * Only while the reveal is chosen on this page; other views and the plain
+ * cross-fade keep the browser's default root animation.
+ */
+:root:has(.uc6-view.uc6-reveal)::view-transition-old(root) {
+    animation: none;
+}
+
+:root:has(.uc6-view.uc6-reveal)::view-transition-new(root) {
+    animation: 600ms ease-in uc6-reveal;
+}
+
+@keyframes uc6-reveal {
+    from {
+        clip-path: circle(0 at var(--uc6-x, 50vw) var(--uc6-y, 50vh));
+    }
+
+    to {
+        clip-path: circle(150vmax at var(--uc6-x, 50vw) var(--uc6-y, 50vh));
+    }
+}

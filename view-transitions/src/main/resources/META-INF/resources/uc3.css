@@ -1,0 +1,60 @@
+.uc3-catalogue {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 1rem;
+    box-sizing: border-box;
+    width: min(100%, 48rem);
+}
+
+.uc3-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: var(--vaadin-padding-s);
+    border: 1px solid var(--vaadin-border-color);
+    border-radius: var(--vaadin-radius-m);
+    background: var(--vaadin-background-container);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.uc3-card:focus-visible {
+    outline: 2px solid var(--aura-accent-color);
+    outline-offset: 2px;
+}
+
+.uc3-card > span:first-of-type {
+    font-weight: 600;
+}
+
+.uc3-picture {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--vaadin-radius-m);
+    background: linear-gradient(135deg, var(--uc3-color),
+            color-mix(in srgb, var(--uc3-color) 40%, transparent));
+    color: white;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.uc3-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: min(100%, 36rem);
+}
+
+.uc3-detail .uc3-picture {
+    width: 100%;
+    font-size: 6rem;
+}
+
+.uc3-detail h2 {
+    margin: 0;
+}

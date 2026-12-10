@@ -1,0 +1,84 @@
+.uc4-layout {
+    padding: var(--vaadin-padding-m);
+}
+
+.uc4-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-block: 0.5rem;
+    /* Its own group: the bar stays put while the page slides */
+    view-transition-name: uc4-steps;
+}
+
+.uc4-steps > span {
+    color: var(--vaadin-text-color-secondary);
+}
+
+.uc4-steps > span.uc4-active {
+    color: var(--aura-accent-color);
+    font-weight: 600;
+}
+
+.uc4-page {
+    box-sizing: border-box;
+    width: min(100%, 36rem);
+    padding: var(--vaadin-padding-m);
+    border: 1px solid var(--vaadin-border-color);
+    border-radius: var(--vaadin-radius-m);
+    background: var(--vaadin-background-container);
+    overflow: hidden;
+    view-transition-name: uc4-page;
+}
+
+.uc4-page h2 {
+    margin-top: 0;
+}
+
+/*
+ * The new DOM decides the direction: data-direction is set in the same
+ * response, before the browser starts the animation.
+ */
+:root:has(.uc4-layout[data-direction="forward"])::view-transition-old(uc4-page) {
+    animation: 300ms ease-in both uc4-out-to-left;
+}
+
+:root:has(.uc4-layout[data-direction="forward"])::view-transition-new(uc4-page) {
+    animation: 300ms ease-out both uc4-in-from-right;
+}
+
+:root:has(.uc4-layout[data-direction="back"])::view-transition-old(uc4-page) {
+    animation: 300ms ease-in both uc4-out-to-right;
+}
+
+:root:has(.uc4-layout[data-direction="back"])::view-transition-new(uc4-page) {
+    animation: 300ms ease-out both uc4-in-from-left;
+}
+
+@keyframes uc4-out-to-left {
+    to {
+        opacity: 0;
+        transform: translateX(-30%);
+    }
+}
+
+@keyframes uc4-in-from-right {
+    from {
+        opacity: 0;
+        transform: translateX(30%);
+    }
+}
+
+@keyframes uc4-out-to-right {
+    to {
+        opacity: 0;
+        transform: translateX(30%);
+    }
+}
+
+@keyframes uc4-in-from-left {
+    from {
+        opacity: 0;
+        transform: translateX(-30%);
+    }
+}

@@ -1,0 +1,18 @@
+/* View Transitions use cases — app-wide rules */
+
+/* A little slower than the browser's default, so moves are easy to follow */
+::view-transition-group(*) {
+    animation-duration: 400ms;
+}
+
+/*
+ * Users who ask for less motion still get the update, just without the
+ * animation. The API applies the changes the same way either way.
+ */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}

@@ -40,6 +40,7 @@
         <module>observability</module>
         <module>signals</module>
         <module>triggers</module>
+        <module>view-transitions</module>
         <module>wake-lock</module>
         <module>web-notifications</module>
     </modules>
