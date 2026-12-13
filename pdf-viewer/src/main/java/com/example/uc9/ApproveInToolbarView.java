@@ -3,6 +3,7 @@ package com.example.uc9;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.SampleDocuments;
 import com.example.documents.SampleDocuments.PurchaseOrder;
@@ -35,6 +36,7 @@ import com.vaadin.flow.router.Route;
  * {@code setTooltipText(...)}, added to the toolbar with
  * {@link PdfViewer#getToolbarActions()}.
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc9", layout = MainLayout.class)
 @PageTitle("UC9 — Approve in the toolbar")
 @UseCaseDescription("Adding the app's own actions, with tooltips, to the viewer's toolbar")

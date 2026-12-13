@@ -1,6 +1,7 @@
 package com.example.uc6;
 
 import com.example.common.BuiltWith;
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -36,6 +37,7 @@ import com.vaadin.flow.router.Route;
  * custom properties on it with a JavaScript call ({@code API-GAPS.md} #2). The
  * call is part of the same response, so it runs before the animation starts.
  */
+@FeatureFlag("viewTransitions")
 @Route(value = "uc6", layout = MainLayout.class)
 @PageTitle("UC6 — Switch the color scheme")
 @UseCaseDescription("Cross-fading or revealing a new color scheme instead of flashing it")

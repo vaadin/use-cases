@@ -3,6 +3,7 @@ package com.example.uc7;
 import java.util.List;
 
 import com.example.common.BuiltWith;
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -27,6 +28,7 @@ import com.vaadin.flow.router.Route;
  * the browser cross-fades the whole page from the old order to the new one.
  * Only the Grid changes, so only the Grid seems to fade.
  */
+@FeatureFlag("viewTransitions")
 @Route(value = "uc7", layout = MainLayout.class)
 @PageTitle("UC7 — Sort a Grid")
 @UseCaseDescription("Animating the rows of a Grid when it is sorted, and why it only cross-fades")

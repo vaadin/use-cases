@@ -1,5 +1,6 @@
 package com.example.uc4;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 
 import com.vaadin.flow.component.html.Div;
@@ -23,6 +24,7 @@ import com.vaadin.flow.router.RouterLink;
  * because {@link CheckoutLayout} asks for the transition in its
  * {@code beforeEnter}, which runs for each of them.
  */
+@FeatureFlag("viewTransitions")
 @Route(value = "uc4", layout = CheckoutLayout.class)
 @PageTitle("UC4 — Cart")
 @UseCaseDescription("Sliding between the steps of a multi-route checkout, forward or back")

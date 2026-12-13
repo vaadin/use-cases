@@ -1,5 +1,6 @@
 package com.example.uc6;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.SampleDocuments;
 import com.example.documents.SampleDocuments.Order;
@@ -33,6 +34,7 @@ import com.vaadin.flow.router.Route;
  * The server is not told whether the user printed the label, so the list can
  * not mark the order as printed.
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc6", layout = MainLayout.class)
 @PageTitle("UC6 — Print a shipping label")
 @UseCaseDescription("Printing a document from a button in the app's own UI")

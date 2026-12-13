@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.Pdf;
 import com.example.uc12.AddressChangeForm.Field;
@@ -45,6 +46,7 @@ import com.vaadin.flow.router.Route;
  * made. The form's signature line stays empty; the viewer can not sign
  * (API-GAPS.md #10).
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc12", layout = MainLayout.class)
 @PageTitle("UC12 — Fill in a PDF form")
 @UseCaseDescription("Filling in an official PDF form and showing the filled copy")

@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.example.common.BuiltWith;
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -33,6 +34,7 @@ import com.vaadin.flow.router.Route;
  * {@code view-transition-name}, so the browser slides each row from its old
  * position to its new one. Untick "Animate" to compare.
  */
+@FeatureFlag("viewTransitions")
 @Route(value = "uc1", layout = MainLayout.class)
 @PageTitle("UC1 — Reorder a list")
 @UseCaseDescription("Sliding the rows of a list to their new places when it is sorted")

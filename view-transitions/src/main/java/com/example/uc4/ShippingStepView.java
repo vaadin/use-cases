@@ -1,5 +1,7 @@
 package com.example.uc4;
 
+import com.example.common.FeatureFlag;
+
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.ListItem;
@@ -13,6 +15,7 @@ import com.vaadin.flow.router.RouterLink;
 /**
  * The second step of the UC4 checkout.
  */
+@FeatureFlag("viewTransitions")
 @Route(value = "uc4/shipping", layout = CheckoutLayout.class)
 @PageTitle("UC4 — Shipping")
 public class ShippingStepView extends Div {
