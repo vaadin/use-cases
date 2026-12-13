@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.example.MissingAPI;
 import com.example.common.BuiltWith;
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -37,6 +38,7 @@ import com.vaadin.flow.router.Route;
  * catalogue or the panel is visible at a time. A hidden element takes no part
  * in the transition, so each name is on one rendered element in each state.
  */
+@FeatureFlag("viewTransitions")
 @Route(value = "uc3", layout = MainLayout.class)
 @PageTitle("UC3 — Expand a card")
 @UseCaseDescription("Morphing a card into its detail panel and back")

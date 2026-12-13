@@ -3,6 +3,7 @@ package com.example.uc4;
 import java.util.List;
 import java.util.Map;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.SampleDocuments;
 import com.example.documents.SampleDocuments.Manual;
@@ -45,6 +46,7 @@ import com.vaadin.flow.router.RouterLink;
  * loaded: the viewer ignores a page it does not have, without telling the
  * application (API-GAPS.md #6).
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc4", layout = MainLayout.class)
 @PageTitle("UC4 — Open the manual at a page")
 @UseCaseDescription("Linking into a long user guide at the page that answers a question")

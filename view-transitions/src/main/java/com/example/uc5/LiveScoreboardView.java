@@ -10,6 +10,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 import com.example.MissingAPI;
 import com.example.common.BuiltWith;
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 import org.springframework.scheduling.TaskScheduler;
@@ -37,6 +38,7 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * the change is pushed, and it calls {@link UI#enableViewTransition()}. The
  * request flag works for pushed responses the same as for responses to a click.
  */
+@FeatureFlag("viewTransitions")
 @Route(value = "uc5", layout = MainLayout.class)
 @PageTitle("UC5 — Animate pushed updates")
 @UseCaseDescription("Animating changes that the server pushes without a user action")

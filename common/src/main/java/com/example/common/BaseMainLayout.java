@@ -8,6 +8,8 @@ import java.util.regex.Pattern;
 import com.example.common.SlackFeedback.UseCase;
 import org.jspecify.annotations.Nullable;
 
+import com.vaadin.experimental.Feature;
+import com.vaadin.experimental.FeatureFlags;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.button.Button;
@@ -26,6 +28,7 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.server.VaadinRequest;
+import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.menu.MenuConfiguration;
 import com.vaadin.flow.server.menu.MenuEntry;
 
@@ -37,8 +40,9 @@ import com.vaadin.flow.server.menu.MenuEntry;
  * next to a "Feedback" button that opens a {@link FeedbackDialog} for it. The
  * button is only shown when {@link SlackFeedback} is enabled. Above a view
  * marked {@link UnreleasedApi} it shows a banner that links to the pull request
- * the API comes from. Subclasses only need to pass their module id and display
- * title.
+ * the API comes from, and above a view marked {@link FeatureFlag} a banner that
+ * names the experimental feature and its flag. Subclasses only need to pass
+ * their module id and display title.
  */
 @StyleSheet("base-main-layout.css")
 public abstract class BaseMainLayout extends AppLayout
@@ -67,6 +71,9 @@ public abstract class BaseMainLayout extends AppLayout
     private final Button feedbackButton;
     private final Anchor unreleasedApiLink;
     private final Div unreleasedApiBanner;
+    private final Anchor featureLink;
+    private final Span featureFlagText;
+    private final Div featureFlagBanner;
     private @Nullable UseCase useCase;
 
     protected BaseMainLayout(String moduleId, String title) {
@@ -113,6 +120,15 @@ public abstract class BaseMainLayout extends AppLayout
         // Without a slot name the banner shares the content slot with the
         // view, so being the first child puts it above the view.
         getElement().insertChild(0, unreleasedApiBanner.getElement());
+
+        featureLink = new Anchor();
+        featureLink.setTarget("_blank");
+        featureFlagText = new Span();
+        featureFlagBanner = new Div(new Span("This use case uses "),
+                featureLink, featureFlagText);
+        featureFlagBanner.addClassName("feature-flag-banner");
+        featureFlagBanner.setVisible(false);
+        getElement().insertChild(1, featureFlagBanner.getElement());
 
         addToDrawer(AppCatalog.createSelector(moduleId));
 
@@ -198,6 +214,37 @@ public abstract class BaseMainLayout extends AppLayout
             unreleasedApiLink.setText(pullRequestLabel(unreleasedApi.value()));
         }
         unreleasedApiBanner.setVisible(unreleasedApi != null);
+
+        FeatureFlag featureFlag = viewClass.getAnnotation(FeatureFlag.class);
+        if (featureFlag != null) {
+            showFeatureFlag(featureFlag.value(),
+                    registeredFeature(featureFlag.value()));
+        }
+        featureFlagBanner.setVisible(featureFlag != null);
+    }
+
+    private static Optional<Feature> registeredFeature(String flagId) {
+        return Optional.ofNullable(VaadinService.getCurrent())
+                .map(service -> FeatureFlags.get(service.getContext()))
+                .flatMap(flags -> flags.getFeatures().stream()
+                        .filter(feature -> feature.getId().equals(flagId))
+                        .findFirst());
+    }
+
+    /**
+     * Fills the feature flag banner: the feature's title links to its more-info
+     * page. A flag that no {@link Feature} is registered for, such as one with
+     * a typo, is shown by its id only.
+     */
+    private void showFeatureFlag(String flagId, Optional<Feature> feature) {
+        String behindFlag = "an experimental feature behind the " + flagId
+                + " feature flag, which this app turns on.";
+        featureLink.setText(feature.map(Feature::getTitle).orElse(""));
+        feature.map(Feature::getMoreInfoLink).filter(link -> !link.isBlank())
+                .ifPresentOrElse(featureLink::setHref, featureLink::removeHref);
+        featureLink.setVisible(feature.isPresent());
+        featureFlagText
+                .setText(feature.isPresent() ? ", " + behindFlag : behindFlag);
     }
 
     /**

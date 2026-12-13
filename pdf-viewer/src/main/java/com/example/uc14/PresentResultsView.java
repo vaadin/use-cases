@@ -1,5 +1,6 @@
 package com.example.uc14;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.SampleDocuments;
 import com.example.views.MainLayout;
@@ -35,6 +36,7 @@ import com.vaadin.flow.signals.Signal;
  * {@link PdfViewer#setHeaderVisible(boolean)} and
  * {@link PdfViewer#setToolbarVisible(boolean)}.
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc14", layout = MainLayout.class)
 @PageTitle("UC14 — Present the results")
 @UseCaseDescription("Hiding the viewer's toolbar and driving it from the app's own controls")
