@@ -12,6 +12,7 @@ import com.example.uc5.PasteSpreadsheetView;
 import com.example.uc6.CopyFromContextMenuView;
 import com.example.uc7.PasteFilesView;
 import com.example.uc8.CopyFromGridView;
+import com.example.uc9.CopyWholeGridView;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.html.Anchor;
@@ -36,8 +37,8 @@ public class HomeView extends BaseHomeView {
                 List.of(CopyStaticTextView.class, CopyComponentValueView.class,
                         CopyRichContentView.class, CopyImageView.class));
         addGroup("Copy actions in menus and grids", VaadinIcon.TABLE,
-                Accent.PURPLE,
-                List.of(CopyFromContextMenuView.class, CopyFromGridView.class));
+                Accent.PURPLE, List.of(CopyFromContextMenuView.class,
+                        CopyFromGridView.class, CopyWholeGridView.class));
         addGroup("Pasting into the app", VaadinIcon.PASTE, Accent.GREEN,
                 List.of(PasteSpreadsheetView.class, PasteFilesView.class));
         Anchor inspector = new Anchor(

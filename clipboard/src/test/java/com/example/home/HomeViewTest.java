@@ -11,6 +11,7 @@ import com.example.uc5.PasteSpreadsheetView;
 import com.example.uc6.CopyFromContextMenuView;
 import com.example.uc7.PasteFilesView;
 import com.example.uc8.CopyFromGridView;
+import com.example.uc9.CopyWholeGridView;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -29,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
         CopyComponentValueView.class, CopyRichContentView.class,
         CopyImageView.class, PasteSpreadsheetView.class,
         CopyFromContextMenuView.class, PasteFilesView.class,
-        CopyFromGridView.class })
+        CopyFromGridView.class, CopyWholeGridView.class })
 class HomeViewTest extends SpringBrowserlessTest {
 
     private record UseCase(String tag, String title, String problem,
@@ -57,6 +58,9 @@ class HomeViewTest extends SpringBrowserlessTest {
             "Receiving pasted images and files on the server", "uc7");
     private static final UseCase UC8 = new UseCase("UC8", "Copy from a grid",
             "Putting a copy button next to every value in a grid", "uc8");
+    private static final UseCase UC9 = new UseCase("UC9", "Copy the whole grid",
+            "Copying a filtered, sorted grid as a table for a spreadsheet",
+            "uc9");
 
     @Test
     void cardsAreGroupedByKindOfProblemInMenuOrder() {
@@ -72,7 +76,8 @@ class HomeViewTest extends SpringBrowserlessTest {
 
         assertEquals(List.of(
                 new Group("Copying content", List.of(UC1, UC2, UC3, UC4)),
-                new Group("Copy actions in menus and grids", List.of(UC6, UC8)),
+                new Group("Copy actions in menus and grids",
+                        List.of(UC6, UC8, UC9)),
                 new Group("Pasting into the app", List.of(UC5, UC7))), groups);
     }
 
