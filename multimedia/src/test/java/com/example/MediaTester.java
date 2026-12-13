@@ -134,10 +134,11 @@ public class MediaTester extends ComponentTester<Media> {
                     "Create the tester with a capture to answer a play request");
         }
         List<ExecutedJavaScript.Execution> plays = executed
-                .getExecutions(getComponent()).stream()
-                .filter(execution -> execution.getJsCall()
-                        .filter(call -> call.methodName().equals("play"))
-                        .isPresent())
+                .getExecutions(Media.StartPlaybackJs.class,
+                        js -> js.play(getComponent().getElement()))
+                .stream()
+                .filter(execution -> execution.getElement()
+                        .equals(getComponent().getElement()))
                 .toList();
         if (plays.isEmpty()) {
             throw new IllegalStateException("No play request was sent");

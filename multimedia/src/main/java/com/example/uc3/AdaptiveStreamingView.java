@@ -90,7 +90,7 @@ public class AdaptiveStreamingView extends VerticalLayout {
 
     @JsDefinition
     @JsDefinitionImport(from = "./hls-fallback.ts", exports = "attachHls")
-    private interface HlsJs extends JsInvokers {
+    interface HlsJs extends JsInvokers {
 
         @JsExpression("return attachHls(this)")
         PendingJavaScriptResult attachHls();

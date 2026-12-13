@@ -589,7 +589,7 @@ public class ApplicationHealthView extends VerticalLayout {
     }
 
     @JsDefinition
-    private interface CollectorJs extends JsInvokers {
+    interface CollectorJs extends JsInvokers {
 
         @JsExpression("window.__vaadinMicrometer && "
                 + "window.__vaadinMicrometer.flush();")
