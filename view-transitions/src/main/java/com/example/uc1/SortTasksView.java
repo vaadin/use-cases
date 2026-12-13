@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import com.example.MissingAPI;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
@@ -106,7 +105,7 @@ public class SortTasksView extends VerticalLayout {
                     new Span(task.title()), new Span(task.due().toString()));
             row.addClassName("uc1-row");
             // The browser pairs the row's old and new position by this name
-            MissingAPI.setViewTransitionName(row, "uc1-task-" + task.id());
+            row.getStyle().setViewTransitionName("uc1-task-" + task.id());
             rows.add(row);
         }
         showSorted(SortOrder.PRIORITY);

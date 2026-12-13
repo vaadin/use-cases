@@ -61,19 +61,6 @@ the first render is not animated. Bindings such as `bindText` or
 **Suggested API:** An option on the binding, or a signal wrapper, that asks for
 a transition when the bound value changes after the first render.
 
-## 5. No typed setter for `view-transition-name` and `view-transition-class`
-
-**Where it bites:** UC1, UC2, UC3, UC5
-**Symptom:** Every view names elements with
-`getStyle().set("view-transition-name", ...)`. The names must be unique in the
-page while a transition captures them; a duplicate makes the browser skip the
-whole transition, and nothing tells the server.
-**Workaround used:** `MissingAPI.setViewTransitionName(Component, String)` and
-`MissingAPI.setViewTransitionClass(Component, String)`.
-**Suggested API:** `Style#setViewTransitionName(String)` and
-`Style#setViewTransitionClass(String)`, like the other typed setters on
-`Style`.
-
 ## 6. No way to check the request in a browserless test
 
 **Where it bites:** every test, through `ViewTransitionTestSupport`

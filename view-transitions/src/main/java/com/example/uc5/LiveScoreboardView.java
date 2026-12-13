@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
 
-import com.example.MissingAPI;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
@@ -69,8 +68,8 @@ public class LiveScoreboardView extends VerticalLayout {
             Span score = new Span();
             Div row = new Div(new Span(name), score);
             row.addClassName("uc5-row");
-            MissingAPI.setViewTransitionName(row,
-                    "uc5-team-" + TEAMS.indexOf(name));
+            row.getStyle()
+                    .setViewTransitionName("uc5-team-" + TEAMS.indexOf(name));
             rows.add(row);
             points.add(score);
         }
