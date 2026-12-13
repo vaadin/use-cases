@@ -15,9 +15,8 @@ and is part of Vaadin 25.5. It is experimental: the method throws unless the
 without the View Transitions API, such as Safari 17 and Firefox before 144,
 apply the changes without animation.
 
-The home page explains the model in four points: what happens without names,
-what a `view-transition-name` does, why names must be unique, and that any
-other animation is CSS. Vaadin ships no ready-made animations
+The home page explains how names work and that any other animation is CSS.
+Vaadin ships no ready-made animations
 ([API-GAPS.md #10](API-GAPS.md)).
 
 `styles.css` turns the animations off for users who ask for reduced motion.

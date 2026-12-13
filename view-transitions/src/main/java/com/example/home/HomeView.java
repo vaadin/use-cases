@@ -51,7 +51,7 @@ public class HomeView extends BaseHomeView {
                         + "reveal, is CSS that targets the name with the "
                         + "::view-transition-old(), ::view-transition-new() "
                         + "and ::view-transition-group() pseudo-elements. "
-                        + "Vaadin has no ready-made animations yet "
+                        + "Vaadin has no ready-made animations "
                         + "(API-GAPS.md #10).")));
         addGroup("Moving items in a list", VaadinIcon.EXCHANGE, Accent.BLUE,
                 List.of(SortTasksView.class, InboxView.class,

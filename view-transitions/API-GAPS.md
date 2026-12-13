@@ -130,11 +130,11 @@ transition where the browser supports one.
 
 **Where it bites:** UC2, UC4, UC6
 **Symptom:** `UI#enableViewTransition()` only starts the transition. Flow,
-the components and the themes ship no `::view-transition-*` rules, so without
-CSS of its own an app gets the browser's default: a cross-fade, and named
-elements moving to their new place. A slide, a slide-in for new items or a
-circular reveal is CSS each app writes by hand, with keyframes and
-pseudo-element selectors many Java developers have not used before. A name
+the components and the themes ship no `::view-transition-*` rules. Without its
+own CSS, an app gets the browser's default: a cross-fade, and named elements
+move to their new place. A slide, a slide-in for new items or a circular
+reveal is CSS that each app writes by hand. It needs keyframes and
+pseudo-element selectors, which many Java developers have not used. A name
 such as `uc1-task-3` also reads like a class name that some CSS should
 define. It is an identity: the browser animates it without any rule, and
 only CSS can change how.
