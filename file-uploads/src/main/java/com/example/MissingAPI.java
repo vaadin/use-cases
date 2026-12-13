@@ -9,6 +9,7 @@ import com.vaadin.flow.component.upload.UploadDropZone;
 import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.js.JsDefinition;
+import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
 import com.vaadin.flow.shared.Registration;
@@ -106,9 +107,8 @@ public final class MissingAPI {
         Element element = dropZone.getElement();
         // Runs again on every attach, in case Flow recreated the element.
         return dropZone.whenAttached(ui -> {
-            element.executeJs(UploadJs.class).installFileDropGuard();
-            return () -> element.executeJs(UploadJs.class)
-                    .removeFileDropGuard();
+            element.executeJs(DropGuardJs.class).install();
+            return () -> element.executeJs(DropGuardJs.class).remove();
         });
     }
 
@@ -121,11 +121,17 @@ public final class MissingAPI {
                         { detail: { file } })));
                 """)
         void cancelUploads();
+    }
 
-        @JsExpression("window.fileDropGuard.install(this)")
-        void installFileDropGuard();
+    @JsDefinition
+    @JsDefinitionImport(from = "./file-drop-guard.ts", exports = { "install",
+            "remove" })
+    private interface DropGuardJs extends JsInvokers {
 
-        @JsExpression("window.fileDropGuard.remove(this)")
-        void removeFileDropGuard();
+        @JsExpression("install(this)")
+        void install();
+
+        @JsExpression("remove(this)")
+        void remove();
     }
 }

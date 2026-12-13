@@ -19,7 +19,6 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.test.annotation.DirtiesContext;
 
 import com.vaadin.browserless.BrowserlessUIContext;
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessApplicationContext;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
@@ -201,7 +200,7 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
 
     @Test
     void theReadoutRefreshesOnceTheBrowserHasFlushedTheError() {
-        ConnectionInsightsView view = navigate(ConnectionInsightsView.class);
+        navigate(ConnectionInsightsView.class);
         click("show-stock");
         openAllSteps();
         // The response to the click, which runs the refresh it scheduled
@@ -210,12 +209,18 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
         // The browser throws, the collector captures the error, and the view
         // then asks it to flush and refreshes once that is done.
         capture("uncaught", ConnectionInsightsView.ROUTE, chartError(), 0);
-        pickingCall(view, "showStockLevels").resolve(null);
+        getExecutedJavaScript()
+                .getExecutions(ConnectionInsightsView.StockJs.class,
+                        ConnectionInsightsView.StockJs::showStockLevels)
+                .get(0).resolve(null);
         assertFalse(verdictText().contains("Cannot read properties"),
                 "the readout waits until the collector has flushed: "
                         + verdictText());
 
-        pickingCall(view, "flush").resolve(null);
+        getExecutedJavaScript()
+                .getExecutions(ConnectionInsightsView.PickingJs.class,
+                        ConnectionInsightsView.PickingJs::flush)
+                .get(0).resolve(null);
         assertTrue(verdictText().contains("Cannot read properties"),
                 "the flushed error should show without waiting for a "
                         + "reconnect: " + verdictText());
@@ -228,6 +233,11 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
         click("sync-stock");
 
         assertTrue(investigationOf(view).isVisible());
+        assertEquals(1,
+                getExecutedJavaScript()
+                        .getCalls(ConnectionInsightsView.StockJs.class,
+                                ConnectionInsightsView.StockJs::syncStock)
+                        .size());
     }
 
     @Test
@@ -635,18 +645,6 @@ class ConnectionInsightsViewTest extends SpringBrowserlessTest {
     private String verdictText() {
         return findInView(Div.class).id("verdict").getElement()
                 .getTextRecursively();
-    }
-
-    /** The view's call of the given picking script function. */
-    private ExecutedJavaScript.Execution pickingCall(
-            ConnectionInsightsView view, String method) {
-        return getExecutedJavaScript().getExecutions(view).stream()
-                .filter(execution -> execution.getJsCall()
-                        .filter(call -> call.definitionType().getSimpleName()
-                                .equals("PickingJs")
-                                && call.methodName().equals(method))
-                        .isPresent())
-                .findFirst().orElseThrow();
     }
 
     private long cards() {

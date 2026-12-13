@@ -115,11 +115,19 @@ When a use case needs JavaScript:
 
 - declare it in a private `@JsDefinition` interface that extends `JsInvokers`
   or `JsSnippets`, and call it with `executeJs(Xxx.class)` or
-  `JsSnippets.of(Xxx.class)`;
+  `JsSnippets.of(Xxx.class)`. Make it package-private when a test checks its
+  calls. In the test, name the method with browserless-test's
+  `getCalls(Xxx.class, Xxx::method)` or `getExecutions(Xxx.class, Xxx::method)`;
+  don't match method names as strings;
 - read event data that is a property path with `addEventDataPath`, and declare
   any other event data with `@EventData` or a `@JsDefinition`;
-- keep more than a few lines out of the definition: put them in a TypeScript
-  module under `src/main/frontend/` and call it from the definition.
+- keep more than a few lines out of the definition: export them from a
+  TypeScript module under `src/main/frontend/` and import them into the
+  definition with `@JsDefinitionImport`, instead of putting them on `window`.
+  The module then loads with the views whose code names the definition, like
+  a `@JsModule`. If only reflection or an injected interface reaches the
+  definition, put `@Uses` on a class that a view names. A `JsSnippets`
+  definition can not import, so its JavaScript stays in the definition.
 
 Run it from `whenAttached`, so it runs again when Flow recreates the element.
 

@@ -5,7 +5,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.html.H1;
@@ -46,15 +45,11 @@ class AdaptiveStreamingViewTest extends SpringBrowserlessTest {
             "none, Playback: not supported in this browser" })
     void showsHowTheBrowserPlaysTheStream(String answer, String shown) {
         navigate(AdaptiveStreamingView.class);
-        Video video = findInView(Video.class).single();
 
-        ExecutedJavaScript.Execution attach = getExecutedJavaScript()
-                .getExecutions(video).stream()
-                .filter(execution -> execution.getJsCall()
-                        .filter(call -> call.methodName().equals("attachHls"))
-                        .isPresent())
-                .findFirst().orElseThrow();
-        attach.resolve(answer);
+        getExecutedJavaScript()
+                .getExecutions(AdaptiveStreamingView.HlsJs.class,
+                        AdaptiveStreamingView.HlsJs::attachHls)
+                .get(0).resolve(answer);
 
         assertEquals(shown, findInView(Span.class).withClassName("status-badge")
                 .single().getText());

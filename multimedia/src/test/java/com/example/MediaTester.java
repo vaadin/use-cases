@@ -9,6 +9,7 @@ import tools.jackson.databind.node.ObjectNode;
 import com.vaadin.browserless.ComponentTester;
 import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.flow.component.html.Media;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.internal.JacksonUtils;
 import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
 import com.vaadin.flow.js.JsSnippets;
@@ -133,11 +134,15 @@ public class MediaTester extends ComponentTester<Media> {
             throw new IllegalStateException(
                     "Create the tester with a capture to answer a play request");
         }
+        Element media = getComponent().getElement();
+        // The lambda only names the method. The player is matched on the
+        // call's argument, since a disabled player plays through the page.
         List<ExecutedJavaScript.Execution> plays = executed
-                .getExecutions(getComponent()).stream()
-                .filter(execution -> execution.getJsCall()
-                        .filter(call -> call.methodName().equals("play"))
-                        .isPresent())
+                .getExecutions(Media.StartPlaybackJs.class,
+                        js -> js.play(media))
+                .stream()
+                .filter(execution -> execution.getJsCall().orElseThrow()
+                        .arguments().equals(List.of(media)))
                 .toList();
         if (plays.isEmpty()) {
             throw new IllegalStateException("No play request was sent");
