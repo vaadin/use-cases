@@ -53,6 +53,8 @@ public final class AppCatalog {
             new App("theming", "Theming", "https://theming-cases.fly.dev/"),
             new App("triggers", "Trigger / Action API",
                     "https://triggers-cases.fly.dev/"),
+            new App("view-transitions", "View Transitions",
+                    "https://view-transitions-cases.fly.dev/"),
             new App("wake-lock", "Screen Wake Lock API",
                     "https://wake-lock-cases.fly.dev/"),
             new App("web-notifications", "Web Notifications API",

@@ -310,13 +310,10 @@ class ApplicationHealthViewTest extends SpringBrowserlessTest {
         assertTrue(findInView(Span.class).id("connection-status").getText()
                 .contains("refreshes this session"));
 
-        getExecutedJavaScript().getExecutions().stream()
-                .filter(execution -> execution.getJsCall()
-                        .filter(call -> call.definitionType().getSimpleName()
-                                .equals("CollectorJs")
-                                && call.methodName().equals("flush"))
-                        .isPresent())
-                .findFirst().orElseThrow().resolve(null);
+        getExecutedJavaScript()
+                .getExecutions(ApplicationHealthView.CollectorJs.class,
+                        ApplicationHealthView.CollectorJs::flush)
+                .get(0).resolve(null);
 
         assertEquals(before + 1, clientErrors(),
                 "the flushed JavaScript error should show once it is posted");

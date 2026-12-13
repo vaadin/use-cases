@@ -2,7 +2,6 @@ package com.example.uc5;
 
 import java.util.List;
 
-import com.example.MissingAPI;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 
@@ -13,6 +12,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Media;
+import com.vaadin.flow.component.html.Media.PlaybackState;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Video;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -20,18 +20,23 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.signals.local.ValueSignal;
 
 /**
  * UC5 — Muted, looping background video.
  * <p>
  * A landing page plays a short silent clip behind its headline. Browsers only
  * allow autoplay without a user gesture when the video is muted, and iOS Safari
- * additionally needs {@code playsinline}. The clip is decorative, so it is
- * hidden from assistive technology and has no controls — but moving content
- * that lasts more than five seconds needs a way to pause it (WCAG 2.2.2), so
- * the view adds its own pause button. A select switches between three clips;
- * the new clip only plays after {@code load()}, and keeps the paused state.
+ * additionally needs {@link Video#setPlaysInline(boolean) playsinline}. The
+ * clip is decorative, so it is hidden from assistive technology and has no
+ * controls — but moving content that lasts more than five seconds needs a way
+ * to pause it (WCAG 2.2.2), so the view adds its own pause button. Its label
+ * follows {@link Media#playbackStateSignal()}. It says "Pause background" only
+ * while the clip plays. Otherwise it offers to play, also when the browser
+ * blocked the autoplay or has not reported a state yet. The button calls
+ * {@link Media#pause()} or {@link Media#play()}, which the browser allows from
+ * a click, and also for a muted clip. A select switches between three clips;
+ * the new clip only plays after {@link Media#load()}, and keeps the paused
+ * state.
  */
 @Route(value = "uc5", layout = MainLayout.class)
 @PageTitle("UC5 — Background video")
@@ -57,7 +62,6 @@ public class BackgroundVideoView extends VerticalLayout {
             new Background("Forest", "media/background-forest.mp4"));
 
     private final Video video = new Video();
-    private final ValueSignal<Boolean> paused = new ValueSignal<>(false);
 
     public BackgroundVideoView() {
         addClassName("uc5-view");
@@ -76,32 +80,32 @@ public class BackgroundVideoView extends VerticalLayout {
 
         video.addClassName("hero-video");
         video.setAutoplay(true);
-        // setMuted only writes the attribute, which does not mute an element
-        // that already exists in the page, so autoplay would be blocked.
-        MissingAPI.setMutedNow(video, true);
+        video.setMuted(true);
         video.setLoop(true);
         video.setControlsVisible(false);
         video.setPreload(Media.Preload.AUTO);
-        MissingAPI.setPlaysInline(video, true);
+        video.setPlaysInline(true);
         video.getElement().setAttribute("aria-hidden", "true");
         video.addSource(BACKGROUNDS.get(0).file(), "video/mp4");
 
         Button pause = new Button();
         pause.addClassName("hero-pause");
         pause.addThemeVariants(ButtonVariant.PRIMARY);
-        pause.bindText(
-                paused.map(p -> p ? "Play background" : "Pause background"));
+        pause.bindText(video.playbackStateSignal()
+                .map(state -> state == PlaybackState.PLAYING
+                        ? "Pause background"
+                        : "Play background"));
         pause.addClickListener(e -> {
-            boolean pausing = !paused.peek();
+            boolean pausing = video.playbackStateSignal()
+                    .peek() == PlaybackState.PLAYING;
             if (pausing) {
-                MissingAPI.pause(video);
+                video.pause();
             } else {
-                MissingAPI.play(video);
+                video.play();
             }
             // load() starts an autoplay video, so a paused one must lose
             // autoplay to stay paused when the background changes.
             video.setAutoplay(!pausing);
-            paused.set(pausing);
         });
 
         Div overlay = new Div(new H2("Ship features, not boilerplate"),
@@ -116,6 +120,6 @@ public class BackgroundVideoView extends VerticalLayout {
     private void showBackground(Background background) {
         video.removeAll();
         video.addSource(background.file(), "video/mp4");
-        MissingAPI.load(video);
+        video.load();
     }
 }

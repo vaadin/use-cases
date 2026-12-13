@@ -23,6 +23,7 @@ import com.vaadin.flow.server.StreamResourceRegistry.ElementStreamResource;
 import com.vaadin.flow.server.VaadinRequest;
 import com.vaadin.flow.server.VaadinResponse;
 import com.vaadin.flow.server.VaadinSession;
+import com.vaadin.flow.server.streams.DownloadDisposition;
 import com.vaadin.flow.server.streams.DownloadEvent;
 import com.vaadin.flow.server.streams.DownloadHandler;
 
@@ -53,6 +54,9 @@ class SubtitlesViewTest extends SpringBrowserlessTest {
             // Browsers ignore a track that is not served as text/vtt, and the
             // servlet container has no mapping for .vtt.
             assertEquals("text/vtt", contentTypeServed(track));
+            // Served for the player, not as a download.
+            assertEquals(DownloadDisposition.INLINE,
+                    servedResource(track).getDisposition());
         }
         assertEquals(1,
                 tracks.stream().filter(t -> t.hasAttribute("default")).count());
@@ -106,11 +110,8 @@ class SubtitlesViewTest extends SpringBrowserlessTest {
     }
 
     private static String contentTypeServed(Element track) throws IOException {
-        DownloadHandler handler = (DownloadHandler) VaadinSession.getCurrent()
-                .getResourceRegistry()
-                .getResource(ElementStreamResource.class,
-                        URI.create(track.getAttribute("src")))
-                .orElseThrow().getElementRequestHandler();
+        DownloadHandler handler = (DownloadHandler) servedResource(track)
+                .getElementRequestHandler();
         DownloadEvent event = mock(DownloadEvent.class);
         when(event.getRequest()).thenReturn(mock(VaadinRequest.class));
         // The servlet container maps no file names to MIME types.
@@ -124,6 +125,13 @@ class SubtitlesViewTest extends SpringBrowserlessTest {
                 .forClass(String.class);
         verify(event).setContentType(contentType.capture());
         return contentType.getValue();
+    }
+
+    private static ElementStreamResource servedResource(Element track) {
+        return VaadinSession.getCurrent().getResourceRegistry()
+                .getResource(ElementStreamResource.class,
+                        URI.create(track.getAttribute("src")))
+                .orElseThrow();
     }
 
     private static String location() {

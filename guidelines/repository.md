@@ -8,7 +8,8 @@ Boot and the Vaadin, Flow, Flow Components and browserless-test versions
 plugin for every module.
 
 - `common/` — shared code every app depends on: `BaseMainLayout` (side
-  navigation, application selector, "View source" and "Feedback"),
+  navigation, application selector, "View source", "Feedback" and the
+  `@UnreleasedApi` and `@FeatureFlag` banners),
   `BaseHomeView` (home page cards), `@UseCaseDescription`, `AppCatalog` (the
   list of all apps), `OpenGraphTags` (link previews) and `BuiltWith` (the
   "how it is built" section of a view).
@@ -98,6 +99,15 @@ that links to the pull request. Views of the module that use only released
 API get no annotation. Once that change is merged, switch back to the mainline
 snapshot, remove the annotations and remove the workarounds the change makes
 unnecessary.
+
+A feature that is still experimental works only while its feature flag is on.
+The module turns the flag on in
+`src/main/resources/vaadin-featureflags.properties`. Annotate every view that
+uses the feature with `@FeatureFlag("<flag id>")`, such as
+`@FeatureFlag("viewTransitions")`. `BaseMainLayout` then shows a banner that
+names the feature and its flag, and links to its more-info page. When the
+feature is no longer behind a flag, remove the annotations and the properties
+entry.
 
 After the parent pom moves to a newer snapshot, an app can start with a
 frontend bundle built against the old client. The browser then shows

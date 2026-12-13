@@ -1,6 +1,7 @@
 package com.example;
 
 import java.util.List;
+import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.node.ObjectNode;
@@ -8,11 +9,14 @@ import tools.jackson.databind.node.ObjectNode;
 import com.vaadin.browserless.ComponentTester;
 import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.flow.component.html.Media;
+import com.vaadin.flow.dom.Element;
 import com.vaadin.flow.internal.JacksonUtils;
+import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
+import com.vaadin.flow.js.JsSnippets;
 
 /**
  * Stands in for the browser side of a {@code <video>} / {@code <audio>} in
- * browserless tests: fires the media events the browser would send and exposes
+ * browserless tests: fires the media events the browser would send, and exposes
  * the JavaScript calls ({@code play()}, {@code load()}, seeking, ...) the
  * server sent for the element. There is no media simulator in the test kit; see
  * {@code API-GAPS.md #10}.
@@ -23,6 +27,10 @@ import com.vaadin.flow.internal.JacksonUtils;
  * calls sent while the view was navigated to.
  */
 public class MediaTester extends ComponentTester<Media> {
+
+    private static final String PLAYBACK_STATE_KEY = ElementListenerMap
+            .getEventDataKey(JsSnippets.of(Media.PlaybackStateJs.class)
+                    .readPlaybackState());
 
     private final @Nullable ExecutedJavaScript executed;
     private int read;
@@ -94,6 +102,53 @@ public class MediaTester extends ComponentTester<Media> {
         ObjectNode data = JacksonUtils.createObjectNode();
         data.put(property, value);
         fireDomEvent(event, data);
+    }
+
+    /**
+     * Fires a media event that changes the playback state, such as {@code play}
+     * or {@code ended}, with the state the browser reports with it, so that
+     * {@link Media#playbackStateSignal()} follows.
+     *
+     * @param event
+     *            the event name
+     * @param state
+     *            the state the player is in after the event
+     */
+    public void fire(String event, Media.PlaybackState state) {
+        ObjectNode data = JacksonUtils.createObjectNode();
+        data.put(PLAYBACK_STATE_KEY, state.name());
+        fireDomEvent(event, data);
+    }
+
+    /**
+     * Answers the latest play request the way the browser does when it refuses
+     * to start the playback, so that the callback of
+     * {@link Media#play(com.vaadin.flow.function.SerializableConsumer)} runs.
+     *
+     * @param errorName
+     *            the name of the error the browser rejects {@code play()} with,
+     *            such as {@code NotAllowedError}
+     */
+    public void refusePlay(String errorName) {
+        if (executed == null) {
+            throw new IllegalStateException(
+                    "Create the tester with a capture to answer a play request");
+        }
+        Element media = getComponent().getElement();
+        // The lambda only names the method. The player is matched on the
+        // call's argument, since a disabled player plays through the page.
+        List<ExecutedJavaScript.Execution> plays = executed
+                .getExecutions(Media.StartPlaybackJs.class,
+                        js -> js.play(media))
+                .stream()
+                .filter(execution -> execution.getJsCall().orElseThrow()
+                        .arguments().equals(List.of(media)))
+                .toList();
+        if (plays.isEmpty()) {
+            throw new IllegalStateException("No play request was sent");
+        }
+        plays.get(plays.size() - 1).resolve(
+                Map.of("name", errorName, "message", "refused in a test"));
     }
 
     /**
