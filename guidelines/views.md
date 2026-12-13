@@ -116,9 +116,9 @@ When a use case needs JavaScript:
 - declare it in a private `@JsDefinition` interface that extends `JsInvokers`
   or `JsSnippets`, and call it with `executeJs(Xxx.class)` or
   `JsSnippets.of(Xxx.class)`. Make it package-private when a test checks its
-  calls, and name the method in browserless-test's
-  `getCalls(Xxx.class, Xxx::method)` or `getExecutions(Xxx.class, Xxx::method)`
-  instead of matching method names as strings;
+  calls. In the test, name the method with browserless-test's
+  `getCalls(Xxx.class, Xxx::method)` or `getExecutions(Xxx.class, Xxx::method)`;
+  don't match method names as strings;
 - read event data that is a property path with `addEventDataPath`, and declare
   any other event data with `@EventData` or a `@JsDefinition`;
 - keep more than a few lines out of the definition: export them from a
