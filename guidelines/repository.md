@@ -101,13 +101,13 @@ snapshot, remove the annotations and remove the workarounds the change makes
 unnecessary.
 
 A feature that is still experimental works only while its feature flag is on.
-The module turns the flag on in `src/main/resources/vaadin-featureflags.properties`,
-and every view that uses the feature must show the feature-flag banner:
-annotate the view class with `@FeatureFlag("<flag id>")`, such as
-`@FeatureFlag("viewTransitions")`, and `BaseMainLayout` shows a banner that
-names the feature and its flag and links to the feature's more-info page. When
-the feature is no longer behind a flag, remove the annotations and the
-properties entry.
+The module turns the flag on in
+`src/main/resources/vaadin-featureflags.properties`. Annotate every view that
+uses the feature with `@FeatureFlag("<flag id>")`, such as
+`@FeatureFlag("viewTransitions")`. `BaseMainLayout` then shows a banner that
+names the feature and its flag, and links to its more-info page. When the
+feature is no longer behind a flag, remove the annotations and the properties
+entry.
 
 After the parent pom moves to a newer snapshot, an app can start with a
 frontend bundle built against the old client. The browser then shows

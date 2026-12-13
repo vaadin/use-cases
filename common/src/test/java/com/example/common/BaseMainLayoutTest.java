@@ -166,6 +166,7 @@ class BaseMainLayoutTest extends BrowserlessTest {
         assertEquals("This use case uses an experimental feature behind the"
                 + " noSuchFeature feature flag, which this app turns on.",
                 featureFlagBanner().getElement().getTextRecursively());
+        assertTrue($(Anchor.class, featureFlagBanner()).all().isEmpty());
     }
 
     @Test

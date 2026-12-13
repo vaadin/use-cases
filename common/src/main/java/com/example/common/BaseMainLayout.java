@@ -217,8 +217,7 @@ public abstract class BaseMainLayout extends AppLayout
 
         FeatureFlag featureFlag = viewClass.getAnnotation(FeatureFlag.class);
         if (featureFlag != null) {
-            showFeatureFlag(featureFlag.value(),
-                    registeredFeature(featureFlag.value()));
+            showFeatureFlag(featureFlag.value());
         }
         featureFlagBanner.setVisible(featureFlag != null);
     }
@@ -236,15 +235,15 @@ public abstract class BaseMainLayout extends AppLayout
      * page. A flag that no {@link Feature} is registered for, such as one with
      * a typo, is shown by its id only.
      */
-    private void showFeatureFlag(String flagId, Optional<Feature> feature) {
-        String behindFlag = "an experimental feature behind the " + flagId
-                + " feature flag, which this app turns on.";
+    private void showFeatureFlag(String flagId) {
+        Optional<Feature> feature = registeredFeature(flagId);
         featureLink.setText(feature.map(Feature::getTitle).orElse(""));
         feature.map(Feature::getMoreInfoLink).filter(link -> !link.isBlank())
                 .ifPresentOrElse(featureLink::setHref, featureLink::removeHref);
         featureLink.setVisible(feature.isPresent());
-        featureFlagText
-                .setText(feature.isPresent() ? ", " + behindFlag : behindFlag);
+        featureFlagText.setText((feature.isPresent() ? ", " : "")
+                + "an experimental feature behind the " + flagId
+                + " feature flag, which this app turns on.");
     }
 
     /**
