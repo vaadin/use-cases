@@ -122,8 +122,8 @@ When a use case needs JavaScript:
   TypeScript module under `src/main/frontend/` and import them into the
   definition with `@JsDefinitionImport`, instead of putting them on `window`.
   The module then loads with the views whose code names the definition, like
-  a `@JsModule`, so a definition reached only through reflection or an
-  injected interface needs `@Uses` on a class a view names. A `JsSnippets`
+  a `@JsModule`. If only reflection or an injected interface reaches the
+  definition, put `@Uses` on a class that a view names. A `JsSnippets`
   definition can not import, so its JavaScript stays in the definition.
 
 Run it from `whenAttached`, so it runs again when Flow recreates the element.
