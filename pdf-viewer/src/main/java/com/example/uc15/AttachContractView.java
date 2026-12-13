@@ -2,6 +2,7 @@ package com.example.uc15;
 
 import java.io.IOException;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.Pdf;
 import com.example.documents.SampleDocuments;
@@ -46,6 +47,7 @@ import com.vaadin.flow.server.streams.UploadMetadata;
  * The viewer can only show the file after it has been uploaded: it takes a URL,
  * not the file the user picked in the browser (API-GAPS.md #16).
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc15", layout = MainLayout.class)
 @PageTitle("UC15 — Attach a signed contract")
 @UseCaseDescription("Checking an uploaded PDF in the viewer before it is submitted")

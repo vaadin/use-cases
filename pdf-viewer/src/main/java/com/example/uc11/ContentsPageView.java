@@ -2,6 +2,7 @@ package com.example.uc11;
 
 import java.util.Map;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.SampleDocuments;
 import com.example.documents.SampleDocuments.Manual;
@@ -34,6 +35,7 @@ import com.vaadin.flow.router.Route;
  * handbook, so it knows which page each chapter starts on, and shows the
  * chapter of the current page, bound to {@link PdfViewer#pageSignal()}.
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc11", layout = MainLayout.class)
 @PageTitle("UC11 — Go to a chapter")
 @UseCaseDescription("Moving through a long document by its chapters")

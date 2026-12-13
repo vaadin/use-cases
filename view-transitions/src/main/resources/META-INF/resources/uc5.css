@@ -1,0 +1,21 @@
+.uc5-table {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: min(100%, 28rem);
+}
+
+.uc5-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--vaadin-padding-s);
+    border: 1px solid var(--vaadin-border-color);
+    border-radius: var(--vaadin-radius-m);
+    background: var(--vaadin-background-container);
+}
+
+.uc5-row > span:last-child {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}

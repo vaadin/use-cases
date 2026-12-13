@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.util.Optional;
 
 import com.example.common.layout.About;
+import com.example.common.layout.FeatureFlagView;
 import com.example.common.layout.ParallelLoadingView;
+import com.example.common.layout.UnknownFeatureFlagView;
 import com.example.common.layout.UnreleasedApiView;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -139,6 +141,45 @@ class BaseMainLayoutTest extends BrowserlessTest {
 
         assertTrue($(Div.class).withClassName("unreleased-api-banner").all()
                 .isEmpty());
+    }
+
+    @Test
+    void featureFlag_showsABannerNamingTheFeatureAndItsFlag() {
+        navigate(FeatureFlagView.class);
+
+        Div banner = featureFlagBanner();
+        assertEquals("This use case uses View transitions for server updates,"
+                + " an experimental feature behind the viewTransitions feature"
+                + " flag, which this app turns on.",
+                banner.getElement().getTextRecursively());
+        Anchor link = $(Anchor.class, banner)
+                .withText("View transitions for server updates").single();
+        assertEquals("https://github.com/vaadin/flow/issues/27688",
+                link.getHref());
+    }
+
+    @Test
+    void featureFlag_unknownFlag_isShownByItsId() {
+        navigate(FeatureFlagView.class);
+        navigate(UnknownFeatureFlagView.class);
+
+        assertEquals("This use case uses an experimental feature behind the"
+                + " noSuchFeature feature flag, which this app turns on.",
+                featureFlagBanner().getElement().getTextRecursively());
+        assertTrue($(Anchor.class, featureFlagBanner()).all().isEmpty());
+    }
+
+    @Test
+    void featureFlag_bannerIsHiddenOnAViewWithoutIt() {
+        navigate(FeatureFlagView.class);
+        navigate(ParallelLoadingView.class);
+
+        assertTrue($(Div.class).withClassName("feature-flag-banner").all()
+                .isEmpty());
+    }
+
+    private Div featureFlagBanner() {
+        return $(Div.class).withClassName("feature-flag-banner").single();
     }
 
     @Test

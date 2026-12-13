@@ -1,5 +1,6 @@
 package com.example.uc2;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.SampleDocuments;
 import com.example.views.MainLayout;
@@ -32,6 +33,7 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * last page counts as reached when the user has scrolled it into view, not when
  * they have read it. That is what such a rule can promise in any app.
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc2", layout = MainLayout.class)
 @PageTitle("UC2 — Read before accepting")
 @UseCaseDescription("Letting the user accept terms only after scrolling through them")

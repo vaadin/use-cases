@@ -1,0 +1,28 @@
+.uc1-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--vaadin-gap-s, 0.5rem);
+    box-sizing: border-box;
+    width: min(100%, 36rem);
+}
+
+.uc1-row {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: center;
+    gap: var(--vaadin-gap-m, 0.75rem);
+    padding: var(--vaadin-padding-s);
+    border: 1px solid var(--vaadin-border-color);
+    border-radius: var(--vaadin-radius-m);
+    background: var(--vaadin-background-container);
+}
+
+.uc1-row > span:first-child {
+    font-weight: 600;
+    color: var(--aura-accent-color);
+}
+
+.uc1-row > span:last-child {
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-s);
+}

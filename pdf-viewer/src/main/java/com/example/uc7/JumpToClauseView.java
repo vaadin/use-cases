@@ -3,6 +3,7 @@ package com.example.uc7;
 import java.util.List;
 import java.util.OptionalInt;
 
+import com.example.common.FeatureFlag;
 import com.example.common.UseCaseDescription;
 import com.example.documents.Pdf;
 import com.example.documents.SampleDocuments;
@@ -37,6 +38,7 @@ import com.vaadin.flow.router.Route;
  * highlight text from code, so the reviewer still has to find the sentence on
  * the page (API-GAPS.md #1).
  */
+@FeatureFlag("pdfViewerComponent")
 @Route(value = "uc7", layout = MainLayout.class)
 @PageTitle("UC7 — Jump to a clause")
 @UseCaseDescription("Opening a contract at the clause that answers a question")

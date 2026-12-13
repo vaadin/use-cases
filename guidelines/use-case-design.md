@@ -66,6 +66,10 @@ it against the feature's source, not against your expectation of it.
   with `@UnreleasedApi("<pull request URL>")`, and `BaseMainLayout` shows a
   banner that links to the pull request, so a reader does not look for the API in
   the current Vaadin release. See [Dependencies](repository.md#dependencies).
+- If a view uses a feature that is behind a feature flag, it must show the
+  feature-flag banner: annotate the view class with `@FeatureFlag("<flag id>")`,
+  so a reader knows the feature is experimental and needs the flag. See
+  [Dependencies](repository.md#dependencies).
 - When the feature changes, update every place that repeats the claim.
 
 Remove code the reader can never reach: a styling branch that can not
