@@ -2,7 +2,6 @@ package com.example;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.js.JsDefinition;
-import com.vaadin.flow.js.JsDefinitionImport;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsInvokers;
 
@@ -123,26 +122,6 @@ public final class MissingAPI {
         ui.getPage().executeJs(PrintingJs.class).clearPageRule(PAGE_RULE_ID);
     }
 
-    /**
-     * Aborts the window-level print listeners registered under {@code key}.
-     * <p>
-     * {@link com.example.print.PrintEvents} listens on {@code window}, which
-     * outlives any view, and JavaScript scheduled on an element that is being
-     * detached is dropped before it reaches the browser. It therefore parks its
-     * {@code AbortController} in {@code print-listeners.ts} under a key of its
-     * own, and cancels it from {@code onDetach} through the Page.
-     * {@link com.example.print.PrintTrigger} does not need this: the trigger
-     * API removes its listener when the host is detached.
-     *
-     * @param ui
-     *            the UI the listeners were registered in
-     * @param key
-     *            the registry key they were registered under
-     */
-    public static void abortPrintListeners(UI ui, String key) {
-        ui.getPage().executeJs(PrintListenersJs.class).abortPrintListeners(key);
-    }
-
     @JsDefinition
     private interface PrintingJs extends JsInvokers {
 
@@ -171,13 +150,5 @@ public final class MissingAPI {
 
         @JsExpression("document.getElementById($0)?.remove()")
         void clearPageRule(String id);
-    }
-
-    @JsDefinition
-    @JsDefinitionImport(from = "./print-listeners.ts", exports = "abortListeners")
-    private interface PrintListenersJs extends JsInvokers {
-
-        @JsExpression("abortListeners($0)")
-        void abortPrintListeners(String key);
     }
 }

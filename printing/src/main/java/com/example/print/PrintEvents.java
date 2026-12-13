@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import com.example.MissingAPI;
-
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.ClientCallable;
 import com.vaadin.flow.component.DetachEvent;
@@ -34,11 +32,10 @@ import com.vaadin.flow.shared.Registration;
  * whose actions run in the browser itself, inside the event.
  * <p>
  * The listeners are registered against an {@code AbortController} kept in
- * {@code print-listeners.ts} under this component's own key, and
- * {@link MissingAPI#abortPrintListeners} cancels it on detach, so that
- * navigating away really removes them — a plain {@code window.addEventListener}
- * in {@code onAttach} leaks one listener per visit for the lifetime of the
- * single-page application.
+ * {@code print-listeners.ts} under this component's own key, and cancelled when
+ * it is detached, so that navigating away really removes them — a plain
+ * {@code window.addEventListener} in {@code onAttach} leaks one listener per
+ * visit for the lifetime of the single-page application.
  * <p>
  * Note what the events can and cannot tell you: {@code afterprint} fires when
  * the print dialog closes, whether the user printed, saved a PDF or cancelled.
@@ -111,13 +108,16 @@ public class PrintEvents extends Div {
 
     @Override
     protected void onDetach(DetachEvent detachEvent) {
-        MissingAPI.abortPrintListeners(detachEvent.getUI(), key);
+        // Through the page: JavaScript scheduled on an element that is being
+        // detached never reaches the browser.
+        detachEvent.getUI().getPage().executeJs(PrintListenersJs.class)
+                .abort(key);
         super.onDetach(detachEvent);
     }
 
     @JsDefinition
     @JsDefinitionImport(from = "./print-listeners.ts", exports = "listenerSignal")
-    private interface PrintEventsJs extends JsInvokers {
+    interface PrintEventsJs extends JsInvokers {
 
         @JsExpression("""
                 const signal = listenerSignal($0);
@@ -127,5 +127,13 @@ public class PrintEvents extends Div {
                         () => this.$server.afterPrint(), { signal });
                 """)
         void listen(String key);
+    }
+
+    @JsDefinition
+    @JsDefinitionImport(from = "./print-listeners.ts", exports = "abortListeners")
+    interface PrintListenersJs extends JsInvokers {
+
+        @JsExpression("abortListeners($0)")
+        void abort(String key);
     }
 }

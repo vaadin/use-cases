@@ -788,7 +788,7 @@ public class ConnectionInsightsView extends VerticalLayout {
     }
 
     @JsDefinition
-    private interface PickingJs extends JsInvokers {
+    interface PickingJs extends JsInvokers {
 
         @JsExpression(SIMULATE)
         void simulate(String state, int millis);
@@ -806,7 +806,7 @@ public class ConnectionInsightsView extends VerticalLayout {
     @JsDefinition
     @JsDefinitionImport(from = "./acme/stock-chart.ts", exports = {
             "showStockLevels", "syncStock" })
-    private interface StockJs extends JsInvokers {
+    interface StockJs extends JsInvokers {
 
         @JsExpression("showStockLevels()")
         PendingJavaScriptResult showStockLevels();

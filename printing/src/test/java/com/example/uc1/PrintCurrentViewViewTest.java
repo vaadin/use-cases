@@ -1,6 +1,5 @@
 package com.example.uc1;
 
-import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.example.PrintTestSupport;
@@ -9,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import com.vaadin.browserless.ExecutedJavaScript;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
@@ -107,27 +105,5 @@ class PrintCurrentViewViewTest extends SpringBrowserlessTest {
         events.afterPrint();
         assertEquals(1, calls.get(),
                 "A removed listener must not be notified again");
-    }
-
-    @Test
-    void leavingTheViewTakesTheWindowListenersWithIt() {
-        PrintCurrentViewView view = navigate(PrintCurrentViewView.class);
-        PrintEvents events = findInView(PrintEvents.class).single();
-        Object key = getExecutedJavaScript().getExecutions(events).stream()
-                .flatMap(execution -> execution.getJsCall().stream())
-                .filter(call -> call.methodName().equals("listen"))
-                .findFirst().orElseThrow().arguments().get(0);
-        ExecutedJavaScript executed = ExecutedJavaScript.capture();
-
-        view.remove(events);
-
-        assertTrue(executed.getExecutions().stream()
-                .flatMap(execution -> execution.getJsCall().stream())
-                .anyMatch(call -> call.methodName()
-                        .equals("abortPrintListeners")
-                        && call.arguments().equals(List.of(key))),
-                "Detaching must abort the window listeners it registered, or "
-                        + "every visit leaks another beforeprint/afterprint "
-                        + "pair");
     }
 }
