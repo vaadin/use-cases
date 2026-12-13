@@ -15,6 +15,10 @@ and is part of Vaadin 25.5. It is experimental: the method throws unless the
 without the View Transitions API, such as Safari 17 and Firefox before 144,
 apply the changes without animation.
 
+The home page explains how names work and that any other animation is CSS.
+Vaadin ships no ready-made animations
+([API-GAPS.md #10](API-GAPS.md)).
+
 `styles.css` turns the animations off for users who ask for reduced motion.
 Where the API falls short is recorded in [API-GAPS.md](API-GAPS.md).
 
@@ -26,7 +30,7 @@ Where the API falls short is recorded in [API-GAPS.md](API-GAPS.md).
 | UC4 | Animated navigation | A three-route checkout slides forward or back, also with the browser's back button. The shared layout asks for the transition in `beforeEnter` and sets the direction for the CSS. |
 | UC5 | Animate pushed updates | A background job updates a scoreboard. A signal effect asks for the transition, so the pushed reordering animates. |
 | UC6 | Switch the color scheme | Switching light and dark cross-fades, or reveals the new scheme in a circle growing from the clicked button. |
-| UC7 | Sort a Grid | Sorting a `Grid` only cross-fades the whole grid: its rows can not be named. Shows the gap rather than a solution. |
+| UC7 | Sort a Grid | Sorting a `Grid` only cross-fades from the old order to the new one: its rows can not be named. Shows the gap rather than a solution. |
 
 ## Run
 

@@ -63,7 +63,7 @@ a transition when the bound value changes after the first render.
 
 ## 5. No typed setter for `view-transition-name` and `view-transition-class`
 
-**Where it bites:** UC1, UC2, UC3, UC5, UC7
+**Where it bites:** UC1, UC2, UC3, UC5
 **Symptom:** Every view names elements with
 `getStyle().set("view-transition-name", ...)`. The names must be unique in the
 page while a transition captures them; a duplicate makes the browser skip the
@@ -95,7 +95,8 @@ round trip.
 `vaadin-grid` renders rows in the browser and reuses row elements for other
 items while scrolling, so there is no component per row to name, and a name on
 a row element would follow the element rather than the item.
-**Workaround used:** The whole Grid gets one name and cross-fades.
+**Workaround used:** None. The view only asks for the transition, so the
+browser cross-fades the page from the old order to the new one.
 **Suggested API:** A Grid option that gives each rendered row a name derived
 from its item key, such as
 `Grid#setRowViewTransitionNameGenerator(ValueProvider<T, String>)`.
@@ -124,3 +125,22 @@ page.
 **Suggested API:** A transition scoped to a component, for example
 `Component#runInViewTransition(Command)` mapped to an element-scoped view
 transition where the browser supports one.
+
+## 10. No predefined animations
+
+**Where it bites:** UC2, UC4, UC6
+**Symptom:** `UI#enableViewTransition()` only starts the transition. Flow,
+the components and the themes ship no `::view-transition-*` rules. Without its
+own CSS, an app gets the browser's default: a cross-fade, and named elements
+move to their new place. A slide, a slide-in for new items or a circular
+reveal is CSS that each app writes by hand. It needs keyframes and
+pseudo-element selectors, which many Java developers have not used. A name
+such as `uc1-task-3` also reads like a class name that some CSS should
+define. It is an identity: the browser animates it without any rule, and
+only CSS can change how.
+**Workaround used:** Each view has its own CSS file with keyframes
+(`uc2.css`, `uc4.css`, `uc6.css`), and the home page explains the model.
+**Suggested API:** A small set of ready-made animations in the themes that an
+app opts into by name, for example a `view-transition-class` such as `slide`
+or `fade-scale`, or a Java enum passed to
+`enableViewTransition(ViewTransitionAnimation)`.

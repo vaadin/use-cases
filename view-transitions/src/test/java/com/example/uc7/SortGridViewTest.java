@@ -25,7 +25,6 @@ class SortGridViewTest extends SpringBrowserlessTest {
         assertEquals("UC7 — Sort a Grid",
                 findInView(H1.class).single().getText());
         Grid<SortGridView.Employee> grid = find(Grid.class).single();
-        assertEquals("uc7-grid", grid.getStyle().get("view-transition-name"));
         takeTransitionRequest();
 
         test(grid).sortByColumn(2);

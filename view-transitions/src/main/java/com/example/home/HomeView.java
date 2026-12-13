@@ -13,6 +13,9 @@ import com.example.uc6.ColorSchemeSwitchView;
 import com.example.uc7.SortGridView;
 import com.example.views.MainLayout;
 
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.ListItem;
+import com.vaadin.flow.component.html.UnorderedList;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.Route;
@@ -32,6 +35,24 @@ public class HomeView extends BaseHomeView {
                         + "viewTransitions feature flag. Browsers without "
                         + "the View Transitions API apply the changes "
                         + "without animation.");
+        add(new H2("How it works"), new UnorderedList(new ListItem(
+                "Without names, the browser cross-fades the whole page from "
+                        + "the old state to the new one."),
+                new ListItem("A view-transition-name is not a CSS class and "
+                        + "not an animation. It tells the browser that an "
+                        + "element is the same thing before and after the "
+                        + "change. The browser then moves and resizes it "
+                        + "to its new place on its own. No CSS rule needs "
+                        + "to define the name."),
+                new ListItem("A name must be unique on the page while the "
+                        + "transition runs. If two elements share it, the "
+                        + "browser skips the whole transition."),
+                new ListItem("Any other animation, such as a slide or a "
+                        + "reveal, is CSS that targets the name with the "
+                        + "::view-transition-old(), ::view-transition-new() "
+                        + "and ::view-transition-group() pseudo-elements. "
+                        + "Vaadin has no ready-made animations "
+                        + "(API-GAPS.md #10).")));
         addGroup("Moving items in a list", VaadinIcon.EXCHANGE, Accent.BLUE,
                 List.of(SortTasksView.class, InboxView.class,
                         LiveScoreboardView.class));

@@ -2,7 +2,6 @@ package com.example.uc7;
 
 import java.util.List;
 
-import com.example.MissingAPI;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
@@ -23,10 +22,10 @@ import com.vaadin.flow.router.Route;
  * for a {@link Grid}. It does not work: Grid renders its rows in the browser
  * and reuses the same row elements for different items while scrolling, so
  * there is no server-side component per row to give a
- * {@code view-transition-name} ({@code API-GAPS.md} #7). The best the view can
- * do is to ask for a transition in the sort listener and name the Grid as a
- * whole: the Grid cross-fades from the old order to the new one while the rest
- * of the page stays still.
+ * {@code view-transition-name} ({@code API-GAPS.md} #7). All the view can do is
+ * ask for a transition in the sort listener. Nothing on the page has a name, so
+ * the browser cross-fades the whole page from the old order to the new one.
+ * Only the Grid changes, so only the Grid seems to fade.
  */
 @Route(value = "uc7", layout = MainLayout.class)
 @PageTitle("UC7 — Sort a Grid")
@@ -53,8 +52,9 @@ public class SortGridView extends VerticalLayout {
         add(new H1("UC7 — Sort a Grid"));
         add(new Paragraph("Click a column header to sort. Unlike the list "
                 + "in UC1, the rows do not slide to their new places: the "
-                + "whole grid cross-fades from the old order to the new "
-                + "one. This is a gap in the API, not a setting."));
+                + "old order fades into the new one. A cross-fade is all "
+                + "a Grid can get today. Its rows can not be named, so "
+                + "this is a gap in the API, not a setting."));
 
         grid.addColumn(Employee::name).setHeader("Name").setSortable(true)
                 .setComparator(Employee::name);
@@ -66,14 +66,12 @@ public class SortGridView extends VerticalLayout {
         grid.setAllRowsVisible(true);
         grid.setWidth("min(100%, 40rem)");
         // tag::sort[]
-        // The grid is one group: it cross-fades, the rest of the page stays
-        MissingAPI.setViewTransitionName(grid, "uc7-grid");
         grid.addSortListener(e -> UI.getCurrent().enableViewTransition());
         // end::sort[]
 
         add(grid, new BuiltWith("enableViewTransition() in a sort listener")
                 .point("The sort listener calls UI.enableViewTransition(). The rows in the new order arrive in the same response, so they are applied inside the transition.")
-                .point("The Grid has one view-transition-name, so it cross-fades as a whole instead of being part of the page-wide snapshot.")
+                .point("Nothing has a view-transition-name, so the browser cross-fades the whole page. Only the Grid changed, so only the Grid seems to fade.")
                 .point("A row can not get its own name: Grid renders rows in the browser and reuses row elements for other items (API-GAPS.md #7).")
                 .java("uc7/SortGridView", "sort"));
     }
