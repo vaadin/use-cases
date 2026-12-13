@@ -2,7 +2,6 @@ package com.example.uc3;
 
 import java.util.List;
 
-import com.example.MissingAPI;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
@@ -95,9 +94,8 @@ public class ProductDetailView extends VerticalLayout {
         NativeButton card = new NativeButton("", e -> open(product));
         card.add(picture, name, new Span(product.price()));
         card.addClassName("uc3-card");
-        MissingAPI.setViewTransitionName(picture,
-                "uc3-picture-" + product.id());
-        MissingAPI.setViewTransitionName(name, "uc3-name-" + product.id());
+        picture.getStyle().setViewTransitionName("uc3-picture-" + product.id());
+        name.getStyle().setViewTransitionName("uc3-name-" + product.id());
         return card;
     }
 
@@ -107,9 +105,8 @@ public class ProductDetailView extends VerticalLayout {
         Div picture = picture(product);
         H2 name = new H2(product.name());
         // Same names as the card, so the browser morphs one into the other
-        MissingAPI.setViewTransitionName(picture,
-                "uc3-picture-" + product.id());
-        MissingAPI.setViewTransitionName(name, "uc3-name-" + product.id());
+        picture.getStyle().setViewTransitionName("uc3-picture-" + product.id());
+        name.getStyle().setViewTransitionName("uc3-name-" + product.id());
         Button back = new Button("Back to the catalogue", e -> close());
         detail.removeAll();
         detail.add(picture, name, new Paragraph(product.description()),

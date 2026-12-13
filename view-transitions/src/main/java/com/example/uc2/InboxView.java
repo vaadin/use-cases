@@ -2,7 +2,6 @@ package com.example.uc2;
 
 import java.util.List;
 
-import com.example.MissingAPI;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
@@ -89,8 +88,8 @@ public class InboxView extends VerticalLayout {
         Div row = new Div(new Span(message.sender()), new Span(message.text()),
                 archive);
         row.addClassName("uc2-message");
-        MissingAPI.setViewTransitionName(row, "uc2-message-" + id);
-        MissingAPI.setViewTransitionClass(row, "uc2-message");
+        row.getStyle().setViewTransitionName("uc2-message-" + id);
+        row.getStyle().setViewTransitionClass("uc2-message");
         archive.addClickListener(e -> {
             UI.getCurrent().enableViewTransition();
             inbox.remove(row);
