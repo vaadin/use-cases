@@ -76,14 +76,19 @@ public class DashboardView extends VerticalLayout {
         dashboard.setWidthFull();
         // tag::layout[]
         dashboard.setMinimumColumnWidth("10rem");
+        dashboard.setMinimumRowHeight("7rem");
         dashboard.setSpacing("1rem");
-        dashboard.add(kpi("Revenue", "€128k", "+4% this week"),
-                kpi("Orders", "1,284", "+2% this week"),
-                kpi("Returns", "36", "−8% this week"),
-                kpi("New customers", "212", "+11% this week"));
         dashboard.add(chart);
         dashboard.setColspan(chart, 2);
         dashboard.setRowspan(chart, 2);
+        dashboard.add(kpi("Revenue", "€128k", "+4% this week"),
+                kpi("Orders", "1,284", "+2% this week"),
+                kpi("Returns", "36", "−8% this week"),
+                kpi("New customers", "212", "+11% this week"),
+                kpi("Average order", "€99", "+1% this week"),
+                kpi("Conversion", "3.2%", "+0.3 pt this week"),
+                kpi("Visitors", "40k", "−3% this week"),
+                kpi("Refunds", "€2.1k", "−5% this week"));
         Component table = table();
         dashboard.add(table);
         dashboard.setColspanFull(table);
@@ -97,6 +102,7 @@ public class DashboardView extends VerticalLayout {
         add(new BuiltWith("GridLayout", "CSS grid · Java API").point(
                 "setMinimumColumnWidth(\"10rem\") makes as many columns of at least 10rem as fit.")
                 .point("setColspan(chart, 2) and setRowspan(chart, 2) let the chart cover two columns and two rows; the KPI tiles fill the cells around it.")
+                .point("setMinimumRowHeight(\"7rem\") gives every row a height, so a chart that spans two rows is as tall as two tiles.")
                 .point("setColspanFull(table) stretches the table from the first to the last column.")
                 .java("uc1/DashboardView", "layout")
                 .java("cssgrid/GridLayout"));

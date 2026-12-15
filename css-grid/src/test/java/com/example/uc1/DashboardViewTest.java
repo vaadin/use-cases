@@ -23,6 +23,7 @@ class DashboardViewTest extends SpringBrowserlessTest {
                 findInView(H1.class).single().getText());
 
         assertEquals("10rem", view.dashboard().getMinimumColumnWidth());
+        assertEquals("7rem", view.dashboard().getMinimumRowHeight());
         assertEquals(2, view.dashboard().getColspan(view.chartTile()));
         assertEquals(2, view.dashboard().getRowspan(view.chartTile()));
         assertTrue(view.dashboard()
