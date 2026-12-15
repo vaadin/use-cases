@@ -18,6 +18,8 @@ public final class AppCatalog {
                     "https://clipboard-cases.fly.dev/"),
             new App("collaboration", "Collaboration (Signals)",
                     "https://collaboration-cases.fly.dev/"),
+            new App("css-grid", "CSS Grid Layout",
+                    "https://css-grid-cases.fly.dev/"),
             new App("custom-components", "Custom Components",
                     "https://custom-components-cases.fly.dev/"),
             new App("file-uploads", "File Uploads",

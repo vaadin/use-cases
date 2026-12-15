@@ -1,0 +1,172 @@
+package com.example.uc4;
+
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.LocalTime;
+
+import com.example.ElementSizeSimulator;
+import com.example.cssgrid.GridLayout;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+import com.vaadin.browserless.SpringBrowserlessTest;
+import com.vaadin.browserless.ViewPackages;
+import com.vaadin.flow.component.ComponentUtil;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.dnd.DragEndEvent;
+import com.vaadin.flow.component.dnd.DragStartEvent;
+import com.vaadin.flow.component.dnd.DropEvent;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.textfield.TextField;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest
+@ViewPackages(classes = WeekCalendarView.class)
+class WeekCalendarViewTest extends SpringBrowserlessTest {
+
+    @Test
+    void addedMeetingSpansItsDayAndTime() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        assertEquals("UC4 — Week calendar",
+                findInView(H1.class).single().getText());
+
+        // The form defaults to Wednesday 10:00 for one hour.
+        test(findInView(TextField.class).single()).setValue("Design review");
+        test(findInView(Button.class).withText("Add meeting").single()).click();
+
+        Div meeting = meeting("Design review · 10:00–11:00");
+        // Column 0 holds the times, so Wednesday is column 3. Row 0 holds
+        // the day names, row 1 is 08:00 and each half hour is one row: 10:00
+        // is row 5.
+        assertEquals("3/5+2", cell(view, meeting));
+        assertEquals(view.calendar(), meeting.getParent().orElseThrow());
+    }
+
+    @Test
+    void meetingThatOverlapsOrRunsPastTheDayIsRejected() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        long before = meetingCount();
+
+        // Planning is on Tuesday from 13:00 to 15:00.
+        view.addMeeting(new WeekCalendarView.Meeting("Clash", DayOfWeek.TUESDAY,
+                LocalTime.of(14, 0), Duration.ofHours(1)));
+        view.addMeeting(new WeekCalendarView.Meeting("Late", DayOfWeek.FRIDAY,
+                LocalTime.of(17, 30), Duration.ofHours(1)));
+
+        assertEquals(before, meetingCount());
+    }
+
+    @Test
+    void meetingsThatEndAtTheEndOfTheDayOrRightBeforeAnotherAreAccepted() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+
+        view.addMeeting(new WeekCalendarView.Meeting("Wrap-up",
+                DayOfWeek.FRIDAY, LocalTime.of(17, 0), Duration.ofHours(1)));
+        // Planning on Tuesday ends at 15:00.
+        view.addMeeting(new WeekCalendarView.Meeting("Retro", DayOfWeek.TUESDAY,
+                LocalTime.of(15, 0), Duration.ofHours(1)));
+
+        assertEquals("5/19+2", cell(view, meeting("Wrap-up · 17:00–18:00")));
+        assertEquals("2/15+2", cell(view, meeting("Retro · 15:00–16:00")));
+    }
+
+    @Test
+    void draggedMeetingMovesToTheSlotItIsDroppedOn() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        Div standup = meeting("Standup · 09:00–09:30");
+
+        startDrag(standup, 5);
+        assertTrue(view.calendar().hasClassName("uc4-dragging"));
+        assertTrue(standup.hasClassName("uc4-moving"));
+        drop(view.slot(DayOfWeek.WEDNESDAY, LocalTime.of(14, 0)));
+        endDrag(standup);
+
+        assertEquals("Standup · 14:00–14:30", standup.getText());
+        assertEquals("3/13+1", cell(view, standup));
+        assertFalse(view.calendar().hasClassName("uc4-dragging"));
+        assertFalse(standup.hasClassName("uc4-moving"));
+    }
+
+    @Test
+    void meetingKeepsThePointWhereItWasGrabbed() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        ElementSizeSimulator.report(
+                view.slot(DayOfWeek.MONDAY, WeekCalendarView.DAY_START), 120,
+                24);
+        Div planning = meeting("Planning · 13:00–15:00");
+
+        // Grabbed 60 px down: in its third half hour of 24 px.
+        startDrag(planning, 60);
+        drop(view.slot(DayOfWeek.THURSDAY, LocalTime.of(15, 0)));
+        assertEquals("Planning · 14:00–16:00", planning.getText());
+
+        // Dropped near the top, it starts at 08:00 instead of before it.
+        startDrag(planning, 60);
+        drop(view.slot(DayOfWeek.WEDNESDAY, LocalTime.of(8, 30)));
+        assertEquals("Planning · 08:00–10:00", planning.getText());
+
+        // Dropped near the bottom, it ends at 18:00 instead of after it.
+        startDrag(planning, 0);
+        drop(view.slot(DayOfWeek.FRIDAY, LocalTime.of(17, 30)));
+        assertEquals("Planning · 16:00–18:00", planning.getText());
+        assertEquals("5/17+4", cell(view, planning));
+    }
+
+    @Test
+    void meetingCanOverlapItsOldPlaceButNotAnotherMeeting() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        Div planning = meeting("Planning · 13:00–15:00");
+
+        startDrag(planning, 0);
+        drop(view.slot(DayOfWeek.TUESDAY, LocalTime.of(13, 30)));
+        assertEquals("Planning · 13:30–15:30", planning.getText());
+
+        // The 1:1 is on Thursday from 11:00 to 12:00.
+        startDrag(planning, 0);
+        drop(view.slot(DayOfWeek.THURSDAY, LocalTime.of(11, 0)));
+        assertEquals("Planning · 13:30–15:30", planning.getText());
+    }
+
+    @Test
+    void daysAndSlotsStartAfterTheHeaderRowAndHourColumn() {
+        assertEquals(1, WeekCalendarView.row(WeekCalendarView.DAY_START));
+        assertEquals(21, WeekCalendarView.row(WeekCalendarView.DAY_END));
+        assertEquals(1, WeekCalendarView.column(DayOfWeek.MONDAY));
+        assertEquals(5, WeekCalendarView.column(DayOfWeek.FRIDAY));
+    }
+
+    /** A meeting's cell as {@code column/row+rowspan}. */
+    private static String cell(WeekCalendarView view, Div meeting) {
+        GridLayout calendar = view.calendar();
+        return calendar.getColumn(meeting) + "/" + calendar.getRow(meeting)
+                + "+" + calendar.getRowspan(meeting);
+    }
+
+    private Div meeting(String text) {
+        return findInView(Div.class).withClassName("uc4-meeting").withText(text)
+                .single();
+    }
+
+    private void startDrag(Div meeting, int grabOffsetY) {
+        ComponentUtil.fireEvent(meeting,
+                new DragStartEvent<>(meeting, true, 0, 0, 0, grabOffsetY));
+    }
+
+    private void drop(Div slot) {
+        ComponentUtil.fireEvent(slot,
+                new DropEvent<>(slot, true, "move", 0, 0, 0, 0));
+    }
+
+    private void endDrag(Div meeting) {
+        ComponentUtil.fireEvent(meeting,
+                new DragEndEvent<>(meeting, true, "move"));
+    }
+
+    private long meetingCount() {
+        return findInView(Div.class).withClassName("uc4-meeting").all().size();
+    }
+}

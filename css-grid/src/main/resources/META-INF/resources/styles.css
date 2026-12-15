@@ -1,0 +1,15 @@
+/* CSS Grid Layout use cases — app-wide rules */
+
+/* The CSS value a view has just set, shown next to the example */
+.grid-template {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    margin: 0;
+    padding: var(--vaadin-padding-s);
+    border-radius: var(--vaadin-radius-m);
+    background: var(--vaadin-background-container);
+    font-family: monospace;
+    font-size: var(--aura-font-size-s);
+    white-space: pre;
+}

@@ -1,0 +1,17 @@
+.uc5-view {
+    .uc5-tile {
+        display: grid;
+        place-items: center;
+        border-radius: var(--vaadin-radius-m);
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--vaadin-text-color);
+    }
+
+    .uc5-tile-0 { background: color-mix(in srgb, var(--aura-blue) 30%, transparent); }
+    .uc5-tile-1 { background: color-mix(in srgb, var(--aura-green) 30%, transparent); }
+    .uc5-tile-2 { background: color-mix(in srgb, var(--aura-orange) 30%, transparent); }
+    .uc5-tile-3 { background: color-mix(in srgb, var(--aura-purple) 30%, transparent); }
+    .uc5-tile-4 { background: color-mix(in srgb, var(--aura-red) 30%, transparent); }
+    .uc5-tile-5 { background: color-mix(in srgb, var(--aura-yellow) 40%, transparent); }
+}

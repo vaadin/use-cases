@@ -1,0 +1,35 @@
+.uc6-view {
+    .uc6-list {
+        width: min(100%, 32rem);
+    }
+
+    /*
+     * Beyond the Java API: each card is a grid of its own. With subgrid it
+     * takes its two columns from the GridLayout around it, so the labels of
+     * all cards share one column. Without it, each card sizes its own.
+     */
+    .uc6-card {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        column-gap: 1.5rem;
+        row-gap: 0.25rem;
+        padding: 1rem;
+        border: 1px solid var(--vaadin-border-color);
+        border-radius: var(--vaadin-radius-m);
+        background: var(--vaadin-background-color);
+    }
+
+    .uc6-subgrid .uc6-card {
+        grid-template-columns: subgrid;
+    }
+
+    .uc6-card h2 {
+        grid-column: 1 / -1;
+        margin: 0 0 0.25rem;
+        font-size: var(--aura-font-size-l);
+    }
+
+    .uc6-label {
+        color: var(--vaadin-text-color-secondary);
+    }
+}
