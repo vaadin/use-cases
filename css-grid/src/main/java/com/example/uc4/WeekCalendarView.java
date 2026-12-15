@@ -5,8 +5,11 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import com.example.common.BuiltWith;
@@ -15,10 +18,15 @@ import com.example.cssgrid.GridLayout;
 import com.example.cssgrid.Placement;
 import com.example.cssgrid.Track;
 import com.example.views.MainLayout;
+import org.jspecify.annotations.Nullable;
 
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
+import com.vaadin.flow.component.dnd.DragSource;
+import com.vaadin.flow.component.dnd.DropEffect;
+import com.vaadin.flow.component.dnd.DropTarget;
+import com.vaadin.flow.component.dnd.EffectAllowed;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -40,10 +48,15 @@ import com.vaadin.flow.router.Route;
  * row, so a meeting is placed by its day and spans one row per half hour it
  * lasts. The server computes the grid lines from the meeting's time; the
  * browser does the layout.
+ * <p>
+ * Meetings can be dragged to another day or time. Every slot is an empty drop
+ * target in its own cell, so a drop knows its day and time without any pixel
+ * math. The meeting keeps the point where it was grabbed: grabbed by its second
+ * half hour, it starts one slot above the slot it is dropped on.
  */
 @Route(value = "uc4", layout = MainLayout.class)
 @PageTitle("UC4 — Week calendar")
-@UseCaseDescription("Placing meetings in a week calendar by day and time, spanning their duration")
+@UseCaseDescription("Placing meetings in a week calendar by day and time, and moving them by drag and drop")
 @Menu(order = 4, title = "UC4 — Week calendar")
 @StyleSheet("uc4.css")
 public class WeekCalendarView extends VerticalLayout {
@@ -71,7 +84,8 @@ public class WeekCalendarView extends VerticalLayout {
             DayOfWeek.FRIDAY);
 
     private final GridLayout calendar = new GridLayout();
-    private final List<Meeting> meetings = new ArrayList<>();
+    private final Map<Div, Meeting> meetings = new LinkedHashMap<>();
+    private final List<Div> slots = new ArrayList<>();
 
     public WeekCalendarView() {
         addClassName("uc4-view");
@@ -79,7 +93,7 @@ public class WeekCalendarView extends VerticalLayout {
         add(new Paragraph("Every day is a column and every half hour is a "
                 + "row. A meeting starts at the row of its start time and "
                 + "spans one row per half hour. Add a meeting and see where "
-                + "it lands."));
+                + "it lands, or drag a meeting to another day or time."));
 
         TextField title = new TextField("Title");
         title.setValue("Design review");
@@ -133,6 +147,17 @@ public class WeekCalendarView extends VerticalLayout {
             calendar.add(line, Placement.columns("2 / -1").withRows(row(hour),
                     row(hour) + 2));
         }
+        // The drop targets go in before the meetings, so the meetings are
+        // painted on top of them.
+        for (DayOfWeek d : DAYS) {
+            for (LocalTime time = DAY_START; time
+                    .isBefore(DAY_END); time = time.plusMinutes(SLOT_MINUTES)) {
+                addSlot(d, time);
+            }
+        }
+        // Measure one slot, so a drop can tell how far down the meeting was
+        // grabbed.
+        slots.getFirst().getElement().sizeSignal();
         addMeeting(new Meeting("Standup", DayOfWeek.MONDAY, LocalTime.of(9, 0),
                 Duration.ofMinutes(30)));
         addMeeting(new Meeting("Planning", DayOfWeek.TUESDAY,
@@ -147,29 +172,103 @@ public class WeekCalendarView extends VerticalLayout {
                 "The first column holds the times, then one column per day; the first row holds the day names, then one row per half hour.")
                 .point("A meeting gets Placement.column(day).withRows(startLine, endLine), computed from its start time and length.")
                 .point("The hour lines are items too: they span all day columns and sit behind the meetings, which are added later.")
+                .point("Every half hour of every day is an empty drop target in its own cell, so a drop already knows its day and time. Moving a meeting is just a new placement.")
+                .point("The meeting keeps the spot where it was grabbed: the drag start offset, divided by the measured height of a slot, says how many slots to move it up.")
                 .java("uc4/WeekCalendarView", "tracks")
-                .java("uc4/WeekCalendarView", "place"));
+                .java("uc4/WeekCalendarView", "place")
+                .java("uc4/WeekCalendarView", "drag"));
     }
 
     // tag::place[]
     void addMeeting(Meeting meeting) {
+        if (!fits(meeting, null)) {
+            return;
+        }
+        Div block = new Div();
+        block.addClassName("uc4-meeting");
+        place(block, meeting);
+        calendar.add(block);
+        makeDraggable(block);
+    }
+
+    private void place(Div block, Meeting meeting) {
+        meetings.put(block, meeting);
+        block.setText(meeting.title() + " · " + meeting.start() + "–"
+                + meeting.end());
+        calendar.setPlacement(block, Placement.column(column(meeting.day()))
+                .withRows(row(meeting.start()), row(meeting.end())));
+    }
+
+    /** Whether the meeting fits in the day and next to all others but one. */
+    private boolean fits(Meeting meeting, @Nullable Div ignored) {
         if (meeting.end().isAfter(DAY_END)) {
             Notification.show(meeting.title() + " would end after " + DAY_END
                     + ". Pick an earlier start.");
-            return;
+            return false;
         }
-        if (meetings.stream().anyMatch(meeting::overlaps)) {
+        boolean overlaps = meetings.entrySet().stream()
+                .filter(other -> other.getKey() != ignored)
+                .anyMatch(other -> meeting.overlaps(other.getValue()));
+        if (overlaps) {
             Notification.show("There is already a meeting at that time.");
-            return;
+            return false;
         }
-        meetings.add(meeting);
-        Div block = new Div(meeting.title() + " · " + meeting.start() + "–"
-                + meeting.end());
-        block.addClassName("uc4-meeting");
-        calendar.add(block, Placement.column(column(meeting.day()))
-                .withRows(row(meeting.start()), row(meeting.end())));
+        return true;
     }
     // end::place[]
+
+    // tag::drag[]
+    private void makeDraggable(Div block) {
+        DragSource<Div> source = DragSource.create(block);
+        source.setEffectAllowed(EffectAllowed.MOVE);
+        // While a meeting is dragged, the meetings let the pointer through
+        // to the slots below them, including the meeting's own old slots.
+        source.addDragStartListener(e -> {
+            calendar.addClassName("uc4-dragging");
+            block.addClassName("uc4-moving");
+        });
+        source.addDragEndListener(e -> {
+            calendar.removeClassName("uc4-dragging");
+            block.removeClassName("uc4-moving");
+        });
+    }
+
+    private void addSlot(DayOfWeek day, LocalTime time) {
+        Div slot = new Div();
+        slot.addClassName("uc4-slot");
+        calendar.add(slot, Placement.column(column(day)).withRows(row(time),
+                row(time) + 1));
+        DropTarget<Div> target = DropTarget.create(slot);
+        target.setDropEffect(DropEffect.MOVE);
+        target.addDropListener(e -> e.getDragSourceComponent()
+                .filter(meetings::containsKey).map(Div.class::cast)
+                .ifPresent(block -> moveMeeting(block, day,
+                        time.minusMinutes(
+                                (long) slotsAbove(e.getDragStartOffsetY())
+                                        * SLOT_MINUTES))));
+        slots.add(slot);
+    }
+
+    /** How many slots of the meeting are above the point it was grabbed. */
+    private int slotsAbove(int grabOffsetY) {
+        int slotHeight = slots.getFirst().getElement().sizeSignal().peek()
+                .height();
+        return slotHeight <= 0 ? 0 : Math.max(0, grabOffsetY / slotHeight);
+    }
+
+    void moveMeeting(Div block, DayOfWeek day, LocalTime start) {
+        Meeting meeting = Objects.requireNonNull(meetings.get(block),
+                "not a meeting of this calendar");
+        LocalTime latest = DAY_END.minus(meeting.length());
+        LocalTime clamped = start.isBefore(DAY_START) ? DAY_START
+                : start.isAfter(latest) ? latest : start;
+        Meeting moved = new Meeting(meeting.title(), day, clamped,
+                meeting.length());
+        if (fits(moved, block)) {
+            place(block, moved);
+        }
+    }
+    // end::drag[]
 
     /** The grid column of a day: column 1 holds the times. */
     static int column(DayOfWeek day) {
@@ -186,8 +285,13 @@ public class WeekCalendarView extends VerticalLayout {
         return day.getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
     }
 
-    // Package-private test seam.
+    // Package-private test seams.
     GridLayout calendar() {
         return calendar;
+    }
+
+    Div slot(DayOfWeek day, LocalTime time) {
+        return slots
+                .get(DAYS.indexOf(day) * SLOTS + row(time) - row(DAY_START));
     }
 }

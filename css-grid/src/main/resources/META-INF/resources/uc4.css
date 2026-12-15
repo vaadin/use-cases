@@ -26,6 +26,7 @@
     }
 
     .uc4-meeting {
+        cursor: grab;
         overflow: hidden;
         margin: 1px 0;
         padding: 0.15rem 0.4rem;
@@ -35,5 +36,19 @@
                 var(--vaadin-background-color));
         font-size: var(--aura-font-size-s);
         line-height: 1.2;
+    }
+
+    .uc4-meeting.uc4-moving {
+        opacity: 0.4;
+    }
+
+    /* Let the pointer reach the slots below the meetings while dragging */
+    .uc4-dragging .uc4-meeting {
+        pointer-events: none;
+    }
+
+    .uc4-dragging .uc4-slot {
+        background: color-mix(in srgb, var(--aura-accent-color) 4%,
+                transparent);
     }
 }

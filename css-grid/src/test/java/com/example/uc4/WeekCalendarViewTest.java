@@ -4,17 +4,24 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
 
+import com.example.ElementSizeSimulator;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
+import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.dnd.DragEndEvent;
+import com.vaadin.flow.component.dnd.DragStartEvent;
+import com.vaadin.flow.component.dnd.DropEvent;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.textfield.TextField;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @ViewPackages(classes = WeekCalendarView.class)
@@ -69,6 +76,56 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void draggedMeetingMovesToTheSlotItIsDroppedOn() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        Div standup = meeting("Standup · 09:00–09:30");
+
+        startDrag(standup, 5);
+        assertTrue(view.calendar().hasClassName("uc4-dragging"));
+        drop(view.slot(DayOfWeek.WEDNESDAY, LocalTime.of(14, 0)));
+        endDrag(standup);
+
+        assertEquals("Standup · 14:00–14:30", standup.getText());
+        assertEquals("4", standup.getStyle().get("grid-column"));
+        assertEquals("14 / 15", standup.getStyle().get("grid-row"));
+        assertFalse(view.calendar().hasClassName("uc4-dragging"));
+    }
+
+    @Test
+    void meetingKeepsThePointWhereItWasGrabbed() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        ElementSizeSimulator.report(
+                view.slot(DayOfWeek.MONDAY, WeekCalendarView.DAY_START), 120,
+                24);
+        Div planning = meeting("Planning · 13:00–15:00");
+
+        // Grabbed 60 px down: in its third half hour of 24 px.
+        startDrag(planning, 60);
+        drop(view.slot(DayOfWeek.THURSDAY, LocalTime.of(15, 0)));
+        assertEquals("Planning · 14:00–16:00", planning.getText());
+
+        // Dropped near the top, it starts at 08:00 instead of before it.
+        startDrag(planning, 60);
+        drop(view.slot(DayOfWeek.WEDNESDAY, LocalTime.of(8, 30)));
+        assertEquals("Planning · 08:00–10:00", planning.getText());
+    }
+
+    @Test
+    void meetingCanOverlapItsOldPlaceButNotAnotherMeeting() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        Div planning = meeting("Planning · 13:00–15:00");
+
+        startDrag(planning, 0);
+        drop(view.slot(DayOfWeek.TUESDAY, LocalTime.of(13, 30)));
+        assertEquals("Planning · 13:30–15:30", planning.getText());
+
+        // The 1:1 is on Thursday from 11:00 to 12:00.
+        startDrag(planning, 0);
+        drop(view.slot(DayOfWeek.THURSDAY, LocalTime.of(11, 0)));
+        assertEquals("Planning · 13:30–15:30", planning.getText());
+    }
+
+    @Test
     void lastSlotEndsOnTheLastLine() {
         assertEquals(2, WeekCalendarView.row(WeekCalendarView.DAY_START));
         assertEquals(22, WeekCalendarView.row(WeekCalendarView.DAY_END));
@@ -79,6 +136,21 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
     private Div meeting(String text) {
         return findInView(Div.class).withClassName("uc4-meeting").withText(text)
                 .single();
+    }
+
+    private void startDrag(Div meeting, int grabOffsetY) {
+        ComponentUtil.fireEvent(meeting,
+                new DragStartEvent<>(meeting, true, 0, 0, 0, grabOffsetY));
+    }
+
+    private void drop(Div slot) {
+        ComponentUtil.fireEvent(slot,
+                new DropEvent<>(slot, true, "move", 0, 0, 0, 0));
+    }
+
+    private void endDrag(Div meeting) {
+        ComponentUtil.fireEvent(meeting,
+                new DragEndEvent<>(meeting, true, "move"));
     }
 
     private long meetingCount() {

@@ -94,3 +94,20 @@ explicit import, so the code did not compile.
 **Suggested API:** a Flow grid layout should not add a nested type named
 `Alignment`. It should reuse the existing enum where the values match, or
 pick another name.
+
+## 7. A drop does not say which grid cell it hit
+
+**Where it bites:** UC4 / `WeekCalendarView.java`
+**Symptom:** `DropEvent` gives the drop position in pixels relative to the
+drop target. To turn that into a day and a time, the server would have to
+repeat the browser's grid layout: the column widths, the row heights and the
+gaps. The grab offset has the same problem: to keep the point where a
+meeting was grabbed, the server needs the height of a row in pixels.
+**Workaround used:** every half-hour slot is its own empty `DropTarget`,
+placed in its cell behind the meetings, so a drop knows its day and time.
+While a meeting is dragged, the meetings get `pointer-events: none` so the
+pointer reaches the slots under them. The height of one slot comes from
+`Element#sizeSignal()`.
+**Suggested API:** the grid cell of a drop on a grid layout, e.g.
+`GridLayout#addDropListener` with an event that has `getColumnLine()` and
+`getRowLine()`, computed in the browser from the rendered grid.
