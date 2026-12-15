@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
@@ -24,6 +25,9 @@ class DashboardViewTest extends SpringBrowserlessTest {
 
         assertEquals("10rem", view.dashboard().getMinimumColumnWidth());
         assertEquals("7rem", view.dashboard().getMinimumRowHeight());
+        assertSame(view.chartTile(),
+                view.dashboard().getChildren().findFirst().orElseThrow(),
+                "the tiles flow around the chart, so it comes first");
         assertEquals(2, view.dashboard().getColspan(view.chartTile()));
         assertEquals(2, view.dashboard().getRowspan(view.chartTile()));
         assertTrue(view.dashboard()

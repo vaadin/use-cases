@@ -23,10 +23,10 @@ import com.vaadin.flow.router.Route;
 /**
  * UC1 — Dashboard tiles.
  * <p>
- * A sales dashboard: four small KPI tiles, a chart tile that spans several
- * columns and rows, and a table across the full width. The column count follows
- * the available width, and the chart keeps its span. A flex layout can not do
- * this without nesting rows in columns, and then the tiles of different rows no
+ * A sales dashboard: small KPI tiles, a chart tile that spans several columns
+ * and rows, and a table across the full width. The column count follows the
+ * available width, and the chart keeps its span. A flex layout can not do this
+ * without nesting rows in columns, and then the tiles of different rows no
  * longer line up.
  */
 @Route(value = "uc1", layout = MainLayout.class)
