@@ -53,6 +53,22 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void meetingsThatEndAtTheEndOfTheDayOrRightBeforeAnotherAreAccepted() {
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+
+        view.addMeeting(new WeekCalendarView.Meeting("Wrap-up",
+                DayOfWeek.FRIDAY, LocalTime.of(17, 0), Duration.ofHours(1)));
+        // Planning on Tuesday ends at 15:00.
+        view.addMeeting(new WeekCalendarView.Meeting("Retro", DayOfWeek.TUESDAY,
+                LocalTime.of(15, 0), Duration.ofHours(1)));
+
+        assertEquals("20 / 22",
+                meeting("Wrap-up · 17:00–18:00").getStyle().get("grid-row"));
+        assertEquals("16 / 18",
+                meeting("Retro · 15:00–16:00").getStyle().get("grid-row"));
+    }
+
+    @Test
     void lastSlotEndsOnTheLastLine() {
         assertEquals(2, WeekCalendarView.row(WeekCalendarView.DAY_START));
         assertEquals(22, WeekCalendarView.row(WeekCalendarView.DAY_END));

@@ -23,7 +23,7 @@ class PageRegionsViewTest extends SpringBrowserlessTest {
         assertEquals("UC3 — Page regions by width",
                 findInView(H1.class).single().getText());
         assertEquals("nav", findInView(Div.class).withClassName("uc3-nav")
-                .single().getStyle().get("grid-area"));
+                .single().getStyle().get("grid-column"));
     }
 
     @Test

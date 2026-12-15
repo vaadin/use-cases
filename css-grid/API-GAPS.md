@@ -13,9 +13,10 @@ each. There is no general layout to set columns, rows and named areas, or to
 place a child in a given cell, area or span. An application has to style a
 `Div` with `display: grid` and write every grid property by its CSS name.
 **Workaround used:** the module's `GridLayout`, with `Track` for track lists
-and `Placement` for where a child sits. Each typed setter has a `String`
-counterpart, and `getStyle()` reaches every property the class does not
-model (UC8 uses both).
+and `Placement` for where a child sits. Every setter that takes tracks also
+takes a CSS string (UC8 uses the typed and the `String` form of
+`setColumns`), and `getStyle()` reaches every property the class does not
+model.
 **Suggested API:** a `GridLayout` in Flow components with the same shape:
 `setColumns(Track...)` / `setColumns(String)`, `setRows`, `setAutoRows`,
 `setAreas(String...)`, `setAutoFlow(AutoFlow)` and
@@ -28,7 +29,7 @@ Upstream: https://github.com/vaadin/flow-components/issues/1535
 **Symptom:** `Style` has `setDisplay(Display.GRID)` and `setGap(String)`, but
 nothing for `grid-template-columns`, `grid-template-rows`,
 `grid-template-areas`, `grid-auto-rows`, `grid-auto-flow`, `grid-column`,
-`grid-row`, `grid-area` or `place-self`. It does have setters for the flex
+`grid-row` or `place-self`. It does have setters for the flex
 properties (`setFlexGrow`, `setFlexBasis`, `setAlignSelf`, …).
 **Workaround used:** `Style#set(String, String)` with the property name.
 **Suggested API:** `Style` setters for the grid properties, matching the flex

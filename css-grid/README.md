@@ -4,7 +4,8 @@ A standalone Spring Boot demo of layouts that need a CSS grid: items lined up
 in rows and columns at the same time, spanning several cells, or placed in
 named areas. Vaadin Flow has no general grid layout, so the module brings its
 own `GridLayout` (`com.example.cssgrid`). It has a typed Java API (`Track`,
-`Placement`), and every setter also takes the CSS value as a string. Where
+`Placement`). Every setter that takes tracks also takes the CSS value as a
+string, and `getStyle()` reaches the rest. Where
 the current API falls short is recorded in [API-GAPS.md](API-GAPS.md).
 
 | # | View | What it shows |

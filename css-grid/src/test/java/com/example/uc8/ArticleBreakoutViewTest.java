@@ -1,5 +1,6 @@
 package com.example.uc8;
 
+import com.example.cssgrid.GridLayout;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -35,18 +36,33 @@ class ArticleBreakoutViewTest extends SpringBrowserlessTest {
                 figure.getStyle().get("grid-column")));
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void typedApiAndCssStringGiveTheSameColumns() {
+        GridLayout grid = new GridLayout();
+        grid.setColumns(ArticleBreakoutView.TYPED_COLUMNS);
+        assertEquals(ArticleBreakoutView.CSS_COLUMNS, grid.getColumns());
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void choosingADefinitionSetsItsColumns() {
         ArticleBreakoutView view = navigate(ArticleBreakoutView.class);
-        String typed = view.article().getColumns();
-        assertEquals(ArticleBreakoutView.CSS_COLUMNS, typed);
+        RadioButtonGroup<?> definition = findInView(RadioButtonGroup.class)
+                .single();
 
-        test(findInView(RadioButtonGroup.class).single())
-                .selectItem("CSS string");
+        view.article().setColumns("none");
+        test(definition).selectItem("CSS string");
+        assertEquals(ArticleBreakoutView.CSS_COLUMNS,
+                view.article().getColumns());
+        assertEquals(
+                "grid-template-columns: " + ArticleBreakoutView.CSS_COLUMNS,
+                findInView(Pre.class).withClassName("grid-template").single()
+                        .getText());
 
-        assertEquals(typed, view.article().getColumns());
-        assertEquals("grid-template-columns: " + typed, findInView(Pre.class)
-                .withClassName("grid-template").single().getText());
+        view.article().setColumns("none");
+        test(definition).selectItem("Typed Java API");
+        // The typed columns come out as the same CSS.
+        assertEquals(ArticleBreakoutView.CSS_COLUMNS,
+                view.article().getColumns());
     }
 }

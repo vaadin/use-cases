@@ -25,9 +25,9 @@ import com.vaadin.flow.signals.local.ValueSignal;
  * <p>
  * The typed setters cover the common cases: {@link #setColumns(Track...)},
  * {@link #setAreas(String...)}, {@link #add(Component, Placement)} and so on.
- * Each has a {@code String} counterpart that takes the CSS value as it is, and
+ * Every setter that takes tracks also takes the CSS value as a string, and
  * {@link #getStyle()} reaches every grid property the class does not model.
- * Both write the same inline style, so the call made last wins.
+ * They write the same inline style, so the call made last wins.
  * <p>
  * A child's {@link Placement} is written to the child's own style. It stays
  * there when the child is removed from the layout.
@@ -116,7 +116,17 @@ public class GridLayout extends Component
 
     /** Sets the size of rows the grid creates for items beyond the template. */
     public void setAutoRows(Track... tracks) {
-        getStyle().set("grid-auto-rows", Track.join(tracks));
+        setAutoRows(Track.join(tracks));
+    }
+
+    /** Sets {@code grid-auto-rows} to a CSS value as it is. */
+    public void setAutoRows(String tracks) {
+        getStyle().set("grid-auto-rows", tracks);
+    }
+
+    /** The {@code grid-auto-rows} value, or {@code null} if not set. */
+    public @Nullable String getAutoRows() {
+        return getStyle().get("grid-auto-rows");
     }
 
     /**
@@ -179,9 +189,12 @@ public class GridLayout extends Component
         Objects.requireNonNull(placement, "placement can not be null");
         ComponentUtil.setData(child, Placement.class, placement);
         Style style = child.getStyle();
-        set(style, "grid-column", placement.column());
-        set(style, "grid-row", placement.row());
-        set(style, "grid-area", placement.area());
+        // An area is written to the longhands instead of the grid-area
+        // shorthand: the shorthand also sets them, and Flow does not keep the
+        // order of style changes made in one round trip.
+        String area = placement.area();
+        set(style, "grid-column", area != null ? area : placement.column());
+        set(style, "grid-row", area != null ? area : placement.row());
         Placement.Align vertical = placement.verticalAlignment();
         Placement.Align horizontal = placement.horizontalAlignment();
         set(style, "place-self", vertical == null && horizontal == null ? null
