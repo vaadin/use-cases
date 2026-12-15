@@ -199,7 +199,11 @@ public class WeekCalendarView extends VerticalLayout {
                 .withRows(row(meeting.start()), row(meeting.end())));
     }
 
-    /** Whether the meeting fits in the day and next to all others but one. */
+    /**
+     * Whether the meeting ends by {@link #DAY_END} and overlaps no meeting
+     * other than the one shown by {@code ignored}. Shows a notification when it
+     * does not.
+     */
     private boolean fits(Meeting meeting, @Nullable Div ignored) {
         if (meeting.end().isAfter(DAY_END)) {
             Notification.show(meeting.title() + " would end after " + DAY_END

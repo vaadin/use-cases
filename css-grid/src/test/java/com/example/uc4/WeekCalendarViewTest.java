@@ -82,6 +82,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
 
         startDrag(standup, 5);
         assertTrue(view.calendar().hasClassName("uc4-dragging"));
+        assertTrue(standup.hasClassName("uc4-moving"));
         drop(view.slot(DayOfWeek.WEDNESDAY, LocalTime.of(14, 0)));
         endDrag(standup);
 
@@ -89,6 +90,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         assertEquals("4", standup.getStyle().get("grid-column"));
         assertEquals("14 / 15", standup.getStyle().get("grid-row"));
         assertFalse(view.calendar().hasClassName("uc4-dragging"));
+        assertFalse(standup.hasClassName("uc4-moving"));
     }
 
     @Test
@@ -108,6 +110,12 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         startDrag(planning, 60);
         drop(view.slot(DayOfWeek.WEDNESDAY, LocalTime.of(8, 30)));
         assertEquals("Planning · 08:00–10:00", planning.getText());
+
+        // Dropped near the bottom, it ends at 18:00 instead of after it.
+        startDrag(planning, 0);
+        drop(view.slot(DayOfWeek.FRIDAY, LocalTime.of(17, 30)));
+        assertEquals("Planning · 16:00–18:00", planning.getText());
+        assertEquals("18 / 22", planning.getStyle().get("grid-row"));
     }
 
     @Test
