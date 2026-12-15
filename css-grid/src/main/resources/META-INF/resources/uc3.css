@@ -1,0 +1,37 @@
+.uc3-view {
+    .uc3-status {
+        font-size: var(--aura-font-size-s);
+        color: var(--vaadin-text-color-secondary);
+    }
+
+    .uc3-page {
+        box-sizing: border-box;
+        padding: 0.5rem;
+        border: 1px dashed var(--vaadin-border-color);
+        border-radius: var(--vaadin-radius-m);
+    }
+
+    .uc3-region {
+        padding: 1rem;
+        border-radius: var(--vaadin-radius-m);
+        font-weight: 600;
+    }
+
+    .uc3-header,
+    .uc3-footer {
+        background: color-mix(in srgb, var(--aura-blue) 18%, transparent);
+    }
+
+    .uc3-nav {
+        background: color-mix(in srgb, var(--aura-green) 18%, transparent);
+    }
+
+    .uc3-main {
+        min-height: 10rem;
+        background: color-mix(in srgb, var(--aura-purple) 14%, transparent);
+    }
+
+    .uc3-aside {
+        background: color-mix(in srgb, var(--aura-orange) 18%, transparent);
+    }
+}

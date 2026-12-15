@@ -1,0 +1,23 @@
+.uc6-view {
+    .uc6-list {
+        width: min(100%, 32rem);
+    }
+
+    .uc6-card {
+        column-gap: 1.5rem;
+        row-gap: 0.25rem;
+        padding: 1rem;
+        border: 1px solid var(--vaadin-border-color);
+        border-radius: var(--vaadin-radius-m);
+        background: var(--vaadin-background-color);
+    }
+
+    .uc6-card h2 {
+        margin: 0 0 0.25rem;
+        font-size: var(--aura-font-size-l);
+    }
+
+    .uc6-label {
+        color: var(--vaadin-text-color-secondary);
+    }
+}

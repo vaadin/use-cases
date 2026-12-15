@@ -1,0 +1,35 @@
+.uc8-view {
+    .uc8-article {
+        box-sizing: border-box;
+        padding-block: 1rem;
+        border: 1px dashed var(--vaadin-border-color);
+        border-radius: var(--vaadin-radius-m);
+    }
+
+    .uc8-article > h2,
+    .uc8-article > p {
+        margin-block: 0 1rem;
+    }
+
+    .uc8-figure {
+        margin-bottom: 1rem;
+    }
+
+    .uc8-picture {
+        height: 10rem;
+    }
+
+    .uc8-figure-1 {
+        background: linear-gradient(90deg, var(--aura-blue), var(--aura-green));
+    }
+
+    .uc8-figure-2 {
+        background: linear-gradient(90deg, var(--aura-orange), var(--aura-purple));
+    }
+
+    .uc8-caption {
+        padding: 0.25rem 1rem;
+        font-size: var(--aura-font-size-s);
+        color: var(--vaadin-text-color-secondary);
+    }
+}

@@ -1,0 +1,39 @@
+.uc4-view {
+    /* Five day columns do not fit a phone; the calendar scrolls instead */
+    .uc4-scroller {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .uc4-calendar {
+        min-width: 32rem;
+        column-gap: 0.25rem;
+    }
+
+    .uc4-day {
+        padding-bottom: 0.25rem;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .uc4-hour-label {
+        font-size: var(--aura-font-size-s);
+        color: var(--vaadin-text-color-secondary);
+    }
+
+    .uc4-hour-line {
+        border-top: 1px solid var(--vaadin-border-color);
+    }
+
+    .uc4-meeting {
+        overflow: hidden;
+        margin: 1px 0;
+        padding: 0.15rem 0.4rem;
+        border-radius: var(--vaadin-radius-m);
+        border-left: 3px solid var(--aura-accent-color);
+        background: color-mix(in srgb, var(--aura-accent-color) 18%,
+                var(--vaadin-background-color));
+        font-size: var(--aura-font-size-s);
+        line-height: 1.2;
+    }
+}
