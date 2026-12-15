@@ -30,12 +30,12 @@ import com.vaadin.flow.dom.Style;
  * has one column and the default spacing. Rows are added as components need
  * them.
  * <p>
- * The layout writes its own {@code grid-template-columns},
+ * The layout sets or removes the {@code grid-template-columns},
  * {@code grid-template-rows}, {@code grid-auto-rows}, {@code grid-auto-flow}
- * and gap styles, so leave those to the Java API. Any other grid property is
- * within reach through {@link #getStyle()}. Span, position and alignment of a
- * component are stored as styles on the component, as with {@code FlexLayout}.
- * They stay when the component is removed from the layout.
+ * and gap styles itself, so leave those to the Java API. Any other grid
+ * property is within reach through {@link #getStyle()}. Span, position and
+ * alignment of a component are stored as styles on the component, as with
+ * {@code FlexLayout}. They stay when the component is removed from the layout.
  */
 @Tag("div")
 public class GridLayout extends Component
@@ -166,6 +166,9 @@ public class GridLayout extends Component
      * Sets a column's share of the width that the columns with a fixed width
      * leave. The default is 1. A column with 2 is twice as wide as a column
      * with 1, and a column with 0 is as wide as its content.
+     *
+     * @throws IllegalArgumentException
+     *             if the value is negative, infinite or NaN
      */
     public void setColumnFlexGrow(int column, double flexGrow) {
         columnFlexGrows.put(checkIndex(column), checkFlexGrow(flexGrow));
@@ -202,6 +205,9 @@ public class GridLayout extends Component
      * Sets a row's share of the height that the other rows leave. The default
      * is 0: the row is as high as its content. It only has an effect when the
      * layout has a height.
+     *
+     * @throws IllegalArgumentException
+     *             if the value is negative, infinite or NaN
      */
     public void setRowFlexGrow(int row, double flexGrow) {
         rowFlexGrows.put(checkIndex(row), checkFlexGrow(flexGrow));
@@ -262,6 +268,8 @@ public class GridLayout extends Component
     public void setSpacing(@Nullable String spacing) {
         this.spacing = spacing;
         updateSpacing();
+        // The responsive columns subtract the spacing from the width.
+        updateColumns();
     }
 
     /** @see #setSpacing(String) */
@@ -615,9 +623,9 @@ public class GridLayout extends Component
     }
 
     private static double checkFlexGrow(double flexGrow) {
-        if (flexGrow < 0 || Double.isNaN(flexGrow)) {
+        if (!(flexGrow >= 0) || Double.isInfinite(flexGrow)) {
             throw new IllegalArgumentException(
-                    "flex grow can not be negative, was " + flexGrow);
+                    "flex grow must be a finite number ≥ 0, was " + flexGrow);
         }
         return flexGrow;
     }

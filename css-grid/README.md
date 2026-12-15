@@ -4,8 +4,9 @@ A standalone Spring Boot demo of layouts that need a CSS grid: items lined up
 in rows and columns at the same time, or spanning several cells. Vaadin Flow
 has no general grid layout, so the module brings its own `GridLayout`
 (`com.example.cssgrid`). Its Java API follows `HorizontalLayout` and
-`VerticalLayout` (`setSpacing`, `setColspan`, `setColumn`, alignment with
-`FlexComponent.Alignment`) and needs no CSS grid syntax. Other grid
+`VerticalLayout` (`setColspan`, `setColumn`, alignment with
+`FlexComponent.Alignment`) and needs no CSS grid syntax. Spacing is on by
+default and takes a CSS length; `setSpacing("0")` turns it off. Other grid
 properties are within reach through `getStyle()` or a stylesheet (UC6). Where
 the current API falls short is recorded in [API-GAPS.md](API-GAPS.md).
 

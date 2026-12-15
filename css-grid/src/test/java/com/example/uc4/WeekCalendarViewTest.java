@@ -132,7 +132,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
     }
 
     @Test
-    void lastSlotEndsOnTheLastLine() {
+    void daysAndSlotsStartAfterTheHeaderRowAndHourColumn() {
         assertEquals(1, WeekCalendarView.row(WeekCalendarView.DAY_START));
         assertEquals(21, WeekCalendarView.row(WeekCalendarView.DAY_END));
         assertEquals(1, WeekCalendarView.column(DayOfWeek.MONDAY));

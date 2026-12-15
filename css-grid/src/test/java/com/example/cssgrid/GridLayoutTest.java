@@ -32,17 +32,17 @@ class GridLayoutTest {
         assertEquals("minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)",
                 style("grid-template-columns"));
 
-        layout.setColumnWidth(0, 10, Unit.REM);
-        layout.setColumnFlexGrow(1, 2);
+        layout.setColumnWidth(0, 12.5f, Unit.REM);
+        layout.setColumnFlexGrow(1, 1.5);
         layout.setColumnFlexGrow(2, 0);
-        assertEquals("10rem minmax(0, 2fr) auto",
+        assertEquals("12.5rem minmax(0, 1.5fr) auto",
                 style("grid-template-columns"));
-        assertEquals("10rem", layout.getColumnWidth(0));
-        assertEquals(2, layout.getColumnFlexGrow(1));
+        assertEquals("12.5rem", layout.getColumnWidth(0));
+        assertEquals(1.5, layout.getColumnFlexGrow(1));
         assertEquals(1, layout.getColumnFlexGrow(5));
 
         layout.setColumnWidth(0, null);
-        assertEquals("minmax(0, 1fr) minmax(0, 2fr) auto",
+        assertEquals("minmax(0, 1fr) minmax(0, 1.5fr) auto",
                 style("grid-template-columns"));
     }
 
@@ -55,12 +55,25 @@ class GridLayoutTest {
                 "column widths have no effect while responsive");
 
         layout.setColumns(3);
+        assertEquals(
+                "repeat(auto-fill, minmax(max(min(100%, 240px), "
+                        + "(100% - 2 * var(--vaadin-gap-s, 8px)) / 3), 1fr))",
+                style("grid-template-columns"),
+                "the number of columns becomes a maximum");
+
+        layout.setSpacing("2rem");
+        assertEquals(
+                "repeat(auto-fill, minmax(max(min(100%, 240px), "
+                        + "(100% - 2 * 2rem) / 3), 1fr))",
+                style("grid-template-columns"),
+                "the maximum follows the spacing");
+
         layout.setColumnSpacing("1rem");
         assertEquals(
                 "repeat(auto-fill, minmax(max(min(100%, 240px), "
                         + "(100% - 2 * 1rem) / 3), 1fr))",
                 style("grid-template-columns"),
-                "the number of columns becomes a maximum");
+                "the column spacing wins over the spacing");
     }
 
     @Test
@@ -135,12 +148,16 @@ class GridLayoutTest {
     void alignmentUsesTheFlexComponentValues() {
         layout.add(child);
         layout.setDefaultVerticalComponentAlignment(Alignment.CENTER);
+        layout.setDefaultHorizontalComponentAlignment(Alignment.START);
         layout.setHorizontalComponentAlignment(Alignment.END, child);
+        layout.setVerticalComponentAlignment(Alignment.BASELINE, child);
         assertEquals("center", style("align-items"));
+        assertEquals("start", style("justify-items"));
         assertEquals("end", child.getStyle().get("justify-self"));
+        assertEquals("baseline", child.getStyle().get("align-self"));
         assertEquals(Alignment.END,
                 layout.getHorizontalComponentAlignment(child));
-        assertEquals(Alignment.AUTO,
+        assertEquals(Alignment.BASELINE,
                 layout.getVerticalComponentAlignment(child));
 
         layout.setHorizontalComponentAlignment(Alignment.AUTO, child);
@@ -155,6 +172,12 @@ class GridLayoutTest {
                 () -> layout.setColumnWidth(-1, "1rem"));
         assertThrows(IllegalArgumentException.class,
                 () -> layout.setColumnFlexGrow(0, -1));
+        assertThrows(IllegalArgumentException.class,
+                () -> layout.setRowFlexGrow(0, Double.NaN));
+        assertThrows(IllegalArgumentException.class,
+                () -> layout.setRowFlexGrow(0, Double.POSITIVE_INFINITY));
+        assertThrows(IllegalArgumentException.class,
+                () -> layout.setRowspan(child, 0));
         assertThrows(IllegalArgumentException.class,
                 () -> layout.setColspan(child, 0));
     }
