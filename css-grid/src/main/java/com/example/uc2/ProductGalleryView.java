@@ -5,10 +5,10 @@ import java.util.List;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
-import com.example.cssgrid.Track;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
@@ -18,7 +18,6 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
@@ -28,9 +27,9 @@ import com.vaadin.flow.router.Route;
  * UC2 — Cards that fill the row.
  * <p>
  * A product catalog shows as many cards per row as fit, without breakpoints:
- * {@code repeat(auto-fill, minmax(240px, 1fr))}. The reader switches between
- * {@code auto-fill} and {@code auto-fit} to see what happens to a row that is
- * not full, and changes the smallest card width.
+ * the layout gets a minimum column width and picks the column count from its
+ * own width. The reader changes the smallest card width and limits the number
+ * of columns.
  */
 @Route(value = "uc2", layout = MainLayout.class)
 @PageTitle("UC2 — Cards that fill the row")
@@ -39,26 +38,13 @@ import com.vaadin.flow.router.Route;
 @StyleSheet("uc2.css")
 public class ProductGalleryView extends VerticalLayout {
 
-    /** What a row that is not full does with its empty space. */
-    enum Fill {
-        KEEP_WIDTH("Keep the card width (auto-fill)"),
-        STRETCH("Stretch the cards (auto-fit)");
-
-        final String label;
-
-        Fill(String label) {
-            this.label = label;
-        }
-    }
-
     private static final List<String> PRODUCTS = List.of("Desk lamp",
             "Office chair", "Monitor arm", "Standing desk", "Keyboard",
             "Footrest", "Cable tray", "Webcam", "Headset", "Plant pot");
 
     private final GridLayout gallery = new GridLayout();
-    private final RadioButtonGroup<Fill> fill = new RadioButtonGroup<>(
-            "Space left in the last row");
     private final Select<Integer> minWidth = new Select<>();
+    private final Select<Integer> maxColumns = new Select<>();
     private final Span template = new Span();
     private int productCount = 3;
 
@@ -67,18 +53,20 @@ public class ProductGalleryView extends VerticalLayout {
         add(new H1("UC2 — Cards that fill the row"));
         add(new Paragraph("The gallery has as many columns as fit. Make the "
                 + "window wider or narrower: cards move to the next row, and "
-                + "no breakpoint is involved. With only a few products, "
-                + "compare the two ways to use the space left in the row."));
+                + "no breakpoint is involved. Change the smallest card "
+                + "width, or limit the number of columns."));
 
-        fill.setItems(Fill.values());
-        fill.setItemLabelGenerator(f -> f.label);
-        fill.setValue(Fill.KEEP_WIDTH);
         minWidth.setLabel("Smallest card width");
         minWidth.setItems(160, 240, 320);
         minWidth.setItemLabelGenerator(px -> px + " px");
         minWidth.setValue(240);
-        fill.addValueChangeListener(e -> updateColumns());
+        maxColumns.setLabel("Columns at most");
+        maxColumns.setItems(0, 2, 3, 4);
+        maxColumns.setItemLabelGenerator(
+                n -> n == 0 ? "As many as fit" : Integer.toString(n));
+        maxColumns.setValue(0);
         minWidth.addValueChangeListener(e -> updateColumns());
+        maxColumns.addValueChangeListener(e -> updateColumns());
 
         Button add = new Button("Add a product", e -> {
             productCount = Math.min(PRODUCTS.size(), productCount + 1);
@@ -88,32 +76,34 @@ public class ProductGalleryView extends VerticalLayout {
             productCount = Math.max(1, productCount - 1);
             showProducts();
         });
-        HorizontalLayout controls = new HorizontalLayout(fill, minWidth, add,
-                remove);
+        HorizontalLayout controls = new HorizontalLayout(minWidth, maxColumns,
+                add, remove);
         controls.setWrap(true);
         controls.setAlignItems(FlexComponent.Alignment.END);
 
         template.addClassName("grid-template");
         gallery.addClassName("uc2-gallery");
         gallery.setWidthFull();
-        gallery.setGap("1rem");
+        gallery.setSpacing("1rem");
         updateColumns();
         showProducts();
 
         add(controls, template, gallery);
-        add(new BuiltWith("auto-fill and auto-fit", "CSS grid · Java API")
-                .point("Track.autoFill(...) repeats a track as often as it fits; the browser picks the column count, not the server.")
-                .point("auto-fill keeps empty columns, so a short row keeps the card width. auto-fit collapses them, so the cards stretch.")
-                .point("minmax(240px, 1fr) keeps every card at least 240 px wide and shares the rest of the row.")
+        add(new BuiltWith("a minimum column width", "CSS grid · Java API")
+                .point("setMinimumColumnWidth(\"240px\") lets the browser pick the column count from the width of the layout itself, not the server.")
+                .point("The columns share the width that is left. Empty columns stay, so a short last row keeps the card width.")
+                .point("setColumns(3) together with it makes 3 the maximum: fewer columns when there is no room.")
+                .point("The line above the gallery shows the CSS that the layout writes; the Java code needs no CSS grid syntax.")
                 .java("uc2/ProductGalleryView", "columns"));
     }
 
     // tag::columns[]
     private void updateColumns() {
-        Track card = Track.minmax(Track.px(minWidth.getValue()), Track.fr(1));
-        gallery.setColumns(fill.getValue() == Fill.STRETCH ? Track.autoFit(card)
-                : Track.autoFill(card));
-        template.setText("grid-template-columns: " + gallery.getColumns());
+        gallery.setMinimumColumnWidth(minWidth.getValue(), Unit.PIXELS);
+        gallery.setColumns(
+                maxColumns.getValue() == 0 ? null : maxColumns.getValue());
+        template.setText("grid-template-columns: "
+                + gallery.getStyle().get("grid-template-columns"));
     }
     // end::columns[]
 

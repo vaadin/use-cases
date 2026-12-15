@@ -15,11 +15,10 @@ import java.util.stream.Stream;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
-import com.example.cssgrid.Placement;
-import com.example.cssgrid.Track;
 import com.example.views.MainLayout;
 import org.jspecify.annotations.Nullable;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -46,7 +45,7 @@ import com.vaadin.flow.router.Route;
  * <p>
  * A work week from 08:00 to 18:00. Each day is a column and each half hour is a
  * row, so a meeting is placed by its day and spans one row per half hour it
- * lasts. The server computes the grid lines from the meeting's time; the
+ * lasts. The server computes the column and rows from the meeting's time; the
  * browser does the layout.
  * <p>
  * Meetings can be dragged to another day or time. Every slot is an empty drop
@@ -127,25 +126,28 @@ public class WeekCalendarView extends VerticalLayout {
         calendar.addClassName("uc4-calendar");
         calendar.setWidthFull();
         // tag::tracks[]
-        calendar.setColumns(Track.rem(3.5), Track.repeat(DAYS.size(),
-                Track.minmax(Track.px(0), Track.fr(1))));
-        calendar.setRows(Track.auto(), Track.repeat(SLOTS, Track.rem(1.5)));
+        calendar.setColumns(1 + DAYS.size());
+        calendar.setColumnWidth(0, "3.5rem");
+        for (int slot = 1; slot <= SLOTS; slot++) {
+            calendar.setRowHeight(slot, "1.5rem");
+        }
+        calendar.setColumnSpacing("0.25rem");
+        calendar.setRowSpacing("0");
         // end::tracks[]
         for (DayOfWeek d : DAYS) {
             Span header = new Span(dayName(d));
             header.addClassName("uc4-day");
-            calendar.add(header, Placement.cell(column(d), 1));
+            put(header, column(d), 0, 1);
         }
         for (LocalTime hour = DAY_START; hour
                 .isBefore(DAY_END); hour = hour.plusHours(1)) {
             Span label = new Span(hour.toString());
             label.addClassName("uc4-hour-label");
-            calendar.add(label,
-                    Placement.column(1).withRows(row(hour), row(hour) + 2));
+            put(label, 0, row(hour), 2);
             Div line = new Div();
             line.addClassName("uc4-hour-line");
-            calendar.add(line, Placement.columns("2 / -1").withRows(row(hour),
-                    row(hour) + 2));
+            put(line, 1, row(hour), 2);
+            calendar.setColspan(line, DAYS.size());
         }
         // The drop targets go in before the meetings, so the meetings are
         // painted on top of them.
@@ -168,9 +170,9 @@ public class WeekCalendarView extends VerticalLayout {
         Div scroller = new Div(calendar);
         scroller.addClassName("uc4-scroller");
         add(form, scroller);
-        add(new BuiltWith("explicit grid lines", "CSS grid · Java API").point(
-                "The first column holds the times, then one column per day; the first row holds the day names, then one row per half hour.")
-                .point("A meeting gets Placement.column(day).withRows(startLine, endLine), computed from its start time and length.")
+        add(new BuiltWith("cells by column and row", "CSS grid · Java API")
+                .point("Column 0 holds the times, then one column per day; row 0 holds the day names, then one row of 1.5rem per half hour.")
+                .point("A meeting gets setColumn(block, day), setRow(block, startSlot) and setRowspan(block, slots), computed from its start time and length.")
                 .point("The hour lines are items too: they span all day columns and sit behind the meetings, which are added later.")
                 .point("Every half hour of every day is an empty drop target in its own cell, so a drop already knows its day and time. Moving a meeting is just a new placement.")
                 .point("The meeting keeps the spot where it was grabbed: the drag start offset, divided by the measured height of a slot, says how many slots to move it up.")
@@ -186,8 +188,8 @@ public class WeekCalendarView extends VerticalLayout {
         }
         Div block = new Div();
         block.addClassName("uc4-meeting");
-        place(block, meeting);
         calendar.add(block);
+        place(block, meeting);
         makeDraggable(block);
     }
 
@@ -195,8 +197,16 @@ public class WeekCalendarView extends VerticalLayout {
         meetings.put(block, meeting);
         block.setText(meeting.title() + " · " + meeting.start() + "–"
                 + meeting.end());
-        calendar.setPlacement(block, Placement.column(column(meeting.day()))
-                .withRows(row(meeting.start()), row(meeting.end())));
+        calendar.setColumn(block, column(meeting.day()));
+        calendar.setRow(block, row(meeting.start()));
+        calendar.setRowspan(block, row(meeting.end()) - row(meeting.start()));
+    }
+
+    private void put(Component component, int column, int row, int rowspan) {
+        calendar.add(component);
+        calendar.setColumn(component, column);
+        calendar.setRow(component, row);
+        calendar.setRowspan(component, rowspan);
     }
 
     /**
@@ -240,8 +250,7 @@ public class WeekCalendarView extends VerticalLayout {
     private void addSlot(DayOfWeek day, LocalTime time) {
         Div slot = new Div();
         slot.addClassName("uc4-slot");
-        calendar.add(slot, Placement.column(column(day)).withRows(row(time),
-                row(time) + 1));
+        put(slot, column(day), row(time), 1);
         DropTarget<Div> target = DropTarget.create(slot);
         target.setDropEffect(DropEffect.MOVE);
         target.addDropListener(e -> e.getDragSourceComponent()
@@ -274,14 +283,14 @@ public class WeekCalendarView extends VerticalLayout {
     }
     // end::drag[]
 
-    /** The grid column of a day: column 1 holds the times. */
+    /** The column of a day: column 0 holds the times. */
     static int column(DayOfWeek day) {
-        return DAYS.indexOf(day) + 2;
+        return DAYS.indexOf(day) + 1;
     }
 
-    /** The grid line at a time: line 1 is above the day names. */
+    /** The row that starts at a time: row 0 holds the day names. */
     static int row(LocalTime time) {
-        return 2 + (int) Duration.between(DAY_START, time).toMinutes()
+        return 1 + (int) Duration.between(DAY_START, time).toMinutes()
                 / SLOT_MINUTES;
     }
 

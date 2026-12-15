@@ -26,12 +26,11 @@ public class HomeView extends BaseHomeView {
     public HomeView() {
         super("CSS Grid Layout — use cases",
                 "Flex layouts line items up in one direction. A CSS grid lines "
-                        + "them up in rows and columns at once, lets an item span "
-                        + "several cells and puts items in named areas. Vaadin has "
-                        + "no general grid layout yet, so these views use a "
-                        + "GridLayout component built in this app: a typed Java "
-                        + "API, with plain CSS strings when the types are not "
-                        + "enough.");
+                        + "them up in rows and columns at once and lets an item "
+                        + "span several cells. Vaadin has no general grid layout "
+                        + "yet, so these views use a GridLayout component built "
+                        + "in this app. Its Java API works like HorizontalLayout "
+                        + "and VerticalLayout and needs no CSS grid syntax.");
         addGroup("Tiles and cards", VaadinIcon.GRID_SMALL, Accent.BLUE,
                 List.of(DashboardView.class, ProductGalleryView.class,
                         PhotoMosaicView.class));

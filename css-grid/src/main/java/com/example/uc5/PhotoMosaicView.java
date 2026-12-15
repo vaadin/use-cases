@@ -5,9 +5,6 @@ import java.util.List;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
-import com.example.cssgrid.GridLayout.AutoFlow;
-import com.example.cssgrid.Placement;
-import com.example.cssgrid.Track;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -65,23 +62,24 @@ public class PhotoMosaicView extends VerticalLayout {
         mosaic.addClassName("uc5-mosaic");
         mosaic.setWidthFull();
         // tag::mosaic[]
-        mosaic.setColumns(
-                Track.autoFill(Track.minmax(Track.rem(6), Track.fr(1))));
-        mosaic.setAutoRows(Track.rem(6));
-        mosaic.setGap("0.5rem");
+        mosaic.setMinimumColumnWidth("6rem");
+        mosaic.setMinimumRowHeight("6rem");
+        mosaic.setSpacing("0.5rem");
         for (int i = 0; i < TILES.size(); i++) {
             int[] span = TILES.get(i);
-            mosaic.add(tile(i + 1), Placement.span(span[0], span[1]));
+            Div tile = tile(i + 1);
+            mosaic.add(tile);
+            mosaic.setColspan(tile, span[0]);
+            mosaic.setRowspan(tile, span[1]);
         }
-        dense.addValueChangeListener(e -> mosaic
-                .setAutoFlow(e.getValue() ? AutoFlow.ROW_DENSE : AutoFlow.ROW));
+        dense.addValueChangeListener(e -> mosaic.setDenseLayout(e.getValue()));
         // end::mosaic[]
 
         add(dense, mosaic);
         add(new BuiltWith("dense packing", "CSS grid · Java API").point(
-                "Each tile gets Placement.span(columns, rows) and no position: the browser finds the next free cells.")
-                .point("setAutoFlow(AutoFlow.ROW_DENSE) lets the browser go back and fill earlier holes with items that fit.")
-                .point("setAutoRows(Track.rem(6)) makes every implicit row 6rem high, so a tile that spans two rows is a square.")
+                "Each tile gets setColspan and setRowspan and no position: the browser finds the next free cells.")
+                .point("setDenseLayout(true) lets the browser go back and fill earlier holes with tiles that fit.")
+                .point("setMinimumRowHeight(\"6rem\") matches the minimum column width, so a tile that spans two columns and two rows is about square.")
                 .java("uc5/PhotoMosaicView", "mosaic"));
     }
 

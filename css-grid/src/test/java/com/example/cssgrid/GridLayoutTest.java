@@ -1,177 +1,165 @@
 package com.example.cssgrid;
 
-import com.example.ElementSizeSimulator;
-import com.example.cssgrid.GridLayout.Breakpoint;
 import org.junit.jupiter.api.Test;
 
-import com.vaadin.browserless.BrowserlessTest;
-import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class GridLayoutTest extends BrowserlessTest {
+class GridLayoutTest {
 
-    private final GridLayout grid = new GridLayout();
+    private final GridLayout layout = new GridLayout();
+    private final Div child = new Div();
 
     @Test
-    void isAGridContainer() {
-        assertEquals("grid", grid.getStyle().get("display"));
+    void startsWithOneColumnAndTheDefaultSpacing() {
+        assertEquals("grid", style("display"));
+        assertNull(layout.getColumns());
+        assertEquals("minmax(0, 1fr)", style("grid-template-columns"));
+        assertEquals(GridLayout.DEFAULT_SPACING, style("column-gap"));
+        assertEquals(GridLayout.DEFAULT_SPACING, style("row-gap"));
     }
 
     @Test
-    void typedTracksAreWrittenAsCss() {
-        grid.setColumns(Track.lines("full-start"),
-                Track.autoFill(Track.minmax(Track.rem(12.5), Track.fr(1))),
-                Track.repeat(2, Track.px(100), Track.maxContent()));
-        assertEquals("[full-start] repeat(auto-fill, minmax(12.5rem, 1fr)) "
-                + "repeat(2, 100px max-content)", grid.getColumns());
+    void fixedColumnsAreEqualUnlessAColumnHasAWidthOrFlexGrow() {
+        layout.setColumns(3);
+        assertEquals("minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)",
+                style("grid-template-columns"));
 
-        grid.setRows(Track.auto(), Track.autoFit(Track.minContent()));
-        assertEquals("auto repeat(auto-fit, min-content)", grid.getRows());
+        layout.setColumnWidth(0, 10, Unit.REM);
+        layout.setColumnFlexGrow(1, 2);
+        layout.setColumnFlexGrow(2, 0);
+        assertEquals("10rem minmax(0, 2fr) auto",
+                style("grid-template-columns"));
+        assertEquals("10rem", layout.getColumnWidth(0));
+        assertEquals(2, layout.getColumnFlexGrow(1));
+        assertEquals(1, layout.getColumnFlexGrow(5));
+
+        layout.setColumnWidth(0, null);
+        assertEquals("minmax(0, 1fr) minmax(0, 2fr) auto",
+                style("grid-template-columns"));
     }
 
     @Test
-    void aCssStringReplacesTheTypedTracks() {
-        grid.setColumns(Track.fr(1));
-        grid.setColumns("subgrid [a] [b]");
-        assertEquals("subgrid [a] [b]", grid.getColumns());
+    void minimumColumnWidthMakesTheColumnsResponsive() {
+        layout.setColumnWidth(0, "10rem");
+        layout.setMinimumColumnWidth("240px");
+        assertEquals("repeat(auto-fill, minmax(min(100%, 240px), 1fr))",
+                style("grid-template-columns"),
+                "column widths have no effect while responsive");
+
+        layout.setColumns(3);
+        layout.setColumnSpacing("1rem");
+        assertEquals(
+                "repeat(auto-fill, minmax(max(min(100%, 240px), "
+                        + "(100% - 2 * 1rem) / 3), 1fr))",
+                style("grid-template-columns"),
+                "the number of columns becomes a maximum");
     }
 
     @Test
-    void areasAreQuotedPerRow() {
-        grid.setAreas("header header", "nav main");
-        assertEquals("\"header header\" \"nav main\"", grid.getAreas());
+    void onlyConfiguredRowsAreDeclared() {
+        assertNull(style("grid-template-rows"));
+        layout.setRowHeight(2, "3rem");
+        layout.setRowFlexGrow(0, 1);
+        assertEquals("1fr auto 3rem", style("grid-template-rows"));
+        assertEquals(0, layout.getRowFlexGrow(1));
 
-        grid.setAreas();
-        assertNull(grid.getAreas());
+        layout.setMinimumRowHeight("6rem");
+        assertEquals("minmax(6rem, 1fr) minmax(6rem, auto) 3rem",
+                style("grid-template-rows"));
+        assertEquals("minmax(6rem, auto)", style("grid-auto-rows"));
     }
 
     @Test
-    void anAreaRowWithAQuoteIsRejected() {
+    void spacingCanBeSetPerDirection() {
+        layout.setSpacing(1, Unit.REM);
+        layout.setRowSpacing("0");
+        assertEquals("1rem", style("column-gap"));
+        assertEquals("0", style("row-gap"));
+
+        layout.setSpacing(null);
+        assertEquals(GridLayout.DEFAULT_SPACING, style("column-gap"));
+    }
+
+    @Test
+    void denseLayoutFillsHoles() {
+        assertFalse(layout.isDenseLayout());
+        layout.setDenseLayout(true);
+        assertEquals("row dense", style("grid-auto-flow"));
+        assertTrue(layout.isDenseLayout());
+    }
+
+    @Test
+    void positionAndSpanAreWrittenAsLonghandsCountedFromOne() {
+        layout.add(child);
+        layout.setColumn(child, 2);
+        layout.setRow(child, 0);
+        layout.setColspan(child, 3);
+        layout.setRowspan(child, 2);
+        assertEquals("3", child.getStyle().get("grid-column-start"));
+        assertEquals("span 3", child.getStyle().get("grid-column-end"));
+        assertEquals("1", child.getStyle().get("grid-row-start"));
+        assertEquals("span 2", child.getStyle().get("grid-row-end"));
+        assertEquals(2, layout.getColumn(child));
+
+        layout.setColumn(child, null);
+        layout.setColspan(child, 1);
+        assertNull(child.getStyle().get("grid-column-start"));
+        assertNull(child.getStyle().get("grid-column-end"));
+        assertNull(layout.getColumn(child));
+    }
+
+    @Test
+    void colspanFullOverridesColumnAndColspanUntilTurnedOff() {
+        layout.add(child);
+        layout.setColumn(child, 1);
+        layout.setColspan(child, 2);
+        layout.setColspanFull(child);
+        assertEquals("1", child.getStyle().get("grid-column-start"));
+        assertEquals("-1", child.getStyle().get("grid-column-end"));
+        assertTrue(layout.isColspanFull(child));
+
+        layout.setColspanFull(child, false);
+        assertEquals("2", child.getStyle().get("grid-column-start"));
+        assertEquals("span 2", child.getStyle().get("grid-column-end"));
+    }
+
+    @Test
+    void alignmentUsesTheFlexComponentValues() {
+        layout.add(child);
+        layout.setDefaultVerticalComponentAlignment(Alignment.CENTER);
+        layout.setHorizontalComponentAlignment(Alignment.END, child);
+        assertEquals("center", style("align-items"));
+        assertEquals("end", child.getStyle().get("justify-self"));
+        assertEquals(Alignment.END,
+                layout.getHorizontalComponentAlignment(child));
+        assertEquals(Alignment.AUTO,
+                layout.getVerticalComponentAlignment(child));
+
+        layout.setHorizontalComponentAlignment(Alignment.AUTO, child);
+        assertNull(child.getStyle().get("justify-self"));
+    }
+
+    @Test
+    void invalidValuesAreRejected() {
         assertThrows(IllegalArgumentException.class,
-                () -> grid.setAreas("a\" b"));
-    }
-
-    @Test
-    void autoFlowIsReadBack() {
-        assertEquals(GridLayout.AutoFlow.ROW, grid.getAutoFlow());
-        grid.setAutoFlow(GridLayout.AutoFlow.COLUMN_DENSE);
-        assertEquals("column dense", grid.getStyle().get("grid-auto-flow"));
-        assertEquals(GridLayout.AutoFlow.COLUMN_DENSE, grid.getAutoFlow());
-    }
-
-    @Test
-    void placementIsWrittenToTheChildAndReplacedAsAWhole() {
-        Div child = new Div();
-        grid.add(child, Placement.column(3).withRows(5, 9)
-                .withAlignment(Placement.Align.END, Placement.Align.CENTER));
-        assertEquals("3", child.getStyle().get("grid-column"));
-        assertEquals("5 / 9", child.getStyle().get("grid-row"));
-        assertEquals("end center", child.getStyle().get("place-self"));
-
-        grid.setPlacement(child, Placement.area("main"));
-        // The area goes to the longhands, not the grid-area shorthand that
-        // would overlap with them.
-        assertEquals("main", child.getStyle().get("grid-column"));
-        assertEquals("main", child.getStyle().get("grid-row"));
-        assertNull(child.getStyle().get("grid-area"));
-        assertNull(child.getStyle().get("place-self"));
-        assertEquals(Placement.area("main"), grid.getPlacement(child));
-    }
-
-    @Test
-    void aChildWithoutPlacementIsPlacedAutomatically() {
-        Div child = new Div();
-        grid.add(child);
-        assertEquals(Placement.auto(), grid.getPlacement(child));
-    }
-
-    @Test
-    void spanOfOneTrackIsLeftToTheGrid() {
-        assertEquals(new Placement("span 2", "auto", null, null, null),
-                Placement.span(2, 1));
+                () -> layout.setColumns(0));
         assertThrows(IllegalArgumentException.class,
-                () -> Placement.span(0, 1));
-    }
-
-    @Test
-    void anAlignmentThatIsNotGivenStretches() {
-        Div child = new Div();
-        grid.add(child,
-                new Placement(null, null, null, Placement.Align.END, null));
-        assertEquals("end stretch", child.getStyle().get("place-self"));
-    }
-
-    @Test
-    void rowsTakeNegativeLinesButNotZeroOrTheSameLine() {
-        assertEquals("1 / -1", Placement.column(2).withRows(1, -1).row());
+                () -> layout.setColumnWidth(-1, "1rem"));
         assertThrows(IllegalArgumentException.class,
-                () -> Placement.column(2).withRows(4, 4));
+                () -> layout.setColumnFlexGrow(0, -1));
         assertThrows(IllegalArgumentException.class,
-                () -> Placement.column(2).withRows(0, 3));
+                () -> layout.setColspan(child, 0));
     }
 
-    @Test
-    void anAreaCanNotBeCombinedWithLines() {
-        assertThrows(IllegalArgumentException.class,
-                () -> Placement.area("main").withRows(1, 3));
-    }
-
-    @Test
-    void emptyOrInvalidTrackListsAreRejected() {
-        assertThrows(IllegalArgumentException.class,
-                () -> Track.repeat(0, Track.fr(1)));
-        assertThrows(IllegalArgumentException.class, () -> Track.lines());
-        assertThrows(IllegalArgumentException.class,
-                () -> grid.setColumns(new Track[0]));
-    }
-
-    @Test
-    void autoRowsTakeTracksOrCss() {
-        grid.setAutoRows(Track.minmax(Track.rem(6), Track.auto()));
-        assertEquals("minmax(6rem, auto)", grid.getAutoRows());
-        grid.setAutoRows("100px");
-        assertEquals("100px", grid.getAutoRows());
-    }
-
-    @Test
-    void widestBreakpointThatFitsIsActiveWhateverTheOrder() {
-        UI.getCurrent().add(grid);
-        grid.setBreakpoints(
-                new Breakpoint("wide", 900, g -> g.setColumns("wide")),
-                new Breakpoint("narrow", 0, g -> g.setColumns("narrow")),
-                new Breakpoint("medium", 600, g -> g.setColumns("medium")));
-        runPendingSignalsTasks();
-        assertEquals("narrow", grid.getColumns());
-
-        ElementSizeSimulator.report(grid, 950, 100);
-        runPendingSignalsTasks();
-        assertEquals("wide", grid.getColumns());
-        assertEquals("wide", grid.activeBreakpointSignal().peek().name());
-
-        ElementSizeSimulator.report(grid, 600, 100);
-        runPendingSignalsTasks();
-        assertEquals("medium", grid.getColumns());
-    }
-
-    @Test
-    void belowEveryBreakpointTheGridKeepsItsLayout() {
-        UI.getCurrent().add(grid);
-        grid.setColumns("own");
-        grid.setBreakpoints(
-                new Breakpoint("medium", 600, g -> g.setColumns("medium")));
-        runPendingSignalsTasks();
-        assertNull(grid.activeBreakpointSignal().peek());
-        assertEquals("own", grid.getColumns());
-
-        ElementSizeSimulator.report(grid, 700, 100);
-        runPendingSignalsTasks();
-        ElementSizeSimulator.report(grid, 300, 100);
-        runPendingSignalsTasks();
-        assertNull(grid.activeBreakpointSignal().peek());
-        assertEquals("medium", grid.getColumns());
+    private String style(String property) {
+        return layout.getStyle().get(property);
     }
 }

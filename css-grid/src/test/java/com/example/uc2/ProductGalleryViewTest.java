@@ -8,10 +8,10 @@ import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.select.Select;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest
 @ViewPackages(classes = ProductGalleryView.class)
@@ -23,30 +23,35 @@ class ProductGalleryViewTest extends SpringBrowserlessTest {
         assertEquals("UC2 — Cards that fill the row",
                 findInView(H1.class).single().getText());
 
-        assertEquals("repeat(auto-fill, minmax(240px, 1fr))",
-                view.gallery().getColumns());
+        assertEquals("240px", view.gallery().getMinimumColumnWidth());
+        assertNull(view.gallery().getColumns());
         assertEquals(3, view.gallery().getComponentCount());
         assertEquals(
-                "grid-template-columns: repeat(auto-fill, minmax(240px, 1fr))",
-                findInView(Span.class).withClassName("grid-template").single()
-                        .getText());
+                "grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr))",
+                template());
     }
 
     @SuppressWarnings("unchecked")
     @Test
-    void stretchingAndCardWidthChangeTheColumns() {
+    void cardWidthAndMaximumColumnsChangeTheColumns() {
         ProductGalleryView view = navigate(ProductGalleryView.class);
 
-        test(findInView(RadioButtonGroup.class).single())
-                .selectItem(ProductGalleryView.Fill.STRETCH.label);
-        test(findInView(Select.class).single()).selectItem("160 px");
+        test(findInView(Select.class).withCaption("Smallest card width")
+                .single()).selectItem("160 px");
+        test(findInView(Select.class).withCaption("Columns at most").single())
+                .selectItem("3");
 
-        assertEquals("repeat(auto-fit, minmax(160px, 1fr))",
-                view.gallery().getColumns());
+        assertEquals("160px", view.gallery().getMinimumColumnWidth());
+        assertEquals(3, view.gallery().getColumns());
         assertEquals(
-                "grid-template-columns: repeat(auto-fit, minmax(160px, 1fr))",
-                findInView(Span.class).withClassName("grid-template").single()
-                        .getText());
+                "grid-template-columns: " + view.gallery().getStyle()
+                        .get("grid-template-columns"),
+                template(), "the line shows the CSS the layout wrote");
+    }
+
+    private String template() {
+        return findInView(Span.class).withClassName("grid-template").single()
+                .getText();
     }
 
     @Test

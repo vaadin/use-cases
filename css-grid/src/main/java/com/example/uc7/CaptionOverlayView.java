@@ -6,11 +6,9 @@ import java.util.List;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
-import com.example.cssgrid.Placement;
-import com.example.cssgrid.Placement.Align;
-import com.example.cssgrid.Track;
 import com.example.views.MainLayout;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -39,12 +37,12 @@ public class CaptionOverlayView extends VerticalLayout {
 
     /** Where the caption sits on the picture. */
     enum CaptionPosition {
-        TOP("Top", Align.START), BOTTOM("Bottom", Align.END);
+        TOP("Top", Alignment.START), BOTTOM("Bottom", Alignment.END);
 
         final String label;
-        final Align alignment;
+        final Alignment alignment;
 
-        CaptionPosition(String label, Align alignment) {
+        CaptionPosition(String label, Alignment alignment) {
             this.label = label;
             this.alignment = alignment;
         }
@@ -74,9 +72,8 @@ public class CaptionOverlayView extends VerticalLayout {
 
         GridLayout row = new GridLayout();
         row.setWidthFull();
-        row.setColumns(
-                Track.autoFill(Track.minmax(Track.rem(14), Track.fr(1))));
-        row.setGap("1rem");
+        row.setMinimumColumnWidth("14rem");
+        row.setSpacing("1rem");
         row.add(banner("Design meetup", "Thursday 18:00 · Room 4", "New", 1),
                 banner("Accessibility workshop",
                         "Friday 10:00 · Main hall · Bring a laptop with a "
@@ -89,9 +86,9 @@ public class CaptionOverlayView extends VerticalLayout {
 
         add(position, row);
         add(new BuiltWith("items in the same cell", "CSS grid · Java API")
-                .point("The banner is a one-cell grid. The picture, the caption and the badge all get Placement.cell(1, 1).")
-                .point("Placement.withAlignment(vertical, horizontal) sets place-self, which moves an item inside the cell without taking it out of the layout.")
-                .point("Items later in the DOM are painted on top, so the picture is added first.")
+                .point("The banner is a one-cell grid. The picture, the caption and the badge all get setColumn(…, 0) and setRow(…, 0).")
+                .point("setVerticalComponentAlignment and setHorizontalComponentAlignment take the same Alignment values as in VerticalLayout. They move an item inside the cell without taking it out of the layout.")
+                .point("Components added later are drawn on top, so the picture is added first.")
                 .java("uc7/CaptionOverlayView", "banner"));
     }
 
@@ -100,17 +97,21 @@ public class CaptionOverlayView extends VerticalLayout {
             int picture) {
         GridLayout banner = new GridLayout();
         banner.addClassName("uc7-banner");
-        banner.setRows(Track.minmax(Track.rem(10), Track.auto()));
+        banner.setMinimumRowHeight("10rem");
+        banner.setSpacing("0");
 
         Div image = new Div();
         image.addClassNames("uc7-picture", "uc7-picture-" + picture);
-        banner.add(image, Placement.cell(1, 1));
 
         Div caption = new Div(new Span(title), new Span(details));
         caption.addClassName("uc7-caption");
         Span badge = new Span(badgeText);
         badge.addClassName("uc7-badge");
-        banner.add(caption, badge);
+        banner.add(image, caption, badge);
+        for (Component item : List.of(image, caption, badge)) {
+            banner.setColumn(item, 0);
+            banner.setRow(item, 0);
+        }
 
         Banner parts = new Banner(banner, badge, caption);
         arrange(parts, CaptionPosition.BOTTOM);
@@ -119,12 +120,14 @@ public class CaptionOverlayView extends VerticalLayout {
     }
 
     private static void arrange(Banner banner, CaptionPosition position) {
-        banner.grid().setPlacement(banner.caption(), Placement.cell(1, 1)
-                .withAlignment(position.alignment, Align.STRETCH));
-        Align otherSide = position == CaptionPosition.TOP ? Align.END
-                : Align.START;
-        banner.grid().setPlacement(banner.badge(),
-                Placement.cell(1, 1).withAlignment(otherSide, Align.END));
+        GridLayout grid = banner.grid();
+        grid.setVerticalComponentAlignment(position.alignment,
+                banner.caption());
+        grid.setVerticalComponentAlignment(
+                position == CaptionPosition.TOP ? Alignment.END
+                        : Alignment.START,
+                banner.badge());
+        grid.setHorizontalComponentAlignment(Alignment.END, banner.badge());
     }
     // end::banner[]
 

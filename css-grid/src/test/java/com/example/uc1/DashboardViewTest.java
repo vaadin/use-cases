@@ -10,6 +10,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @ViewPackages(classes = DashboardView.class)
@@ -21,12 +22,11 @@ class DashboardViewTest extends SpringBrowserlessTest {
         assertEquals("UC1 — Dashboard tiles",
                 findInView(H1.class).single().getText());
 
-        assertEquals("repeat(auto-fill, minmax(10rem, 1fr))",
-                view.dashboard().getColumns());
-        assertEquals("span 2", view.chartTile().getStyle().get("grid-column"));
-        assertEquals("span 2", view.chartTile().getStyle().get("grid-row"));
-        assertEquals("1 / -1",
-                findInView(Grid.class).single().getStyle().get("grid-column"));
+        assertEquals("10rem", view.dashboard().getMinimumColumnWidth());
+        assertEquals(2, view.dashboard().getColspan(view.chartTile()));
+        assertEquals(2, view.dashboard().getRowspan(view.chartTile()));
+        assertTrue(view.dashboard()
+                .isColspanFull(findInView(Grid.class).single()));
     }
 
     @SuppressWarnings("unchecked")
@@ -37,7 +37,7 @@ class DashboardViewTest extends SpringBrowserlessTest {
         test(findInView(RadioButtonGroup.class).single())
                 .selectItem(DashboardView.ChartSize.WIDE.label);
 
-        assertEquals("span 2", view.chartTile().getStyle().get("grid-column"));
-        assertEquals("auto", view.chartTile().getStyle().get("grid-row"));
+        assertEquals(2, view.dashboard().getColspan(view.chartTile()));
+        assertEquals(1, view.dashboard().getRowspan(view.chartTile()));
     }
 }

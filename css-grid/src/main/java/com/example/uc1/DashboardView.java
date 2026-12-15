@@ -5,8 +5,6 @@ import java.util.List;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
-import com.example.cssgrid.Placement;
-import com.example.cssgrid.Track;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.Component;
@@ -77,26 +75,31 @@ public class DashboardView extends VerticalLayout {
         dashboard.addClassName("uc1-dashboard");
         dashboard.setWidthFull();
         // tag::layout[]
-        dashboard.setColumns(
-                Track.autoFill(Track.minmax(Track.rem(10), Track.fr(1))));
-        dashboard.setGap("1rem");
+        dashboard.setMinimumColumnWidth("10rem");
+        dashboard.setSpacing("1rem");
         dashboard.add(kpi("Revenue", "€128k", "+4% this week"),
                 kpi("Orders", "1,284", "+2% this week"),
                 kpi("Returns", "36", "−8% this week"),
                 kpi("New customers", "212", "+11% this week"));
-        dashboard.add(chart, Placement.span(2, 2));
-        dashboard.add(table(), Placement.allColumns());
-        chartSize.addValueChangeListener(e -> dashboard.setPlacement(chart,
-                Placement.span(e.getValue().columns, e.getValue().rows)));
+        dashboard.add(chart);
+        dashboard.setColspan(chart, 2);
+        dashboard.setRowspan(chart, 2);
+        Component table = table();
+        dashboard.add(table);
+        dashboard.setColspanFull(table);
+        chartSize.addValueChangeListener(e -> {
+            dashboard.setColspan(chart, e.getValue().columns);
+            dashboard.setRowspan(chart, e.getValue().rows);
+        });
         // end::layout[]
 
         add(chartSize, dashboard);
         add(new BuiltWith("GridLayout", "CSS grid · Java API").point(
-                "The columns are repeat(auto-fill, minmax(10rem, 1fr)): as many columns of at least 10rem as fit.")
-                .point("Placement.span(2, 2) lets the chart cover two columns and two rows; the KPI tiles fill the cells around it.")
-                .point("Placement.allColumns() stretches the table from the first to the last column line.")
-                .java("uc1/DashboardView", "layout").java("cssgrid/GridLayout")
-                .java("cssgrid/Track").java("cssgrid/Placement"));
+                "setMinimumColumnWidth(\"10rem\") makes as many columns of at least 10rem as fit.")
+                .point("setColspan(chart, 2) and setRowspan(chart, 2) let the chart cover two columns and two rows; the KPI tiles fill the cells around it.")
+                .point("setColspanFull(table) stretches the table from the first to the last column.")
+                .java("uc1/DashboardView", "layout")
+                .java("cssgrid/GridLayout"));
     }
 
     private static Component kpi(String label, String value, String trend) {

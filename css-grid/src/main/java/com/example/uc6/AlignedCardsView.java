@@ -5,12 +5,11 @@ import java.util.List;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
-import com.example.cssgrid.Placement;
-import com.example.cssgrid.Track;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dependency.StyleSheet;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
@@ -28,9 +27,11 @@ import com.vaadin.flow.router.Route;
  * values of all cards start at the same position, set by the longest label of
  * any card. Without it each card sizes its own label column.
  * <p>
- * The cards are plain {@code div}s styled as cards: the Vaadin {@code Card}
- * lays out its content in its shadow DOM, so its content can not take part in
- * the outer grid (API-GAPS.md #5).
+ * {@code GridLayout} writes its own column definitions and has no subgrid, so
+ * the cards are plain {@code div}s whose grid comes from {@code uc6.css}: the
+ * part that goes beyond the Java API (API-GAPS.md #6). The Vaadin {@code Card}
+ * can not be used either: it lays out its content in its shadow DOM, so its
+ * content can not take part in the outer grid (API-GAPS.md #5).
  */
 @Route(value = "uc6", layout = MainLayout.class)
 @PageTitle("UC6 — Labels aligned across cards")
@@ -70,43 +71,33 @@ public class AlignedCardsView extends VerticalLayout {
 
         list.addClassName("uc6-list");
         // tag::subgrid[]
-        list.setColumns(Track.maxContent(), Track.fr(1));
-        list.setGap("0.75rem");
+        list.setColumns(2);
+        // As wide as the longest label of any card
+        list.setColumnFlexGrow(0, 0);
+        list.setSpacing("0.75rem");
         for (Order order : ORDERS) {
-            GridLayout card = new GridLayout();
+            Div card = new Div(new H2(order.title()));
             card.addClassName("uc6-card");
-            card.add(new H2(order.title()), Placement.allColumns());
             for (Field field : order.fields()) {
                 Span label = new Span(field.label());
                 label.addClassName("uc6-label");
                 card.add(label, new Span(field.value()));
             }
-            list.add(card, Placement.allColumns());
+            list.add(card);
+            list.setColspanFull(card);
         }
-        shared.addValueChangeListener(e -> layoutCards());
-        layoutCards();
+        list.addClassName("uc6-subgrid");
+        shared.addValueChangeListener(
+                e -> list.setClassName("uc6-subgrid", e.getValue()));
         // end::subgrid[]
 
         add(shared, list);
-        add(new BuiltWith("subgrid", "CSS grid · Java API").point(
-                "The outer grid has two columns: max-content for the labels, 1fr for the values.")
-                .point("Each card spans both columns with Placement.allColumns() and sets its own columns to Track.subgrid().")
-                .point("The longest label of any card now sets the label column of every card.")
-                .java("uc6/AlignedCardsView", "subgrid")
-                .java("uc6/AlignedCardsView", "layout"));
+        add(new BuiltWith("subgrid", "CSS grid · Java API and CSS").point(
+                "The outer GridLayout has two columns. setColumnFlexGrow(0, 0) makes the label column as wide as its content.")
+                .point("Each card spans both columns with setColspanFull(card).")
+                .point("The card itself is a plain div: uc6.css gives it grid-template-columns: subgrid, which GridLayout has no Java API for.")
+                .java("uc6/AlignedCardsView", "subgrid").css("uc6.css"));
     }
-
-    // tag::layout[]
-    private void layoutCards() {
-        list.getChildren().map(GridLayout.class::cast).forEach(card -> {
-            if (shared.getValue()) {
-                card.setColumns(Track.subgrid());
-            } else {
-                card.setColumns(Track.maxContent(), Track.fr(1));
-            }
-        });
-    }
-    // end::layout[]
 
     // Package-private test seam.
     GridLayout list() {

@@ -1,6 +1,5 @@
 package com.example.uc8;
 
-import com.example.cssgrid.GridLayout;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -10,59 +9,46 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Pre;
-import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @ViewPackages(classes = ArticleBreakoutView.class)
 class ArticleBreakoutViewTest extends SpringBrowserlessTest {
 
     @Test
-    void figuresBreakOutUntilTurnedOff() {
+    void figuresSpanTheRowUntilTurnedOff() {
         ArticleBreakoutView view = navigate(ArticleBreakoutView.class);
         assertEquals("UC8 — Full-width images in an article",
                 findInView(H1.class).single().getText());
+        assertEquals(3, view.article().getColumns());
         assertEquals(2, view.figures().size());
-        view.figures().forEach(figure -> assertEquals("full",
-                figure.getStyle().get("grid-column")));
+        view.figures().forEach(figure -> {
+            assertTrue(view.article().isColspanFull(figure));
+            assertNull(view.article().getColumn(figure));
+        });
         view.article().getChildren().filter(Paragraph.class::isInstance)
-                .forEach(text -> assertEquals("content",
-                        text.getStyle().get("grid-column")));
+                .forEach(text -> assertEquals(1,
+                        view.article().getColumn(text)));
 
         test(findInView(Checkbox.class).single()).click();
 
-        view.figures().forEach(figure -> assertEquals("content",
-                figure.getStyle().get("grid-column")));
+        view.figures().forEach(figure -> {
+            assertFalse(view.article().isColspanFull(figure));
+            assertEquals(1, view.article().getColumn(figure));
+        });
     }
 
     @Test
-    void typedApiAndCssStringGiveTheSameColumns() {
-        GridLayout grid = new GridLayout();
-        grid.setColumns(ArticleBreakoutView.TYPED_COLUMNS);
-        assertEquals(ArticleBreakoutView.CSS_COLUMNS, grid.getColumns());
-    }
-
-    @SuppressWarnings("unchecked")
-    @Test
-    void choosingADefinitionSetsItsColumns() {
+    void showsTheColumnsTheLayoutWrites() {
         ArticleBreakoutView view = navigate(ArticleBreakoutView.class);
-        RadioButtonGroup<?> definition = findInView(RadioButtonGroup.class)
-                .single();
-
-        view.article().setColumns("none");
-        test(definition).selectItem("CSS string");
-        assertEquals(ArticleBreakoutView.CSS_COLUMNS,
-                view.article().getColumns());
         assertEquals(
-                "grid-template-columns: " + ArticleBreakoutView.CSS_COLUMNS,
+                "grid-template-columns: minmax(0, 1fr) "
+                        + "min(36rem, 100% - 2rem) minmax(0, 1fr)",
                 findInView(Pre.class).withClassName("grid-template").single()
                         .getText());
-
-        view.article().setColumns("none");
-        test(definition).selectItem("Typed Java API");
-        // The typed columns come out as the same CSS.
-        assertEquals(ArticleBreakoutView.CSS_COLUMNS,
-                view.article().getColumns());
     }
 }
