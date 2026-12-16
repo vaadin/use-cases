@@ -1,5 +1,7 @@
 package com.example.uc3;
 
+import java.util.List;
+
 import com.example.ElementSizeSimulator;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,7 +30,10 @@ class PageRegionsViewTest extends SpringBrowserlessTest {
         assertEquals("Page is 0 px wide · layout: narrow", status());
         assertLayout(view, "1fr",
                 "\"header\" \"main\" \"nav\" \"aside\" \"footer\"");
-        assertEquals("nav", view.page().getArea(findRegion("uc3-nav")));
+        for (String area : List.of("header", "nav", "main", "aside",
+                "footer")) {
+            assertEquals(area, view.page().getArea(findRegion("uc3-" + area)));
+        }
 
         ElementSizeSimulator.report(view.page(), 1000, 600);
         assertEquals("Page is 1000 px wide · layout: wide", status());

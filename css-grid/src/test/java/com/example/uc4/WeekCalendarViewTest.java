@@ -38,9 +38,9 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         test(findInView(Button.class).withText("Add meeting").single()).click();
 
         Div meeting = meeting("Design review · 10:00–11:00");
-        // Column 0 holds the times, so Wednesday is column 3. Row 0 holds
-        // the day names, row 1 is 08:00 and each half hour is one row: 10:00
-        // is row 5.
+        // Lines count from 1. Column 1 holds the times, so Wednesday starts
+        // at line 4. Row 1 holds the day names, 08:00 starts at line 2 and
+        // each half hour is one row: 10:00 starts at line 6.
         assertEquals("4 / span 1 · 6 / span 2", cell(view, meeting));
         assertEquals(view.calendar(), meeting.getParent().orElseThrow());
     }

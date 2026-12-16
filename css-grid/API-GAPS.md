@@ -2,7 +2,7 @@
 
 Where Vaadin's API made a use case in this module impossible, awkward or
 surprising. The module's copy of the proposed `GridLayout`
-(`com.example.cssgrid`) works around the first gap. Gaps 6 to 8 are in the
+(`com.example.cssgrid`) works around the first gap. Gaps 8 to 10 are in the
 proposed `GridLayout` itself; the others would affect any grid layout in
 Flow.
 
@@ -98,44 +98,7 @@ cards.
 its content on the outer grid, e.g. a theme variant that lays out the
 content slot with `display: grid; grid-template-columns: subgrid`.
 
-## 6. A component can not span to the last column
-
-**Where it bites:** UC1 / `DashboardView.java`
-**Symptom:** the dashboard has as many columns as fit, and the table should
-span all of them. In CSS that is `grid-column: 1 / -1`. `GridPosition`
-rejects a line below 1, and `columnSpan` needs a fixed count.
-**Workaround used:** `table.getElement().getStyle().set("grid-column",
-"1 / -1")`.
-**Suggested API:** negative lines in `GridPosition`, or a
-`GridPosition.fullRow()` shortcut.
-
-## 7. No maximum column count for responsive columns
-
-**Where it bites:** UC2 / `ProductGalleryView.java`
-**Symptom:** "as many columns of at least 240px as fit, but at most 3" has
-no setter. The view builds
-`repeat(auto-fill, minmax(max(min(100%, 240px), (100% - 2 * 1rem) / 3), 1fr))`
-itself. The formula repeats the gap, so changing `setGap` alone breaks the
-maximum.
-**Workaround used:** the view keeps the gap in a constant and passes it to
-both `setGap` and the formula.
-**Suggested API:** typed helpers for the common column templates, e.g.
-`setColumns(int maxColumns, String minimumColumnWidth)`, that read the gap
-themselves.
-
-## 8. Theme variants overwrite the gap
-
-**Where it bites:** none of the use cases; found while reading
-`GridLayout.java`
-**Symptom:** `addThemeVariants` and `removeThemeVariants` also write the
-`gap`, `padding` and `margin` styles inline. Without a spacing variant they
-remove `gap`. So `setGap("1rem")` followed by
-`addThemeVariants(GridLayoutVariant.LUMO_PADDING)` loses the gap.
-**Workaround used:** the use cases use `setGap` and no theme variants.
-**Suggested API:** let the variants work through the theme attribute and the
-stylesheet only, so they never touch inline styles.
-
-## 9. A drop does not say which grid cell it hit
+## 7. A drop does not say which grid cell it hit
 
 **Where it bites:** UC4 / `WeekCalendarView.java`
 **Symptom:** `DropEvent` gives the drop position in pixels relative to the
@@ -151,3 +114,40 @@ pointer reaches the slots under them. The height of one slot comes from
 **Suggested API:** the grid cell of a drop on a grid layout, e.g.
 `GridLayout#addDropListener` with an event that has `getColumnLine()` and
 `getRowLine()`, computed in the browser from the rendered grid.
+
+## 8. A component can not span to the last column
+
+**Where it bites:** UC1 / `DashboardView.java`
+**Symptom:** the dashboard has as many columns as fit, and the table should
+span all of them. In CSS that is `grid-column: 1 / -1`. `GridPosition`
+rejects a line below 1, and `columnSpan` needs a fixed count.
+**Workaround used:** `table.getElement().getStyle().set("grid-column",
+"1 / -1")`.
+**Suggested API:** negative lines in `GridPosition`, or a
+`GridPosition.fullRow()` shortcut.
+
+## 9. No maximum column count for responsive columns
+
+**Where it bites:** UC2 / `ProductGalleryView.java`
+**Symptom:** "as many columns of at least 240px as fit, but at most 3" has
+no setter. The view builds
+`repeat(auto-fill, minmax(max(min(100%, 240px), (100% - 2 * 1rem) / 3), 1fr))`
+itself. The formula repeats the gap, so changing `setGap` alone breaks the
+maximum.
+**Workaround used:** the view keeps the gap in a constant and passes it to
+both `setGap` and the formula.
+**Suggested API:** typed helpers for the common column templates, e.g.
+`setColumns(int maxColumns, String minimumColumnWidth)`, that read the gap
+themselves.
+
+## 10. Theme variants overwrite the gap
+
+**Where it bites:** none of the use cases; found while reading
+`GridLayout.java`
+**Symptom:** `addThemeVariants` and `removeThemeVariants` also write the
+`gap`, `padding` and `margin` styles inline. When no spacing variant is left after the call,
+they remove `gap`. So `setGap("1rem")` followed by
+`addThemeVariants(GridLayoutVariant.LUMO_PADDING)` loses the gap.
+**Workaround used:** the use cases use `setGap` and no theme variants.
+**Suggested API:** let the variants work through the theme attribute and the
+stylesheet only, so they never touch inline styles.

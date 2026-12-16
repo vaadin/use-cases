@@ -5,7 +5,8 @@ in rows and columns at the same time, or spanning several cells. Vaadin Flow
 has no general grid layout, so the module uses a copy of the `GridLayout`
 proposed on the `gridlayout` branch of
 [emarc/flow-components](https://github.com/emarc/flow-components/tree/gridlayout)
-(`com.example.cssgrid`, unchanged apart from the package). Its Java API
+(`com.example.cssgrid`, unchanged apart from the package and the import
+that the move needs). Its Java API
 follows the CSS grid properties: `setColumns`, `setRows`, `setTemplateAreas`
 and `setAutoRows` take CSS strings, `setGap` sets the spacing, a
 `GridPosition` (counted from 1, as in CSS) or `setArea` places a component,
