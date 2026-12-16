@@ -6,6 +6,8 @@ import java.util.List;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
+import com.example.cssgrid.GridLayout.SelfAlignment;
+import com.example.cssgrid.GridPosition;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.Component;
@@ -37,12 +39,12 @@ public class CaptionOverlayView extends VerticalLayout {
 
     /** Where the caption sits on the picture. */
     enum CaptionPosition {
-        TOP("Top", Alignment.START), BOTTOM("Bottom", Alignment.END);
+        TOP("Top", SelfAlignment.START), BOTTOM("Bottom", SelfAlignment.END);
 
         final String label;
-        final Alignment alignment;
+        final SelfAlignment alignment;
 
-        CaptionPosition(String label, Alignment alignment) {
+        CaptionPosition(String label, SelfAlignment alignment) {
             this.label = label;
             this.alignment = alignment;
         }
@@ -72,8 +74,8 @@ public class CaptionOverlayView extends VerticalLayout {
 
         GridLayout row = new GridLayout();
         row.setWidthFull();
-        row.setMinimumColumnWidth("14rem");
-        row.setSpacing("1rem");
+        row.setColumns("repeat(auto-fill, minmax(min(100%, 14rem), 1fr))");
+        row.setGap("1rem");
         row.add(banner("Design meetup", "Thursday 18:00 · Room 4", "New", 1),
                 banner("Accessibility workshop",
                         "Friday 10:00 · Main hall · Bring a laptop with a "
@@ -86,8 +88,8 @@ public class CaptionOverlayView extends VerticalLayout {
 
         add(position, row);
         add(new BuiltWith("items in the same cell", "CSS grid · Java API")
-                .point("The banner is a one-cell grid. The picture, the caption and the badge all get setColumn(…, 0) and setRow(…, 0).")
-                .point("setVerticalComponentAlignment and setHorizontalComponentAlignment take the same Alignment values as in VerticalLayout. They move an item inside the cell without taking it out of the layout.")
+                .point("The banner is a one-cell grid. The picture, the caption and the badge all get setPosition(…, GridPosition.at(1, 1)).")
+                .point("setAlignSelf and setJustifySelf take GridLayout.SelfAlignment, named after the CSS properties. They move an item inside the cell without taking it out of the layout.")
                 .point("Components added later are drawn on top, so the picture is added first.")
                 .java("uc7/CaptionOverlayView", "banner"));
     }
@@ -97,8 +99,7 @@ public class CaptionOverlayView extends VerticalLayout {
             int picture) {
         GridLayout banner = new GridLayout();
         banner.addClassName("uc7-banner");
-        banner.setMinimumRowHeight("10rem");
-        banner.setSpacing("0");
+        banner.setRows("minmax(10rem, auto)");
 
         Div image = new Div();
         image.addClassNames("uc7-picture", "uc7-picture-" + picture);
@@ -109,8 +110,7 @@ public class CaptionOverlayView extends VerticalLayout {
         badge.addClassName("uc7-badge");
         banner.add(image, caption, badge);
         for (Component item : List.of(image, caption, badge)) {
-            banner.setColumn(item, 0);
-            banner.setRow(item, 0);
+            banner.setPosition(item, GridPosition.at(1, 1));
         }
 
         Banner parts = new Banner(banner, badge, caption);
@@ -121,13 +121,10 @@ public class CaptionOverlayView extends VerticalLayout {
 
     private static void arrange(Banner banner, CaptionPosition position) {
         GridLayout grid = banner.grid();
-        grid.setVerticalComponentAlignment(position.alignment,
-                banner.caption());
-        grid.setVerticalComponentAlignment(
-                position == CaptionPosition.TOP ? Alignment.END
-                        : Alignment.START,
-                banner.badge());
-        grid.setHorizontalComponentAlignment(Alignment.END, banner.badge());
+        grid.setAlignSelf(position.alignment, banner.caption());
+        grid.setAlignSelf(position == CaptionPosition.TOP ? SelfAlignment.END
+                : SelfAlignment.START, banner.badge());
+        grid.setJustifySelf(SelfAlignment.END, banner.badge());
     }
     // end::banner[]
 
