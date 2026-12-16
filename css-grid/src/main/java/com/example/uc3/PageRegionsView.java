@@ -23,12 +23,12 @@ import com.vaadin.flow.signals.Signal;
  * UC3 — Page regions by width.
  * <p>
  * A page with a header, navigation, main content, a side panel and a footer,
- * each put in a cell with {@code setColumn} and {@code setRow}. Three layouts
- * rearrange the regions by the width of the grid itself, not of the window: a
- * single column, then navigation beside the content, then three columns.
- * {@code GridLayout} has no breakpoints, so the view switches the layouts on
- * the server from {@code Element#sizeSignal()}, and each switch takes a round
- * trip (API-GAPS.md #3).
+ * each added with {@code withArea} and a typed {@code Area}. Three area
+ * templates rearrange the regions by the width of the grid itself, not of the
+ * window: a single column, then navigation beside the content, then three
+ * columns. {@code CssGrid} has no breakpoints, so the view switches the layouts
+ * on the server from {@code Element#sizeSignal()}, and each switch takes a
+ * round trip (API-GAPS.md #3).
  */
 @Route(value = "uc3", layout = MainLayout.class)
 @PageTitle("UC3 — Page regions by width")
@@ -140,17 +140,17 @@ public class PageRegionsView extends VerticalLayout {
     private void arrange(Arrangement arrangement) {
         switch (arrangement) {
         case NARROW -> {
-            page.setTemplateColumns("1fr");
+            page.setTemplateColumns("minmax(0, 1fr)");
             page.setTemplateAreas(new Row(HEADER), new Row(MAIN), new Row(NAV),
                     new Row(ASIDE), new Row(FOOTER));
         }
         case MEDIUM -> {
-            page.setTemplateColumns("10rem", "1fr");
+            page.setTemplateColumns("10rem", "minmax(0, 1fr)");
             page.setTemplateAreas(new Row(HEADER, HEADER), new Row(NAV, MAIN),
                     new Row(NAV, ASIDE), new Row(FOOTER, FOOTER));
         }
         case WIDE -> {
-            page.setTemplateColumns("10rem", "1fr", "12rem");
+            page.setTemplateColumns("10rem", "minmax(0, 1fr)", "12rem");
             page.setTemplateAreas(new Row(HEADER, HEADER, HEADER),
                     new Row(NAV, MAIN, ASIDE), new Row(FOOTER, FOOTER, FOOTER));
         }

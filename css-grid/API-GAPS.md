@@ -47,9 +47,10 @@ ones, such as `setGridTemplateColumns(String)` and
 
 **Where it bites:** UC3 / `PageRegionsView.java`
 **Symptom:** a `repeat(auto-fill, …)` column template changes the number of
-columns in the browser. Moving components to other cells at a given width has no API: in
-CSS that is a container query (`@container (min-width: 600px) { … }`). Flow
-writes styles inline, and an inline style can not hold a query. So the view
+columns in the browser. Moving components to other cells at a given width
+has no API: in CSS that is a container query
+(`@container (min-width: 600px) { … }`). Flow writes styles inline, and an
+inline style can not hold a query. So the view
 reads `Element#sizeSignal()` and moves the regions on the server. As a
 result:
 - the browser reports every resize of the grid to the server, not only when
@@ -62,7 +63,7 @@ result:
 stylesheet would avoid the round trip, but then the layout is no longer
 defined in Java.
 **Suggested API:** layouts by width that the browser applies, e.g.
-`GridLayout#addBreakpoint(String minWidth, Consumer<GridLayout> layout)`,
+`CssGrid#addBreakpoint(String minWidth, Consumer<CssGrid> layout)`,
 written as container queries. Or a size signal that reports only when the
 width crosses given thresholds.
 
@@ -71,9 +72,9 @@ width crosses given thresholds.
 **Where it bites:** UC3 / `PageRegionsViewTest.java`, UC4 /
 `WeekCalendarViewTest.java`
 **Symptom:** browserless tests can not set the size the browser reports, so
-they can not check which area template UC3 shows, or how far a dragged meeting moves
-in UC4. They also can not check the layout itself: where the browser puts a
-component depends on CSS that only a browser evaluates.
+they can not check which area template UC3 shows, or how far a dragged
+meeting moves in UC4. They also can not check the layout itself: where the
+browser puts a component depends on CSS that only a browser evaluates.
 **Workaround used:** the tests' `com.example.ElementSizeSimulator` invokes the
 return channel that the size trigger registers on the element, as the browser
 would. It relies on Flow internals (`ReturnChannelMap`). The tests check the
@@ -110,7 +111,7 @@ While a meeting is dragged, the meetings get `pointer-events: none` so the
 pointer reaches the slots under them. The height of one slot comes from
 `Element#sizeSignal()`.
 **Suggested API:** the grid cell of a drop on a grid layout, e.g.
-`GridLayout#addDropListener` with an event that has `getColumnLine()` and
+`CssGrid#addDropListener` with an event that has `getColumnLine()` and
 `getRowLine()`, computed in the browser from the rendered grid.
 
 ## 8. A `GridCell` is only returned by `add()`

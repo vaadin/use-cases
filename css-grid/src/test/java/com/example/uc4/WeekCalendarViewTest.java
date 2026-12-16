@@ -10,6 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dnd.DragEndEvent;
@@ -17,6 +18,7 @@ import com.vaadin.flow.component.dnd.DragStartEvent;
 import com.vaadin.flow.component.dnd.DropEvent;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.textfield.TextField;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -133,11 +135,26 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
     }
 
     @Test
-    void daysAndSlotsStartAfterTheHeaderRowAndHourColumn() {
+    void daysAndTimesStartAfterTheHeaderRowAndHourColumn() {
         assertEquals(2, WeekCalendarView.row(WeekCalendarView.DAY_START));
         assertEquals(22, WeekCalendarView.row(WeekCalendarView.DAY_END));
         assertEquals(2, WeekCalendarView.column(DayOfWeek.MONDAY));
         assertEquals(6, WeekCalendarView.column(DayOfWeek.FRIDAY));
+
+        navigate(WeekCalendarView.class);
+        assertPlacement(findInView(Span.class).withClassName("uc4-day")
+                .withText("Wed").single(), "4 / 5", "1 / 2");
+        assertPlacement(findInView(Span.class).withClassName("uc4-hour-label")
+                .withText("08:00").single(), "1 / 2", "2 / 4");
+        assertPlacement(
+                findInView(Div.class).withClassName("uc4-hour-line").first(),
+                "2 / -1", "2 / 4");
+    }
+
+    private static void assertPlacement(Component item, String column,
+            String row) {
+        assertEquals(column, item.getStyle().get("grid-column"));
+        assertEquals(row, item.getStyle().get("grid-row"));
     }
 
     /** A meeting's {@code grid-column} and {@code grid-row} styles. */

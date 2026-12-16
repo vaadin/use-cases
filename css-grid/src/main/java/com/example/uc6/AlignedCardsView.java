@@ -27,11 +27,10 @@ import com.vaadin.flow.router.Route;
  * values of all cards start at the same position, set by the longest label of
  * any card. Without it each card sizes its own label column.
  * <p>
- * Each card is a {@code CssGrid} of its own. Its column template is a plain CSS
- * string, so {@code setTemplateColumns("subgrid")} works without a stylesheet.
- * The Vaadin {@code Card} can not be used either: it lays out its content in
- * its shadow DOM, so its content can not take part in the outer grid
- * (API-GAPS.md #5).
+ * Each card is a nested {@code CssGrid}, so
+ * {@code setTemplateColumns("subgrid")} needs no stylesheet. A Vaadin
+ * {@code Card} can not be used: it lays out its content in its shadow DOM, so
+ * its content can not take part in the outer grid (API-GAPS.md #5).
  */
 @Route(value = "uc6", layout = MainLayout.class)
 @PageTitle("UC6 — Labels aligned across cards")

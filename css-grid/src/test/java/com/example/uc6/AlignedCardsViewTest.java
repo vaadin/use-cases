@@ -29,6 +29,12 @@ class AlignedCardsViewTest extends SpringBrowserlessTest {
                 view.list().getChildren()
                         .map(card -> card.getStyle().get("grid-column"))
                         .toList());
+        assertEquals(List.of("1 / -1", "1 / -1", "1 / -1"),
+                view.list().getChildren()
+                        .map(card -> card.getChildren().findFirst()
+                                .orElseThrow().getStyle().get("grid-column"))
+                        .toList(),
+                "the title spans both columns of its card");
         assertEquals(List.of("subgrid", "subgrid", "subgrid"), columns(view));
 
         test(findInView(Checkbox.class).single()).click();

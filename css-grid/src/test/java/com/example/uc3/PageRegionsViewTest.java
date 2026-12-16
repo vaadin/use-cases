@@ -27,7 +27,7 @@ class PageRegionsViewTest extends SpringBrowserlessTest {
 
         // Until the browser reports a size, the width counts as 0.
         assertEquals("Page is 0 px wide · layout: narrow", status());
-        assertLayout(view, "1fr",
+        assertLayout(view, "minmax(0, 1fr)",
                 "\"header\" \"main\" \"nav\" \"aside\" \"footer\"");
         for (String area : List.of("header", "nav", "main", "aside",
                 "footer")) {
@@ -38,18 +38,19 @@ class PageRegionsViewTest extends SpringBrowserlessTest {
 
         ElementSizeSimulator.report(view.page(), 1000, 600);
         assertEquals("Page is 1000 px wide · layout: wide", status());
-        assertLayout(view, "10rem 1fr 12rem",
+        assertLayout(view, "10rem minmax(0, 1fr) 12rem",
                 "\"header header header\" \"nav main aside\" "
                         + "\"footer footer footer\"");
 
         ElementSizeSimulator.report(view.page(), 700, 600);
         assertEquals("Page is 700 px wide · layout: medium", status());
-        assertLayout(view, "10rem 1fr", "\"header header\" \"nav main\" "
-                + "\"nav aside\" \"footer footer\"");
+        assertLayout(view, "10rem minmax(0, 1fr)",
+                "\"header header\" \"nav main\" "
+                        + "\"nav aside\" \"footer footer\"");
 
         ElementSizeSimulator.report(view.page(), 599, 600);
         assertEquals("Page is 599 px wide · layout: narrow", status());
-        assertLayout(view, "1fr",
+        assertLayout(view, "minmax(0, 1fr)",
                 "\"header\" \"main\" \"nav\" \"aside\" \"footer\"");
     }
 
