@@ -156,17 +156,23 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
     private static void assertPlacement(WeekCalendarView view, Component item,
             String columns, String rows) {
         GridCell cell = view.calendar().getCell(item);
-        assertEquals(columns,
-                cell.getColumnEnd() == null ? cell.getColumnStart()
-                        : cell.getColumnStart() + " / " + cell.getColumnEnd());
+        assertEquals(columns, columns(cell));
         assertEquals(rows, cell.getRowStart() + " / " + cell.getRowEnd());
     }
 
-    /** A meeting's cell as {@code column · rowStart / rowEnd} lines. */
+    /**
+     * A meeting's cell as {@code columns · rowStart / rowEnd} lines; a single
+     * column has no end line.
+     */
     private static String cell(WeekCalendarView view, Div meeting) {
         GridCell cell = view.calendar().getCell(meeting);
-        return cell.getColumnStart() + " · " + cell.getRowStart() + " / "
+        return columns(cell) + " · " + cell.getRowStart() + " / "
                 + cell.getRowEnd();
+    }
+
+    private static String columns(GridCell cell) {
+        return cell.getColumnEnd() == null ? cell.getColumnStart()
+                : cell.getColumnStart() + " / " + cell.getColumnEnd();
     }
 
     private Div meeting(String text) {

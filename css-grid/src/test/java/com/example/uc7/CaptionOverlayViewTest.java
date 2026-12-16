@@ -12,6 +12,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest
 @ViewPackages(classes = CaptionOverlayView.class)
@@ -29,7 +30,9 @@ class CaptionOverlayViewTest extends SpringBrowserlessTest {
             banner.grid().getChildren().forEach(item -> {
                 GridCell cell = banner.grid().getCell(item);
                 assertEquals("1", cell.getColumnStart());
+                assertNull(cell.getColumnEnd(), "one column");
                 assertEquals("1", cell.getRowStart());
+                assertNull(cell.getRowEnd(), "one row");
             });
             assertAlignment(banner.caption(), "end", null);
             assertAlignment(banner.badge(), "start", "end");

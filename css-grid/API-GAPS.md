@@ -37,7 +37,8 @@ Upstream: https://github.com/vaadin/flow-components/issues/1535
 
 ## 2. `Style` has no setters for grid properties
 
-**Where it bites:** `CssGrid` and the views that set styles directly
+**Where it bites:** any code that styles a grid without `CssGrid`;
+`CssGrid` hides it behind Viritin's own typed style wrapper
 **Symptom:** `Style` has `setDisplay(Display.GRID)`, `setGap(String)`,
 `setAlignItems` and `setAlignSelf`. It has nothing for
 `grid-template-columns`, `grid-template-rows`, `grid-auto-rows`,
