@@ -5,6 +5,7 @@ import java.util.List;
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
+import com.example.cssgrid.GridPosition;
 import com.example.views.MainLayout;
 
 import com.vaadin.flow.component.Component;
@@ -75,12 +76,12 @@ public class DashboardView extends VerticalLayout {
         dashboard.addClassName("uc1-dashboard");
         dashboard.setWidthFull();
         // tag::layout[]
-        dashboard.setMinimumColumnWidth("10rem");
-        dashboard.setMinimumRowHeight("7rem");
-        dashboard.setSpacing("1rem");
+        dashboard
+                .setColumns("repeat(auto-fill, minmax(min(100%, 10rem), 1fr))");
+        dashboard.setAutoRows("minmax(7rem, auto)");
+        dashboard.setGap("1rem");
         dashboard.add(chart);
-        dashboard.setColspan(chart, 2);
-        dashboard.setRowspan(chart, 2);
+        dashboard.setPosition(chart, span(ChartSize.LARGE));
         dashboard.add(kpi("Revenue", "€128k", "+4% this week"),
                 kpi("Orders", "1,284", "+2% this week"),
                 kpi("Returns", "36", "−8% this week"),
@@ -91,21 +92,25 @@ public class DashboardView extends VerticalLayout {
                 kpi("Refunds", "€2.1k", "−5% this week"));
         Component table = table();
         dashboard.add(table);
-        dashboard.setColspanFull(table);
-        chartSize.addValueChangeListener(e -> {
-            dashboard.setColspan(chart, e.getValue().columns);
-            dashboard.setRowspan(chart, e.getValue().rows);
-        });
+        // GridPosition has no way to end at the last line (-1).
+        table.getElement().getStyle().set("grid-column", "1 / -1");
+        chartSize.addValueChangeListener(
+                e -> dashboard.setPosition(chart, span(e.getValue())));
         // end::layout[]
 
         add(chartSize, dashboard);
         add(new BuiltWith("GridLayout", "CSS grid · Java API").point(
-                "setMinimumColumnWidth(\"10rem\") makes as many columns of at least 10rem as fit.")
-                .point("setColspan(chart, 2) and setRowspan(chart, 2) let the chart cover two columns and two rows; the KPI tiles fill the cells around it.")
-                .point("setMinimumRowHeight(\"7rem\") gives every row a height, so a chart that spans two rows is as tall as two tiles.")
-                .point("setColspanFull(table) stretches the table from the first to the last column.")
-                .java("uc1/DashboardView", "layout")
-                .java("cssgrid/GridLayout"));
+                "setColumns(\"repeat(auto-fill, minmax(min(100%, 10rem), 1fr))\") makes as many columns of at least 10rem as fit.")
+                .point("A GridPosition with columnSpan(2) and rowSpan(2) lets the chart cover two columns and two rows; the KPI tiles fill the cells around it.")
+                .point("setAutoRows(\"minmax(7rem, auto)\") gives every row a height, so a chart that spans two rows is as tall as two tiles.")
+                .point("The table spans all columns with grid-column: 1 / -1 through getStyle(), because GridPosition only takes positive lines.")
+                .java("uc1/DashboardView", "layout").java("cssgrid/GridLayout")
+                .java("cssgrid/GridPosition"));
+    }
+
+    private static GridPosition span(ChartSize size) {
+        return GridPosition.builder().columnSpan(size.columns)
+                .rowSpan(size.rows).build();
     }
 
     private static Component kpi(String label, String value, String trend) {

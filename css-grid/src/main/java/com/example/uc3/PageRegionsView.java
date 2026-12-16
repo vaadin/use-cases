@@ -4,7 +4,6 @@ import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.cssgrid.GridLayout;
 import com.example.views.MainLayout;
-import org.jspecify.annotations.Nullable;
 
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
@@ -100,8 +99,13 @@ public class PageRegionsView extends VerticalLayout {
 
         page.addClassName("uc3-page");
         page.setWidthFull();
-        page.setSpacing("0.5rem");
+        page.setGap("0.5rem");
         page.add(header, nav, main, aside, footer);
+        page.setArea(header, "header");
+        page.setArea(nav, "nav");
+        page.setArea(main, "main");
+        page.setArea(aside, "aside");
+        page.setArea(footer, "footer");
 
         // tag::breakpoints[]
         Signal<Arrangement> arrangement = page.getElement().sizeSignal()
@@ -119,7 +123,7 @@ public class PageRegionsView extends VerticalLayout {
         add(new BuiltWith("layouts by width",
                 "CSS grid · Java API · server round trip")
                 .point("Element#sizeSignal() reports the width of the grid; a signal maps it to one of three layouts.")
-                .point("An effect runs the layout: setColumns, setColumnWidth, and setColumn, setRow, setRowspan or setColspanFull for each region.")
+                .point("Each region gets a name once with setArea. An effect switches the layout with setColumns and setTemplateAreas, which draw where each named region goes.")
                 .point("The browser reports every resize to the server, and the first layout is the narrow one until the first report (API-GAPS.md #3).")
                 .java("uc3/PageRegionsView", "breakpoints")
                 .java("uc3/PageRegionsView", "arrange"));
@@ -129,43 +133,20 @@ public class PageRegionsView extends VerticalLayout {
     private void arrange(Arrangement arrangement) {
         switch (arrangement) {
         case NARROW -> {
-            page.setColumns(1);
-            page.setColumnWidth(0, null);
-            place(header, 0, 0, 1);
-            place(main, 0, 1, 1);
-            place(nav, 0, 2, 1);
-            place(aside, 0, 3, 1);
-            place(footer, 0, 4, 1);
+            page.setColumns("1fr");
+            page.setTemplateAreas("header", "main", "nav", "aside", "footer");
         }
         case MEDIUM -> {
-            page.setColumns(2);
-            page.setColumnWidth(0, "10rem");
-            place(header, null, 0, 1);
-            place(nav, 0, 1, 2);
-            place(main, 1, 1, 1);
-            place(aside, 1, 2, 1);
-            place(footer, null, 3, 1);
+            page.setColumns("10rem 1fr");
+            page.setTemplateAreas("header header", "nav main", "nav aside",
+                    "footer footer");
         }
         case WIDE -> {
-            page.setColumns(3);
-            page.setColumnWidth(0, "10rem");
-            page.setColumnWidth(2, "12rem");
-            place(header, null, 0, 1);
-            place(nav, 0, 1, 1);
-            place(main, 1, 1, 1);
-            place(aside, 2, 1, 1);
-            place(footer, null, 2, 1);
+            page.setColumns("10rem 1fr 12rem");
+            page.setTemplateAreas("header header header", "nav main aside",
+                    "footer footer footer");
         }
         }
-    }
-
-    /** Places a region; a {@code null} column means the whole row. */
-    private void place(Div region, @Nullable Integer column, int row,
-            int rowspan) {
-        page.setColspanFull(region, column == null);
-        page.setColumn(region, column);
-        page.setRow(region, row);
-        page.setRowspan(region, rowspan);
     }
     // end::arrange[]
 

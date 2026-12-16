@@ -5,7 +5,6 @@ import java.time.Duration;
 import java.time.LocalTime;
 
 import com.example.ElementSizeSimulator;
-import com.example.cssgrid.GridLayout;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -42,7 +41,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         // Column 0 holds the times, so Wednesday is column 3. Row 0 holds
         // the day names, row 1 is 08:00 and each half hour is one row: 10:00
         // is row 5.
-        assertEquals("3/5+2", cell(view, meeting));
+        assertEquals("4 / span 1 · 6 / span 2", cell(view, meeting));
         assertEquals(view.calendar(), meeting.getParent().orElseThrow());
     }
 
@@ -70,8 +69,10 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         view.addMeeting(new WeekCalendarView.Meeting("Retro", DayOfWeek.TUESDAY,
                 LocalTime.of(15, 0), Duration.ofHours(1)));
 
-        assertEquals("5/19+2", cell(view, meeting("Wrap-up · 17:00–18:00")));
-        assertEquals("2/15+2", cell(view, meeting("Retro · 15:00–16:00")));
+        assertEquals("6 / span 1 · 20 / span 2",
+                cell(view, meeting("Wrap-up · 17:00–18:00")));
+        assertEquals("3 / span 1 · 16 / span 2",
+                cell(view, meeting("Retro · 15:00–16:00")));
     }
 
     @Test
@@ -86,7 +87,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         endDrag(standup);
 
         assertEquals("Standup · 14:00–14:30", standup.getText());
-        assertEquals("3/13+1", cell(view, standup));
+        assertEquals("4 / span 1 · 14 / span 1", cell(view, standup));
         assertFalse(view.calendar().hasClassName("uc4-dragging"));
         assertFalse(standup.hasClassName("uc4-moving"));
     }
@@ -113,7 +114,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         startDrag(planning, 0);
         drop(view.slot(DayOfWeek.FRIDAY, LocalTime.of(17, 30)));
         assertEquals("Planning · 16:00–18:00", planning.getText());
-        assertEquals("5/17+4", cell(view, planning));
+        assertEquals("6 / span 1 · 18 / span 4", cell(view, planning));
     }
 
     @Test
@@ -133,17 +134,16 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
 
     @Test
     void daysAndSlotsStartAfterTheHeaderRowAndHourColumn() {
-        assertEquals(1, WeekCalendarView.row(WeekCalendarView.DAY_START));
-        assertEquals(21, WeekCalendarView.row(WeekCalendarView.DAY_END));
-        assertEquals(1, WeekCalendarView.column(DayOfWeek.MONDAY));
-        assertEquals(5, WeekCalendarView.column(DayOfWeek.FRIDAY));
+        assertEquals(2, WeekCalendarView.row(WeekCalendarView.DAY_START));
+        assertEquals(22, WeekCalendarView.row(WeekCalendarView.DAY_END));
+        assertEquals(2, WeekCalendarView.column(DayOfWeek.MONDAY));
+        assertEquals(6, WeekCalendarView.column(DayOfWeek.FRIDAY));
     }
 
-    /** A meeting's cell as {@code column/row+rowspan}. */
+    /** A meeting's {@code grid-column} and {@code grid-row} styles. */
     private static String cell(WeekCalendarView view, Div meeting) {
-        GridLayout calendar = view.calendar();
-        return calendar.getColumn(meeting) + "/" + calendar.getRow(meeting)
-                + "+" + calendar.getRowspan(meeting);
+        return meeting.getStyle().get("grid-column") + " · "
+                + meeting.getStyle().get("grid-row");
     }
 
     private Div meeting(String text) {

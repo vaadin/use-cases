@@ -1,8 +1,10 @@
 # CSS Grid Layout — API gaps
 
 Where Vaadin's API made a use case in this module impossible, awkward or
-surprising. The module's own `GridLayout` (`com.example.cssgrid`) works around
-the first gap. The other gaps would affect a `GridLayout` in Flow too.
+surprising. The module's copy of the proposed `GridLayout`
+(`com.example.cssgrid`) works around the first gap. Gaps 6 to 8 are in the
+proposed `GridLayout` itself; the others would affect any grid layout in
+Flow.
 
 ## 1. No grid layout component
 
@@ -12,19 +14,21 @@ for flex box, and `FormLayout`, `Dashboard` and `Board` for one kind of grid
 each. There is no general layout to set columns and rows, or to place a
 component in a given cell or span. An application has to style a `Div` with
 `display: grid` and write every grid property by its CSS name.
-**Workaround used:** the module's `GridLayout`. Its API follows
-`HorizontalLayout` and `VerticalLayout` and needs no CSS grid syntax:
-- `setColumns(Integer)`, `setMinimumColumnWidth(String)`,
-  `setColumnWidth(int, String)` and `setColumnFlexGrow(int, double)`;
-- `setRowHeight`, `setRowFlexGrow` and `setMinimumRowHeight`;
-- `setDenseLayout(boolean)`;
-- `setSpacing`, `setColumnSpacing` and `setRowSpacing`;
-- `setColspan`, `setColspanFull`, `setRowspan`, `setColumn` and `setRow`;
-- horizontal and vertical component alignment with `FlexComponent.Alignment`.
+**Workaround used:** a copy of the `GridLayout` proposed on the
+`gridlayout` branch of `emarc/flow-components`. Its API follows the CSS grid
+properties:
+- `setColumns`, `setRows`, `setTemplateAreas`, `setAutoRows` and
+  `setAutoColumns` take CSS strings; `setColumns(int)` writes
+  `repeat(n, 1fr)`;
+- `setGap`, `setColumnGap` and `setRowGap`, or spacing theme variants;
+- `setAutoFlow(AutoFlow)`, and the item and content alignment of the
+  container with their own enums;
+- `setPosition(component, GridPosition)`, counted from 1, or
+  `setArea(component, name)`;
+- `setJustifySelf` / `setAlignSelf` with `SelfAlignment`.
 
-Every setter has a getter, and every CSS length also takes `(float, Unit)`.
-**Suggested API:** a `GridLayout` in `vaadin-ordered-layout-flow` with this
-shape.
+**Suggested API:** a `GridLayout` in `vaadin-ordered-layout-flow`, with
+the gaps below covered.
 Upstream: https://github.com/vaadin/flow-components/issues/1535
 
 ## 2. `Style` has no setters for grid properties
@@ -44,8 +48,8 @@ ones, such as `setGridTemplateColumns(String)` and
 ## 3. Rearranging by width needs a server round trip
 
 **Where it bites:** UC3 / `PageRegionsView.java`
-**Symptom:** `setMinimumColumnWidth` changes the number of columns in the
-browser. Moving components to other cells at a given width has no API: in
+**Symptom:** a `repeat(auto-fill, …)` column template changes the number of
+columns in the browser. Moving components to other cells at a given width has no API: in
 CSS that is a container query (`@container (min-width: 600px) { … }`). Flow
 writes styles inline, and an inline style can not hold a query. So the view
 reads `Element#sizeSignal()` and moves the regions on the server. As a
@@ -56,7 +60,7 @@ result:
 - the width is 0 until the first report, so a wide page first renders with
   the narrow layout and then changes.
 **Workaround used:** a `Signal.effect` on `Element#sizeSignal()` that calls
-`setColumns`, `setColumn`, `setRow` and so on. Writing the queries in a
+`setColumns` and `setTemplateAreas`. Writing the queries in a
 stylesheet would avoid the round trip, but then the layout is no longer
 defined in Java.
 **Suggested API:** layouts by width that the browser applies, e.g.
@@ -69,7 +73,7 @@ width crosses given thresholds.
 **Where it bites:** UC3 / `PageRegionsViewTest.java`, UC4 /
 `WeekCalendarViewTest.java`
 **Symptom:** browserless tests can not set the size the browser reports, so
-they can not check which layout UC3 shows, or how far a dragged meeting moves
+they can not check which area template UC3 shows, or how far a dragged meeting moves
 in UC4. They also can not check the layout itself: where the browser puts a
 component depends on CSS that only a browser evaluates.
 **Workaround used:** the tests' `com.example.ElementSizeSimulator` invokes the
@@ -88,24 +92,50 @@ browser.
 grid's columns. Only light-DOM children take part. `Card` puts its content in
 slots of its shadow DOM, so the fields in a `Card` can not use the columns of
 the grid around it.
-**Workaround used:** the cards are plain `div`s styled to look like cards.
+**Workaround used:** the cards are nested `GridLayout`s styled to look like
+cards.
 **Suggested API:** a way to make a `Card` (and similar containers) lay out
 its content on the outer grid, e.g. a theme variant that lays out the
 content slot with `display: grid; grid-template-columns: subgrid`.
 
-## 6. No subgrid in `GridLayout`
+## 6. A component can not span to the last column
 
-**Where it bites:** UC6 / `AlignedCardsView.java`
-**Symptom:** a card inside a `GridLayout` can not take its columns from the
-layout around it. A nested `GridLayout` writes its own
-`grid-template-columns`, so setting `subgrid` through `getStyle()` is
-overwritten by the next column setting.
-**Workaround used:** the cards are plain `div`s, and `uc6.css` gives them
-`display: grid; grid-template-columns: subgrid`.
-**Suggested API:** `GridLayout#setSubgrid(boolean)` (or separate column and
-row variants) for a `GridLayout` that is a component of another one.
+**Where it bites:** UC1 / `DashboardView.java`
+**Symptom:** the dashboard has as many columns as fit, and the table should
+span all of them. In CSS that is `grid-column: 1 / -1`. `GridPosition`
+rejects a line below 1, and `columnSpan` needs a fixed count.
+**Workaround used:** `table.getElement().getStyle().set("grid-column",
+"1 / -1")`.
+**Suggested API:** negative lines in `GridPosition`, or a
+`GridPosition.fullRow()` shortcut.
 
-## 7. A drop does not say which grid cell it hit
+## 7. No maximum column count for responsive columns
+
+**Where it bites:** UC2 / `ProductGalleryView.java`
+**Symptom:** "as many columns of at least 240px as fit, but at most 3" has
+no setter. The view builds
+`repeat(auto-fill, minmax(max(min(100%, 240px), (100% - 2 * 1rem) / 3), 1fr))`
+itself. The formula repeats the gap, so changing `setGap` alone breaks the
+maximum.
+**Workaround used:** the view keeps the gap in a constant and passes it to
+both `setGap` and the formula.
+**Suggested API:** typed helpers for the common column templates, e.g.
+`setColumns(int maxColumns, String minimumColumnWidth)`, that read the gap
+themselves.
+
+## 8. Theme variants overwrite the gap
+
+**Where it bites:** none of the use cases; found while reading
+`GridLayout.java`
+**Symptom:** `addThemeVariants` and `removeThemeVariants` also write the
+`gap`, `padding` and `margin` styles inline. Without a spacing variant they
+remove `gap`. So `setGap("1rem")` followed by
+`addThemeVariants(GridLayoutVariant.LUMO_PADDING)` loses the gap.
+**Workaround used:** the use cases use `setGap` and no theme variants.
+**Suggested API:** let the variants work through the theme attribute and the
+stylesheet only, so they never touch inline styles.
+
+## 9. A drop does not say which grid cell it hit
 
 **Where it bites:** UC4 / `WeekCalendarView.java`
 **Symptom:** `DropEvent` gives the drop position in pixels relative to the

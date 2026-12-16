@@ -1,641 +1,1000 @@
+/*
+ * Copyright 2000-2025 Vaadin Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not
+ * use this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations under
+ * the License.
+ */
 package com.example.cssgrid;
 
-import java.io.Serializable;
-import java.util.Locale;
-import java.util.Map;
+import java.util.Arrays;
 import java.util.Objects;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
-
-import org.jspecify.annotations.Nullable;
 
 import com.vaadin.flow.component.ClickNotifier;
 import com.vaadin.flow.component.Component;
-import com.vaadin.flow.component.ComponentUtil;
-import com.vaadin.flow.component.HasComponents;
+import com.vaadin.flow.component.HasElement;
+import com.vaadin.flow.component.HasOrderedComponents;
 import com.vaadin.flow.component.HasSize;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.Tag;
-import com.vaadin.flow.component.Unit;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
-import com.vaadin.flow.dom.Style;
+import com.vaadin.flow.component.dependency.CssImport;
+import com.vaadin.flow.component.orderedlayout.ThemableLayout;
+import com.vaadin.flow.component.shared.HasThemeVariant;
 
 /**
- * A layout that arranges components in columns and rows, so content lines up in
- * two directions at once without nesting layouts.
+ * A layout component that implements CSS Grid Layout.
  * <p>
- * Components fill the cells in the order they are added, and the layout starts
- * a new row when the previous one is full. Without any configuration the layout
- * has one column and the default spacing. Rows are added as components need
- * them.
+ * This component uses a simple {@code <div>} element with {@code display: grid}
+ * to create grid-based layouts. It provides a Java API for configuring CSS Grid
+ * properties including template columns/rows, gaps, and item placement.
  * <p>
- * The layout sets or removes the {@code grid-template-columns},
- * {@code grid-template-rows}, {@code grid-auto-rows}, {@code grid-auto-flow}
- * and gap styles itself, so leave those to the Java API. Any other grid
- * property is within reach through {@link #getStyle()}. Span, position and
- * alignment of a component are stored as styles on the component, as with
- * {@code FlexLayout}. They stay when the component is removed from the layout.
+ * Example usage:
+ *
+ * <pre>
+ * GridLayout grid = new GridLayout();
+ * grid.setColumns("1fr 2fr 1fr");
+ * grid.setRows("auto auto");
+ * grid.setGap("10px");
+ *
+ * Div header = new Div();
+ * grid.add(header);
+ * grid.setPosition(header,
+ *         GridPosition.builder().column(1).columnSpan(3).row(1).build());
+ * </pre>
+ *
+ * @see <a href=
+ *      "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Grid_Layout">CSS
+ *      Grid Layout on MDN</a>
  */
-@Tag("div")
+@Tag(Tag.DIV)
+@CssImport("./vaadin-grid-layout/lumo-grid-layout.css")
 public class GridLayout extends Component
-        implements HasComponents, HasSize, HasStyle, ClickNotifier<GridLayout> {
-
-    /** The spacing between cells when none is set. */
-    public static final String DEFAULT_SPACING = "var(--vaadin-gap-s, 8px)";
-
-    private @Nullable Integer columns;
-    private @Nullable String minimumColumnWidth;
-    private final TreeMap<Integer, String> columnWidths = new TreeMap<>();
-    private final TreeMap<Integer, Double> columnFlexGrows = new TreeMap<>();
-    private final TreeMap<Integer, String> rowHeights = new TreeMap<>();
-    private final TreeMap<Integer, Double> rowFlexGrows = new TreeMap<>();
-    private @Nullable String minimumRowHeight;
-    private boolean denseLayout;
-    private @Nullable String spacing;
-    private @Nullable String columnSpacing;
-    private @Nullable String rowSpacing;
-    private Alignment defaultHorizontalAlignment = Alignment.STRETCH;
-    private Alignment defaultVerticalAlignment = Alignment.STRETCH;
+        implements HasOrderedComponents, HasStyle, HasSize, ThemableLayout,
+        ClickNotifier<GridLayout>, HasThemeVariant<GridLayoutVariant> {
 
     /**
-     * Where a component sits and how it is aligned; stored on the component.
+     * Enum for item alignment values used with CSS Grid's justify-items and
+     * align-items properties. These control how items are aligned within their
+     * grid cells.
      */
-    private static final class Cell implements Serializable {
-        private @Nullable Integer column;
-        private @Nullable Integer row;
-        private int colspan = 1;
-        private int rowspan = 1;
-        private boolean colspanFull;
-        private Alignment horizontalAlignment = Alignment.AUTO;
-        private Alignment verticalAlignment = Alignment.AUTO;
+    public enum ItemAlignment {
+
+        /**
+         * Items are positioned at the start of the cell.
+         */
+        START("start"),
+
+        /**
+         * Items are positioned at the end of the cell.
+         */
+        END("end"),
+
+        /**
+         * Items are positioned at the center of the cell.
+         */
+        CENTER("center"),
+
+        /**
+         * Items are stretched to fill the cell (default behavior).
+         */
+        STRETCH("stretch"),
+
+        /**
+         * Items are aligned such that their baselines align.
+         */
+        BASELINE("baseline");
+
+        private final String cssValue;
+
+        ItemAlignment(String cssValue) {
+            this.cssValue = cssValue;
+        }
+
+        String getCssValue() {
+            return cssValue;
+        }
+
+        static ItemAlignment fromCssValue(String cssValue,
+                ItemAlignment defaultValue) {
+            return Arrays.stream(values())
+                    .filter(a -> a.getCssValue().equals(cssValue)).findFirst()
+                    .orElse(defaultValue);
+        }
     }
 
-    /** Creates a layout with one column. */
+    /**
+     * Enum for self-alignment values used with CSS Grid's justify-self and
+     * align-self properties. These control how individual items override the
+     * container's item alignment.
+     */
+    public enum SelfAlignment {
+
+        /**
+         * The item inherits the container's justify-items/align-items value.
+         */
+        AUTO("auto"),
+
+        /**
+         * Item is positioned at the start of the cell.
+         */
+        START("start"),
+
+        /**
+         * Item is positioned at the end of the cell.
+         */
+        END("end"),
+
+        /**
+         * Item is positioned at the center of the cell.
+         */
+        CENTER("center"),
+
+        /**
+         * Item is stretched to fill the cell.
+         */
+        STRETCH("stretch"),
+
+        /**
+         * Item is aligned such that its baseline aligns with other baselines.
+         */
+        BASELINE("baseline");
+
+        private final String cssValue;
+
+        SelfAlignment(String cssValue) {
+            this.cssValue = cssValue;
+        }
+
+        String getCssValue() {
+            return cssValue;
+        }
+
+        static SelfAlignment fromCssValue(String cssValue,
+                SelfAlignment defaultValue) {
+            return Arrays.stream(values())
+                    .filter(a -> a.getCssValue().equals(cssValue)).findFirst()
+                    .orElse(defaultValue);
+        }
+    }
+
+    /**
+     * Enum for content alignment values used with CSS Grid's justify-content
+     * and align-content properties. These control how the grid tracks are
+     * distributed within the container when there is extra space.
+     */
+    public enum ContentAlignment {
+
+        /**
+         * Default browser behavior. For CSS Grid, this behaves like STRETCH for
+         * auto-sized tracks, distributing extra space to expand them.
+         */
+        NORMAL("normal"),
+
+        /**
+         * Tracks are positioned at the start of the container.
+         */
+        START("start"),
+
+        /**
+         * Tracks are positioned at the end of the container.
+         */
+        END("end"),
+
+        /**
+         * Tracks are positioned at the center of the container.
+         */
+        CENTER("center"),
+
+        /**
+         * Tracks are stretched to fill the container.
+         */
+        STRETCH("stretch"),
+
+        /**
+         * Tracks are distributed evenly. The first track is flush with the
+         * start, the last is flush with the end.
+         */
+        SPACE_BETWEEN("space-between"),
+
+        /**
+         * Tracks are distributed evenly with half-size space on either end.
+         */
+        SPACE_AROUND("space-around"),
+
+        /**
+         * Tracks are distributed evenly with equal space around them.
+         */
+        SPACE_EVENLY("space-evenly");
+
+        private final String cssValue;
+
+        ContentAlignment(String cssValue) {
+            this.cssValue = cssValue;
+        }
+
+        String getCssValue() {
+            return cssValue;
+        }
+
+        static ContentAlignment fromCssValue(String cssValue,
+                ContentAlignment defaultValue) {
+            return Arrays.stream(values())
+                    .filter(a -> a.getCssValue().equals(cssValue)).findFirst()
+                    .orElse(defaultValue);
+        }
+    }
+
+    /**
+     * Enum for grid-auto-flow property values.
+     */
+    public enum AutoFlow {
+
+        /**
+         * Items are placed by filling each row in turn, adding new rows as
+         * necessary.
+         */
+        ROW("row"),
+
+        /**
+         * Items are placed by filling each column in turn, adding new columns
+         * as necessary.
+         */
+        COLUMN("column"),
+
+        /**
+         * Items are placed by filling each row, attempting to fill in holes
+         * earlier in the grid.
+         */
+        ROW_DENSE("row dense"),
+
+        /**
+         * Items are placed by filling each column, attempting to fill in holes
+         * earlier in the grid.
+         */
+        COLUMN_DENSE("column dense");
+
+        private final String cssValue;
+
+        AutoFlow(String cssValue) {
+            this.cssValue = cssValue;
+        }
+
+        String getCssValue() {
+            return cssValue;
+        }
+
+        static AutoFlow fromCssValue(String cssValue, AutoFlow defaultValue) {
+            return Arrays.stream(values())
+                    .filter(af -> af.getCssValue().equals(cssValue)).findFirst()
+                    .orElse(defaultValue);
+        }
+    }
+
+    /**
+     * CSS class name used for styling GridLayout elements.
+     */
+    private static final String GRID_LAYOUT_CLASS = "vaadin-grid-layout";
+
+    /**
+     * Default constructor. Creates an empty grid layout.
+     */
     public GridLayout() {
-        getStyle().setDisplay(Style.Display.GRID);
-        updateColumns();
-        updateRows();
-        updateSpacing();
+        getElement().getClassList().add(GRID_LAYOUT_CLASS);
+        getStyle().set("display", "grid");
     }
 
-    /** Creates a layout with the given number of equally wide columns. */
-    public GridLayout(int columns) {
-        this();
-        setColumns(columns);
-    }
-
-    /** Creates a layout with one column and adds the given components. */
+    /**
+     * Convenience constructor to create a layout with the children already
+     * inside it.
+     *
+     * @param children
+     *            the items to add to this layout
+     * @see #add(Component...)
+     */
     public GridLayout(Component... children) {
         this();
         add(children);
     }
 
-    // Columns and rows
+    // ==================== Wrap (Not Supported) ====================
 
     /**
-     * Sets the number of columns. While a minimum column width is set, this is
-     * the maximum number of columns.
+     * CSS Grid does not support wrap in the same way as flexbox layouts. This
+     * method is not supported and will throw an exception.
+     * <p>
+     * For responsive wrapping behavior in CSS Grid, use
+     * {@link #setColumns(String)} with {@code auto-fill} or {@code auto-fit}:
+     * 
+     * <pre>
+     * grid.setColumns("repeat(auto-fill, minmax(200px, 1fr))");
+     * </pre>
+     *
+     * @param wrap
+     *            ignored
+     * @throws UnsupportedOperationException
+     *             always
+     */
+    @Override
+    public void setWrap(boolean wrap) {
+        throw new UnsupportedOperationException(
+                "CSS Grid does not support wrap. Use setColumns(\"repeat(auto-fill, minmax(200px, 1fr))\") for responsive layouts.");
+    }
+
+    /**
+     * CSS Grid does not support wrap in the same way as flexbox layouts.
+     *
+     * @return always false
+     */
+    @Override
+    public boolean isWrap() {
+        return false;
+    }
+
+    // ==================== Column/Row Template Methods ====================
+
+    /**
+     * Sets the grid-template-columns CSS property.
+     * <p>
+     * Examples:
+     * <ul>
+     * <li>{@code "1fr 2fr 1fr"} - three columns with relative widths</li>
+     * <li>{@code "100px auto 100px"} - fixed/auto/fixed widths</li>
+     * <li>{@code "repeat(3, 1fr)"} - three equal columns</li>
+     * <li>{@code "repeat(auto-fill, minmax(200px, 1fr))"} - responsive
+     * columns</li>
+     * </ul>
      *
      * @param columns
-     *            the number of columns, at least 1, or {@code null} for one
-     *            column, or as many as fit with a minimum column width
+     *            the column template, or null to remove
      */
-    public void setColumns(@Nullable Integer columns) {
-        if (columns != null && columns < 1) {
-            throw new IllegalArgumentException(
-                    "a layout has at least 1 column, was " + columns);
+    public void setColumns(String columns) {
+        if (columns == null) {
+            getStyle().remove(
+                    GridLayoutConstants.GRID_TEMPLATE_COLUMNS_CSS_PROPERTY);
+        } else {
+            getStyle().set(
+                    GridLayoutConstants.GRID_TEMPLATE_COLUMNS_CSS_PROPERTY,
+                    columns);
         }
-        this.columns = columns;
-        updateColumns();
-    }
-
-    /** The number of columns, or {@code null} if not set. */
-    public @Nullable Integer getColumns() {
-        return columns;
     }
 
     /**
-     * Makes the number of columns depend on the width of the layout itself: no
-     * column gets narrower than this, and the columns share the width that is
-     * left. With {@link #setColumns(Integer)} the layout has at most that many
-     * columns. While it is set, column widths and column flex grows have no
-     * effect.
+     * Convenience method to create equal-width columns.
      *
-     * @param width
-     *            a CSS length, or {@code null} for a fixed number of columns
-     */
-    public void setMinimumColumnWidth(@Nullable String width) {
-        minimumColumnWidth = width;
-        updateColumns();
-    }
-
-    /** @see #setMinimumColumnWidth(String) */
-    public void setMinimumColumnWidth(float width, Unit unit) {
-        setMinimumColumnWidth(css(width, unit));
-    }
-
-    /** The minimum column width, or {@code null} if not set. */
-    public @Nullable String getMinimumColumnWidth() {
-        return minimumColumnWidth;
-    }
-
-    /**
-     * Gives one column a fixed width. Columns count from 0. A column at or
-     * beyond the number of columns is not affected.
-     *
-     * @param width
-     *            a CSS length, or {@code null} to use the column's flex grow
-     */
-    public void setColumnWidth(int column, @Nullable String width) {
-        put(columnWidths, checkIndex(column), width);
-        updateColumns();
-    }
-
-    /** @see #setColumnWidth(int, String) */
-    public void setColumnWidth(int column, float width, Unit unit) {
-        setColumnWidth(column, css(width, unit));
-    }
-
-    /** The fixed width of a column, or {@code null} if not set. */
-    public @Nullable String getColumnWidth(int column) {
-        return columnWidths.get(column);
-    }
-
-    /**
-     * Sets a column's share of the width that the columns with a fixed width
-     * leave. The default is 1. A column with 2 is twice as wide as a column
-     * with 1, and a column with 0 is as wide as its content.
-     *
+     * @param count
+     *            the number of equal columns
      * @throws IllegalArgumentException
-     *             if the value is negative, infinite or NaN
+     *             if count is less than 1
      */
-    public void setColumnFlexGrow(int column, double flexGrow) {
-        columnFlexGrows.put(checkIndex(column), checkFlexGrow(flexGrow));
-        updateColumns();
-    }
-
-    /** A column's flex grow; 1 if not set. */
-    public double getColumnFlexGrow(int column) {
-        return columnFlexGrows.getOrDefault(column, 1.0);
+    public void setColumns(int count) {
+        if (count < 1) {
+            throw new IllegalArgumentException("Column count must be >= 1");
+        }
+        setColumns("repeat(" + count + ", 1fr)");
     }
 
     /**
-     * Gives one row a fixed height. Rows count from 0.
+     * Gets the current grid-template-columns value.
      *
-     * @param height
-     *            a CSS length, or {@code null} to use the row's flex grow
+     * @return the columns template or null if not set
      */
-    public void setRowHeight(int row, @Nullable String height) {
-        put(rowHeights, checkIndex(row), height);
-        updateRows();
-    }
-
-    /** @see #setRowHeight(int, String) */
-    public void setRowHeight(int row, float height, Unit unit) {
-        setRowHeight(row, css(height, unit));
-    }
-
-    /** The fixed height of a row, or {@code null} if not set. */
-    public @Nullable String getRowHeight(int row) {
-        return rowHeights.get(row);
+    public String getColumns() {
+        return getStyle()
+                .get(GridLayoutConstants.GRID_TEMPLATE_COLUMNS_CSS_PROPERTY);
     }
 
     /**
-     * Sets a row's share of the height that the other rows leave. The default
-     * is 0: the row is as high as its content. It only has an effect when the
-     * layout has a height.
+     * Sets the grid-template-rows CSS property.
+     * <p>
+     * Examples:
+     * <ul>
+     * <li>{@code "auto 1fr auto"} - header/content/footer pattern</li>
+     * <li>{@code "100px 200px"} - fixed heights</li>
+     * <li>{@code "repeat(3, minmax(100px, auto))"} - minimum heights</li>
+     * </ul>
      *
+     * @param rows
+     *            the row template, or null to remove
+     */
+    public void setRows(String rows) {
+        if (rows == null) {
+            getStyle().remove(
+                    GridLayoutConstants.GRID_TEMPLATE_ROWS_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.GRID_TEMPLATE_ROWS_CSS_PROPERTY,
+                    rows);
+        }
+    }
+
+    /**
+     * Convenience method to create equal-height rows.
+     *
+     * @param count
+     *            the number of equal rows
      * @throws IllegalArgumentException
-     *             if the value is negative, infinite or NaN
+     *             if count is less than 1
      */
-    public void setRowFlexGrow(int row, double flexGrow) {
-        rowFlexGrows.put(checkIndex(row), checkFlexGrow(flexGrow));
-        updateRows();
-    }
-
-    /** A row's flex grow; 0 if not set. */
-    public double getRowFlexGrow(int row) {
-        return rowFlexGrows.getOrDefault(row, 0.0);
+    public void setRows(int count) {
+        if (count < 1) {
+            throw new IllegalArgumentException("Row count must be >= 1");
+        }
+        setRows("repeat(" + count + ", 1fr)");
     }
 
     /**
-     * Keeps rows at least this high; rows with more content still grow. Rows
-     * with a fixed height keep it.
+     * Gets the current grid-template-rows value.
      *
-     * @param height
-     *            a CSS length, or {@code null} to size rows by their content
+     * @return the rows template or null if not set
      */
-    public void setMinimumRowHeight(@Nullable String height) {
-        minimumRowHeight = height;
-        updateRows();
+    public String getRows() {
+        return getStyle()
+                .get(GridLayoutConstants.GRID_TEMPLATE_ROWS_CSS_PROPERTY);
     }
 
-    /** @see #setMinimumRowHeight(String) */
-    public void setMinimumRowHeight(float height, Unit unit) {
-        setMinimumRowHeight(css(height, unit));
-    }
-
-    /** The minimum row height, or {@code null} if not set. */
-    public @Nullable String getMinimumRowHeight() {
-        return minimumRowHeight;
-    }
+    // ==================== Template Areas Methods ====================
 
     /**
-     * Lets later components fill the cells that a wide or tall component left
-     * empty. It changes the visual order only: keyboard navigation and screen
-     * readers still follow the order the components were added in.
-     */
-    public void setDenseLayout(boolean denseLayout) {
-        this.denseLayout = denseLayout;
-        getStyle().set("grid-auto-flow", denseLayout ? "row dense" : "row");
-    }
-
-    /** Whether later components fill empty cells. */
-    public boolean isDenseLayout() {
-        return denseLayout;
-    }
-
-    // Spacing and alignment
-
-    /**
-     * Sets the space between columns and between rows. There is no spacing
-     * around the outer edge.
+     * Sets the grid-template-areas CSS property.
+     * <p>
+     * Each string represents a row, with space-separated area names. Use "."
+     * for empty cells.
+     * <p>
+     * Example:
      *
-     * @param spacing
-     *            a CSS length, or {@code null} for {@link #DEFAULT_SPACING}
-     */
-    public void setSpacing(@Nullable String spacing) {
-        this.spacing = spacing;
-        updateSpacing();
-        // The responsive columns subtract the spacing from the width.
-        updateColumns();
-    }
-
-    /** @see #setSpacing(String) */
-    public void setSpacing(float spacing, Unit unit) {
-        setSpacing(css(spacing, unit));
-    }
-
-    /** The spacing, or {@code null} if the default is used. */
-    public @Nullable String getSpacing() {
-        return spacing;
-    }
-
-    /**
-     * Sets the space between columns only.
+     * <pre>
+     * grid.setTemplateAreas("header header header", "nav    main   aside",
+     *         "footer footer footer");
+     * </pre>
      *
-     * @param spacing
-     *            a CSS length, or {@code null} to use
-     *            {@link #setSpacing(String)}
+     * @param areas
+     *            the area definitions, each string being one row
      */
-    public void setColumnSpacing(@Nullable String spacing) {
-        columnSpacing = spacing;
-        updateSpacing();
-        // The responsive columns subtract the spacing from the width.
-        updateColumns();
-    }
-
-    /** @see #setColumnSpacing(String) */
-    public void setColumnSpacing(float spacing, Unit unit) {
-        setColumnSpacing(css(spacing, unit));
-    }
-
-    /** The column spacing, or {@code null} if the spacing is used. */
-    public @Nullable String getColumnSpacing() {
-        return columnSpacing;
-    }
-
-    /**
-     * Sets the space between rows only.
-     *
-     * @param spacing
-     *            a CSS length, or {@code null} to use
-     *            {@link #setSpacing(String)}
-     */
-    public void setRowSpacing(@Nullable String spacing) {
-        rowSpacing = spacing;
-        updateSpacing();
-    }
-
-    /** @see #setRowSpacing(String) */
-    public void setRowSpacing(float spacing, Unit unit) {
-        setRowSpacing(css(spacing, unit));
-    }
-
-    /** The row spacing, or {@code null} if the spacing is used. */
-    public @Nullable String getRowSpacing() {
-        return rowSpacing;
-    }
-
-    /**
-     * Sets how all components are aligned horizontally inside their cells.
-     * {@link Alignment#AUTO} stands for the default, {@code STRETCH}.
-     */
-    public void setDefaultHorizontalComponentAlignment(Alignment alignment) {
-        defaultHorizontalAlignment = Objects.requireNonNull(alignment);
-        set(getStyle(), "justify-items", css(alignment));
-    }
-
-    /** How components are aligned horizontally by default. */
-    public Alignment getDefaultHorizontalComponentAlignment() {
-        return defaultHorizontalAlignment;
-    }
-
-    /**
-     * Sets how all components are aligned vertically inside their cells.
-     * {@link Alignment#AUTO} stands for the default, {@code STRETCH}.
-     */
-    public void setDefaultVerticalComponentAlignment(Alignment alignment) {
-        defaultVerticalAlignment = Objects.requireNonNull(alignment);
-        set(getStyle(), "align-items", css(alignment));
-    }
-
-    /** How components are aligned vertically by default. */
-    public Alignment getDefaultVerticalComponentAlignment() {
-        return defaultVerticalAlignment;
-    }
-
-    // Per component
-
-    /**
-     * Sets how many columns a component spans. A component that spans more
-     * columns than the layout has adds columns, and the layout overflows: use
-     * {@link #setColspanFull(Component...)} for a full row in a layout with a
-     * minimum column width.
-     */
-    public void setColspan(Component component, int colspan) {
-        cell(component).colspan = checkSpan(colspan);
-        updateCell(component);
-    }
-
-    /** How many columns a component spans; 1 if not set. */
-    public int getColspan(Component component) {
-        return cell(component).colspan;
-    }
-
-    /**
-     * Makes components span all columns, whatever their number is. While it is
-     * on, the component's column and colspan have no effect.
-     */
-    public void setColspanFull(Component... components) {
-        for (Component component : components) {
-            cell(component).colspanFull = true;
-            updateCell(component);
+    public void setTemplateAreas(String... areas) {
+        if (areas == null || areas.length == 0) {
+            getStyle().remove(
+                    GridLayoutConstants.GRID_TEMPLATE_AREAS_CSS_PROPERTY);
+        } else {
+            String value = Arrays.stream(areas).map(row -> "\"" + row + "\"")
+                    .collect(Collectors.joining(" "));
+            getStyle().set(GridLayoutConstants.GRID_TEMPLATE_AREAS_CSS_PROPERTY,
+                    value);
         }
     }
 
     /**
-     * Turns {@link #setColspanFull(Component...)} on or off for a component.
-     */
-    public void setColspanFull(Component component, boolean colspanFull) {
-        cell(component).colspanFull = colspanFull;
-        updateCell(component);
-    }
-
-    /** Whether a component spans all columns. */
-    public boolean isColspanFull(Component component) {
-        return cell(component).colspanFull;
-    }
-
-    /** Sets how many rows a component spans. */
-    public void setRowspan(Component component, int rowspan) {
-        cell(component).rowspan = checkSpan(rowspan);
-        updateCell(component);
-    }
-
-    /** How many rows a component spans; 1 if not set. */
-    public int getRowspan(Component component) {
-        return cell(component).rowspan;
-    }
-
-    /**
-     * Puts a component in a given column, counted from 0.
+     * Gets the current grid-template-areas value.
      *
-     * @param column
-     *            the column, or {@code null} to let the layout decide
+     * @return the template areas or null if not set
      */
-    public void setColumn(Component component, @Nullable Integer column) {
-        cell(component).column = column == null ? null : checkIndex(column);
-        updateCell(component);
+    public String getTemplateAreas() {
+        return getStyle()
+                .get(GridLayoutConstants.GRID_TEMPLATE_AREAS_CSS_PROPERTY);
     }
 
-    /** The column of a component, or {@code null} if the layout decides. */
-    public @Nullable Integer getColumn(Component component) {
-        return cell(component).column;
-    }
+    // ==================== Gap Methods ====================
 
     /**
-     * Puts a component in a given row, counted from 0. Components that have
-     * both a column and a row can share a cell; the one added later is drawn on
-     * top.
+     * Sets both row and column gap.
      *
-     * @param row
-     *            the row, or {@code null} to let the layout decide
+     * @param gap
+     *            the gap value (e.g., "10px", "1rem"), or null to remove
      */
-    public void setRow(Component component, @Nullable Integer row) {
-        cell(component).row = row == null ? null : checkIndex(row);
-        updateCell(component);
-    }
-
-    /** The row of a component, or {@code null} if the layout decides. */
-    public @Nullable Integer getRow(Component component) {
-        return cell(component).row;
-    }
-
-    /**
-     * Sets how components are aligned horizontally inside their cells.
-     * {@link Alignment#AUTO} uses the default alignment.
-     */
-    public void setHorizontalComponentAlignment(Alignment alignment,
-            Component... components) {
-        for (Component component : components) {
-            cell(component).horizontalAlignment = Objects
-                    .requireNonNull(alignment);
-            updateCell(component);
+    public void setGap(String gap) {
+        if (gap == null) {
+            getStyle().remove(GridLayoutConstants.GAP_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.GAP_CSS_PROPERTY, gap);
         }
     }
 
-    /** How a component is aligned horizontally; {@code AUTO} if not set. */
-    public Alignment getHorizontalComponentAlignment(Component component) {
-        return cell(component).horizontalAlignment;
+    /**
+     * Gets the current gap value.
+     *
+     * @return the gap or null if not set
+     */
+    public String getGap() {
+        return getStyle().get(GridLayoutConstants.GAP_CSS_PROPERTY);
     }
 
     /**
-     * Sets how components are aligned vertically inside their cells.
-     * {@link Alignment#AUTO} uses the default alignment.
+     * Sets the column-gap CSS property.
+     *
+     * @param columnGap
+     *            the column gap value, or null to remove
      */
-    public void setVerticalComponentAlignment(Alignment alignment,
-            Component... components) {
-        for (Component component : components) {
-            cell(component).verticalAlignment = Objects
-                    .requireNonNull(alignment);
-            updateCell(component);
+    public void setColumnGap(String columnGap) {
+        if (columnGap == null) {
+            getStyle().remove(GridLayoutConstants.COLUMN_GAP_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.COLUMN_GAP_CSS_PROPERTY,
+                    columnGap);
         }
     }
 
-    /** How a component is aligned vertically; {@code AUTO} if not set. */
-    public Alignment getVerticalComponentAlignment(Component component) {
-        return cell(component).verticalAlignment;
+    /**
+     * Gets the current column-gap value.
+     *
+     * @return the column gap or null if not set
+     */
+    public String getColumnGap() {
+        return getStyle().get(GridLayoutConstants.COLUMN_GAP_CSS_PROPERTY);
     }
 
-    // Writing the styles
-
-    private void updateColumns() {
-        getStyle().set("grid-template-columns", columnTemplate());
+    /**
+     * Sets the row-gap CSS property.
+     *
+     * @param rowGap
+     *            the row gap value, or null to remove
+     */
+    public void setRowGap(String rowGap) {
+        if (rowGap == null) {
+            getStyle().remove(GridLayoutConstants.ROW_GAP_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.ROW_GAP_CSS_PROPERTY, rowGap);
+        }
     }
 
-    /** The {@code grid-template-columns} value for the current settings. */
-    String columnTemplate() {
-        if (minimumColumnWidth != null) {
-            String min = "min(100%, " + minimumColumnWidth + ")";
-            if (columns != null) {
-                // Never more than `columns`: each column is at least the
-                // width that `columns` columns and their gaps would leave.
-                String gap = columnSpacing != null ? columnSpacing
-                        : spacing != null ? spacing : DEFAULT_SPACING;
-                min = "max(" + min + ", (100% - " + (columns - 1) + " * " + gap
-                        + ") / " + columns + ")";
+    /**
+     * Gets the current row-gap value.
+     *
+     * @return the row gap or null if not set
+     */
+    public String getRowGap() {
+        return getStyle().get(GridLayoutConstants.ROW_GAP_CSS_PROPERTY);
+    }
+
+    // ==================== Alignment Methods ====================
+
+    /**
+     * Sets the justify-items CSS property (horizontal alignment of items within
+     * cells).
+     *
+     * @param alignment
+     *            the alignment, or null to remove
+     */
+    public void setJustifyItems(ItemAlignment alignment) {
+        if (alignment == null) {
+            getStyle().remove(GridLayoutConstants.JUSTIFY_ITEMS_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.JUSTIFY_ITEMS_CSS_PROPERTY,
+                    alignment.getCssValue());
+        }
+    }
+
+    /**
+     * Gets the current justify-items value.
+     *
+     * @return the alignment or {@link ItemAlignment#STRETCH} if not set
+     */
+    public ItemAlignment getJustifyItems() {
+        return ItemAlignment.fromCssValue(
+                getStyle().get(GridLayoutConstants.JUSTIFY_ITEMS_CSS_PROPERTY),
+                ItemAlignment.STRETCH);
+    }
+
+    /**
+     * Sets the align-items CSS property (vertical alignment of items within
+     * cells).
+     *
+     * @param alignment
+     *            the alignment, or null to remove
+     */
+    public void setAlignItems(ItemAlignment alignment) {
+        if (alignment == null) {
+            getStyle().remove(GridLayoutConstants.ALIGN_ITEMS_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.ALIGN_ITEMS_CSS_PROPERTY,
+                    alignment.getCssValue());
+        }
+    }
+
+    /**
+     * Gets the current align-items value.
+     *
+     * @return the alignment or {@link ItemAlignment#STRETCH} if not set
+     */
+    public ItemAlignment getAlignItems() {
+        return ItemAlignment.fromCssValue(
+                getStyle().get(GridLayoutConstants.ALIGN_ITEMS_CSS_PROPERTY),
+                ItemAlignment.STRETCH);
+    }
+
+    /**
+     * Sets the justify-content CSS property (horizontal alignment of grid
+     * within container).
+     *
+     * @param alignment
+     *            the alignment, or null to remove
+     */
+    public void setJustifyContent(ContentAlignment alignment) {
+        if (alignment == null) {
+            getStyle().remove(GridLayoutConstants.JUSTIFY_CONTENT_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.JUSTIFY_CONTENT_CSS_PROPERTY,
+                    alignment.getCssValue());
+        }
+    }
+
+    /**
+     * Gets the current justify-content value.
+     *
+     * @return the alignment or {@link ContentAlignment#NORMAL} if not
+     *         explicitly set
+     */
+    public ContentAlignment getJustifyContent() {
+        return ContentAlignment.fromCssValue(
+                getStyle()
+                        .get(GridLayoutConstants.JUSTIFY_CONTENT_CSS_PROPERTY),
+                ContentAlignment.NORMAL);
+    }
+
+    /**
+     * Sets the align-content CSS property (vertical alignment of grid within
+     * container).
+     *
+     * @param alignment
+     *            the alignment, or null to remove
+     */
+    public void setAlignContent(ContentAlignment alignment) {
+        if (alignment == null) {
+            getStyle().remove(GridLayoutConstants.ALIGN_CONTENT_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.ALIGN_CONTENT_CSS_PROPERTY,
+                    alignment.getCssValue());
+        }
+    }
+
+    /**
+     * Gets the current align-content value.
+     *
+     * @return the alignment or {@link ContentAlignment#NORMAL} if not
+     *         explicitly set
+     */
+    public ContentAlignment getAlignContent() {
+        return ContentAlignment.fromCssValue(
+                getStyle().get(GridLayoutConstants.ALIGN_CONTENT_CSS_PROPERTY),
+                ContentAlignment.NORMAL);
+    }
+
+    // ==================== Auto Flow Methods ====================
+
+    /**
+     * Sets the grid-auto-flow CSS property.
+     *
+     * @param autoFlow
+     *            the auto flow mode, or null to remove
+     */
+    public void setAutoFlow(AutoFlow autoFlow) {
+        if (autoFlow == null) {
+            getStyle().remove(GridLayoutConstants.GRID_AUTO_FLOW_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.GRID_AUTO_FLOW_CSS_PROPERTY,
+                    autoFlow.getCssValue());
+        }
+    }
+
+    /**
+     * Gets the current grid-auto-flow value.
+     *
+     * @return the auto flow mode or {@link AutoFlow#ROW} if not set
+     */
+    public AutoFlow getAutoFlow() {
+        return AutoFlow.fromCssValue(
+                getStyle().get(GridLayoutConstants.GRID_AUTO_FLOW_CSS_PROPERTY),
+                AutoFlow.ROW);
+    }
+
+    /**
+     * Sets the grid-auto-rows CSS property.
+     *
+     * @param autoRows
+     *            the auto rows value (e.g., "minmax(100px, auto)"), or null to
+     *            remove
+     */
+    public void setAutoRows(String autoRows) {
+        if (autoRows == null) {
+            getStyle().remove(GridLayoutConstants.GRID_AUTO_ROWS_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.GRID_AUTO_ROWS_CSS_PROPERTY,
+                    autoRows);
+        }
+    }
+
+    /**
+     * Gets the current grid-auto-rows value.
+     *
+     * @return the auto rows or null if not set
+     */
+    public String getAutoRows() {
+        return getStyle().get(GridLayoutConstants.GRID_AUTO_ROWS_CSS_PROPERTY);
+    }
+
+    /**
+     * Sets the grid-auto-columns CSS property.
+     *
+     * @param autoColumns
+     *            the auto columns value, or null to remove
+     */
+    public void setAutoColumns(String autoColumns) {
+        if (autoColumns == null) {
+            getStyle()
+                    .remove(GridLayoutConstants.GRID_AUTO_COLUMNS_CSS_PROPERTY);
+        } else {
+            getStyle().set(GridLayoutConstants.GRID_AUTO_COLUMNS_CSS_PROPERTY,
+                    autoColumns);
+        }
+    }
+
+    /**
+     * Gets the current grid-auto-columns value.
+     *
+     * @return the auto columns or null if not set
+     */
+    public String getAutoColumns() {
+        return getStyle()
+                .get(GridLayoutConstants.GRID_AUTO_COLUMNS_CSS_PROPERTY);
+    }
+
+    // ==================== Item Position Methods ====================
+
+    /**
+     * Sets the position of a component within the grid.
+     * <p>
+     * This method clears any grid-area setting on the component to avoid
+     * conflicting CSS positioning.
+     *
+     * @param component
+     *            the component to position
+     * @param position
+     *            the grid position
+     * @throws NullPointerException
+     *             if component or position is null
+     */
+    public void setPosition(HasElement component, GridPosition position) {
+        Objects.requireNonNull(component, "Component cannot be null");
+        Objects.requireNonNull(position, "Position cannot be null");
+
+        // Clear grid-area to avoid conflicting positioning
+        component.getElement().getStyle()
+                .remove(GridLayoutConstants.GRID_AREA_CSS_PROPERTY);
+
+        String columnValue = position.toGridColumnValue();
+        String rowValue = position.toGridRowValue();
+
+        if (columnValue != null) {
+            component.getElement().getStyle().set(
+                    GridLayoutConstants.GRID_COLUMN_CSS_PROPERTY, columnValue);
+        } else {
+            component.getElement().getStyle()
+                    .remove(GridLayoutConstants.GRID_COLUMN_CSS_PROPERTY);
+        }
+
+        if (rowValue != null) {
+            component.getElement().getStyle()
+                    .set(GridLayoutConstants.GRID_ROW_CSS_PROPERTY, rowValue);
+        } else {
+            component.getElement().getStyle()
+                    .remove(GridLayoutConstants.GRID_ROW_CSS_PROPERTY);
+        }
+    }
+
+    /**
+     * Clears any position settings from a component.
+     *
+     * @param component
+     *            the component to clear positioning from
+     * @throws NullPointerException
+     *             if component is null
+     */
+    public void clearPosition(HasElement component) {
+        Objects.requireNonNull(component, "Component cannot be null");
+        component.getElement().getStyle()
+                .remove(GridLayoutConstants.GRID_COLUMN_CSS_PROPERTY);
+        component.getElement().getStyle()
+                .remove(GridLayoutConstants.GRID_ROW_CSS_PROPERTY);
+        component.getElement().getStyle()
+                .remove(GridLayoutConstants.GRID_AREA_CSS_PROPERTY);
+    }
+
+    /**
+     * Sets a component to occupy a named grid area. The area must be defined in
+     * {@link #setTemplateAreas(String...)}.
+     * <p>
+     * This method clears any grid-column and grid-row settings on the component
+     * to avoid conflicting CSS positioning.
+     *
+     * @param component
+     *            the component to position
+     * @param areaName
+     *            the name of the grid area, or null to remove
+     * @throws NullPointerException
+     *             if component is null
+     */
+    public void setArea(HasElement component, String areaName) {
+        Objects.requireNonNull(component, "Component cannot be null");
+
+        // Clear grid-column and grid-row to avoid conflicting positioning
+        component.getElement().getStyle()
+                .remove(GridLayoutConstants.GRID_COLUMN_CSS_PROPERTY);
+        component.getElement().getStyle()
+                .remove(GridLayoutConstants.GRID_ROW_CSS_PROPERTY);
+
+        if (areaName == null || areaName.isEmpty()) {
+            component.getElement().getStyle()
+                    .remove(GridLayoutConstants.GRID_AREA_CSS_PROPERTY);
+        } else {
+            component.getElement().getStyle()
+                    .set(GridLayoutConstants.GRID_AREA_CSS_PROPERTY, areaName);
+        }
+    }
+
+    /**
+     * Gets the grid area name for a component.
+     *
+     * @param component
+     *            the component
+     * @return the area name or null if not set
+     */
+    public String getArea(HasElement component) {
+        return component.getElement().getStyle()
+                .get(GridLayoutConstants.GRID_AREA_CSS_PROPERTY);
+    }
+
+    // ==================== Item Self-Alignment Methods ====================
+
+    /**
+     * Sets the justify-self property for specific components (horizontal
+     * alignment override within cells).
+     *
+     * @param alignment
+     *            the alignment, or null to remove
+     * @param components
+     *            the components to apply alignment to
+     */
+    public void setJustifySelf(SelfAlignment alignment,
+            HasElement... components) {
+        for (HasElement component : components) {
+            if (alignment == null) {
+                component.getElement().getStyle()
+                        .remove(GridLayoutConstants.JUSTIFY_SELF_CSS_PROPERTY);
+            } else {
+                component.getElement().getStyle().set(
+                        GridLayoutConstants.JUSTIFY_SELF_CSS_PROPERTY,
+                        alignment.getCssValue());
             }
-            return "repeat(auto-fill, minmax(" + min + ", 1fr))";
         }
-        int count = columns == null ? 1 : columns;
-        return IntStream.range(0, count).mapToObj(this::columnTrack)
-                .collect(Collectors.joining(" "));
     }
 
-    private String columnTrack(int column) {
-        String width = columnWidths.get(column);
-        if (width != null) {
-            return width;
+    /**
+     * Gets the justify-self value for a component.
+     * <p>
+     * The default value is {@link SelfAlignment#AUTO}, which means the
+     * component inherits the container's justify-items setting.
+     *
+     * @param component
+     *            the component
+     * @return the alignment or {@link SelfAlignment#AUTO} if not set
+     */
+    public SelfAlignment getJustifySelf(HasElement component) {
+        return SelfAlignment.fromCssValue(
+                component.getElement().getStyle()
+                        .get(GridLayoutConstants.JUSTIFY_SELF_CSS_PROPERTY),
+                SelfAlignment.AUTO);
+    }
+
+    /**
+     * Sets the align-self property for specific components (vertical alignment
+     * override within cells).
+     *
+     * @param alignment
+     *            the alignment, or null to remove
+     * @param components
+     *            the components to apply alignment to
+     */
+    public void setAlignSelf(SelfAlignment alignment,
+            HasElement... components) {
+        for (HasElement component : components) {
+            if (alignment == null) {
+                component.getElement().getStyle()
+                        .remove(GridLayoutConstants.ALIGN_SELF_CSS_PROPERTY);
+            } else {
+                component.getElement().getStyle().set(
+                        GridLayoutConstants.ALIGN_SELF_CSS_PROPERTY,
+                        alignment.getCssValue());
+            }
         }
-        double flexGrow = getColumnFlexGrow(column);
-        // minmax(0, …) keeps the columns equal when content is wider.
-        return flexGrow == 0 ? "auto" : "minmax(0, " + fr(flexGrow) + ")";
     }
 
-    private void updateRows() {
-        int count = Math.max(
-                rowHeights.isEmpty() ? 0 : rowHeights.lastKey() + 1,
-                rowFlexGrows.isEmpty() ? 0 : rowFlexGrows.lastKey() + 1);
-        String autoRow = minimumRowHeight == null ? "auto"
-                : "minmax(" + minimumRowHeight + ", auto)";
-        set(getStyle(), "grid-template-rows",
-                count == 0 ? null
-                        : IntStream.range(0, count)
-                                .mapToObj(row -> rowTrack(row, autoRow))
-                                .collect(Collectors.joining(" ")));
-        set(getStyle(), "grid-auto-rows",
-                minimumRowHeight == null ? null : autoRow);
+    /**
+     * Gets the align-self value for a component.
+     * <p>
+     * The default value is {@link SelfAlignment#AUTO}, which means the
+     * component inherits the container's align-items setting.
+     *
+     * @param component
+     *            the component
+     * @return the alignment or {@link SelfAlignment#AUTO} if not set
+     */
+    public SelfAlignment getAlignSelf(HasElement component) {
+        return SelfAlignment.fromCssValue(
+                component.getElement().getStyle()
+                        .get(GridLayoutConstants.ALIGN_SELF_CSS_PROPERTY),
+                SelfAlignment.AUTO);
     }
 
-    private String rowTrack(int row, String autoRow) {
-        String height = rowHeights.get(row);
-        if (height != null) {
-            return height;
-        }
-        double flexGrow = getRowFlexGrow(row);
-        if (flexGrow == 0) {
-            return autoRow;
-        }
-        return minimumRowHeight == null ? fr(flexGrow)
-                : "minmax(" + minimumRowHeight + ", " + fr(flexGrow) + ")";
+    // ==================== Theme Variant Methods ====================
+
+    /**
+     * Adds theme variants to the component. In addition to setting the theme
+     * attribute, this method also applies the corresponding inline styles to
+     * ensure the styles work in shadow DOM contexts where the external CSS may
+     * not be loaded.
+     *
+     * @param variants
+     *            the theme variants to add
+     */
+    @Override
+    public void addThemeVariants(GridLayoutVariant... variants) {
+        HasThemeVariant.super.addThemeVariants(variants);
+        applyThemeVariantStyles();
     }
 
-    private void updateSpacing() {
-        String base = spacing != null ? spacing : DEFAULT_SPACING;
-        getStyle().set("column-gap",
-                columnSpacing != null ? columnSpacing : base);
-        getStyle().set("row-gap", rowSpacing != null ? rowSpacing : base);
+    /**
+     * Removes theme variants from the component and updates the inline styles
+     * accordingly.
+     *
+     * @param variants
+     *            the theme variants to remove
+     */
+    @Override
+    public void removeThemeVariants(GridLayoutVariant... variants) {
+        HasThemeVariant.super.removeThemeVariants(variants);
+        applyThemeVariantStyles();
     }
 
-    private void updateCell(Component component) {
-        Cell cell = cell(component);
-        Style style = component.getStyle();
-        // Longhands only: a shorthand would overlap them, and Flow does not
-        // keep the order of style changes made in one round trip.
-        if (cell.colspanFull) {
-            style.set("grid-column-start", "1");
-            style.set("grid-column-end", "-1");
+    /**
+     * Applies inline styles based on current theme variants. This ensures
+     * styles work in shadow DOM contexts.
+     */
+    private void applyThemeVariantStyles() {
+        var themeNames = getThemeNames();
+
+        // Handle spacing variants
+        if (themeNames.contains("spacing-xs")) {
+            getStyle().set("gap", "var(--lumo-space-xs, 0.25rem)");
+        } else if (themeNames.contains("spacing-s")) {
+            getStyle().set("gap", "var(--lumo-space-s, 0.5rem)");
+        } else if (themeNames.contains("spacing")) {
+            getStyle().set("gap", "var(--lumo-space-m, 1rem)");
+        } else if (themeNames.contains("spacing-l")) {
+            getStyle().set("gap", "var(--lumo-space-l, 1.5rem)");
+        } else if (themeNames.contains("spacing-xl")) {
+            getStyle().set("gap", "var(--lumo-space-xl, 2.5rem)");
         } else {
-            set(style, "grid-column-start", cell.column == null ? null
-                    : Integer.toString(cell.column + 1));
-            set(style, "grid-column-end",
-                    cell.colspan == 1 ? null : "span " + cell.colspan);
+            getStyle().remove("gap");
         }
-        set(style, "grid-row-start",
-                cell.row == null ? null : Integer.toString(cell.row + 1));
-        set(style, "grid-row-end",
-                cell.rowspan == 1 ? null : "span " + cell.rowspan);
-        set(style, "justify-self", css(cell.horizontalAlignment));
-        set(style, "align-self", css(cell.verticalAlignment));
-    }
 
-    private static Cell cell(Component component) {
-        Cell cell = ComponentUtil.getData(component, Cell.class);
-        if (cell == null) {
-            cell = new Cell();
-            ComponentUtil.setData(component, Cell.class, cell);
-        }
-        return cell;
-    }
-
-    private static @Nullable String css(Alignment alignment) {
-        return switch (alignment) {
-        case AUTO -> null;
-        default -> alignment.name().toLowerCase(Locale.ROOT);
-        };
-    }
-
-    private static String css(float value, Unit unit) {
-        return (value == Math.rint(value) ? Long.toString((long) value)
-                : Float.toString(value)) + unit.getSymbol();
-    }
-
-    private static String fr(double flexGrow) {
-        return (flexGrow == Math.rint(flexGrow) ? Long.toString((long) flexGrow)
-                : Double.toString(flexGrow)) + "fr";
-    }
-
-    private static <V> void put(Map<Integer, V> map, int index,
-            @Nullable V value) {
-        if (value == null) {
-            map.remove(index);
+        // Handle padding variant
+        if (themeNames.contains("padding")) {
+            getStyle().set("padding", "var(--lumo-space-m, 1rem)");
         } else {
-            map.put(index, value);
+            getStyle().remove("padding");
         }
-    }
 
-    private static int checkIndex(int index) {
-        if (index < 0) {
-            throw new IllegalArgumentException(
-                    "columns and rows count from 0, was " + index);
-        }
-        return index;
-    }
-
-    private static int checkSpan(int span) {
-        if (span < 1) {
-            throw new IllegalArgumentException(
-                    "a component spans at least 1 cell, was " + span);
-        }
-        return span;
-    }
-
-    private static double checkFlexGrow(double flexGrow) {
-        if (!(flexGrow >= 0) || Double.isInfinite(flexGrow)) {
-            throw new IllegalArgumentException(
-                    "flex grow must be a finite number ≥ 0, was " + flexGrow);
-        }
-        return flexGrow;
-    }
-
-    private static void set(Style style, String property,
-            @Nullable String value) {
-        if (value == null) {
-            style.remove(property);
+        // Handle margin variant
+        if (themeNames.contains("margin")) {
+            getStyle().set("margin", "var(--lumo-space-m, 1rem)");
         } else {
-            style.set(property, value);
+            getStyle().remove("margin");
         }
     }
 }
