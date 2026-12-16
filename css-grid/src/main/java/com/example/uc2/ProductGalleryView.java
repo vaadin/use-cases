@@ -41,8 +41,6 @@ public class ProductGalleryView extends VerticalLayout {
             "Office chair", "Monitor arm", "Standing desk", "Keyboard",
             "Footrest", "Cable tray", "Webcam", "Headset", "Plant pot");
 
-    private static final String GAP = "1rem";
-
     private final CssGrid gallery = new CssGrid();
     private final Select<Integer> minWidth = new Select<>();
     private final Select<Integer> maxColumns = new Select<>();
@@ -85,32 +83,31 @@ public class ProductGalleryView extends VerticalLayout {
         template.addClassName("grid-template");
         gallery.addClassName("uc2-gallery");
         gallery.setWidthFull();
-        gallery.setGap(GAP);
+        gallery.setGap("1rem");
         updateColumns();
         showProducts();
 
         add(controls, template, gallery);
         add(new BuiltWith("a minimum column width",
                 "CSS grid · Viritin CssGrid")
-                .point("setTemplateColumns(\"repeat(auto-fill, minmax(min(100%, 240px), 1fr))\") lets the browser pick the column count from the width of the layout itself, not the server.")
+                .point("setResponsiveColumns(\"240px\") lets the browser pick the column count from the width of the layout itself, not the server.")
                 .point("The columns share the width that is left. Empty columns stay, so a short last row keeps the card width.")
-                .point("A maximum column count has no setter: the view builds a max() formula that subtracts the gaps, so it repeats the gap value.")
-                .point("The line above the gallery shows the template the view passes to setTemplateColumns.")
+                .point("setResponsiveColumns(\"240px\", 3) makes 3 the maximum: fewer columns when there is no room. The template subtracts the gap that setGap sets.")
+                .point("The line above the gallery shows the CSS that CssGrid writes.")
                 .java("uc2/ProductGalleryView", "columns"));
     }
 
     // tag::columns[]
     private void updateColumns() {
-        String min = "min(100%, " + minWidth.getValue() + "px)";
+        String min = minWidth.getValue() + "px";
         int max = maxColumns.getValue();
-        if (max > 0) {
-            // The column is at least 1/max of the width that the gaps leave.
-            min = "max(" + min + ", (100% - " + (max - 1) + " * " + GAP + ") / "
-                    + max + ")";
+        if (max == 0) {
+            gallery.setResponsiveColumns(min);
+        } else {
+            gallery.setResponsiveColumns(min, max);
         }
-        String columns = "repeat(auto-fill, minmax(" + min + ", 1fr))";
-        gallery.setTemplateColumns(columns);
-        template.setText("grid-template-columns: " + columns);
+        template.setText(
+                "grid-template-columns: " + gallery.getTemplateColumns());
     }
     // end::columns[]
 

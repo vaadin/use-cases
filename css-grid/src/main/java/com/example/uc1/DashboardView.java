@@ -75,8 +75,7 @@ public class DashboardView extends VerticalLayout {
         dashboard.addClassName("uc1-dashboard");
         dashboard.setWidthFull();
         // tag::layout[]
-        dashboard.setTemplateColumns(
-                "repeat(auto-fill, minmax(min(100%, 10rem), 1fr))");
+        dashboard.setResponsiveColumns("10rem");
         dashboard.setAutoRows("minmax(7rem, auto)");
         dashboard.setGap("1rem");
         dashboard.add(chart).withColumnSpan(2).withRowSpan(2);
@@ -88,23 +87,19 @@ public class DashboardView extends VerticalLayout {
                 kpi("Conversion", "3.2%", "+0.3 pt this week"),
                 kpi("Visitors", "40k", "−3% this week"),
                 kpi("Refunds", "€2.1k", "−5% this week"));
-        dashboard.add(table()).withColumns(1, -1);
-        chartSize.addValueChangeListener(e -> {
-            // The GridCell from add() is the only way to set a span, so a
-            // later change goes through the style.
-            chart.getStyle().set("grid-column-start",
-                    "span " + e.getValue().columns);
-            chart.getStyle().set("grid-row-start", "span " + e.getValue().rows);
-        });
+        dashboard.add(table()).withFullWidth();
+        chartSize.addValueChangeListener(e -> dashboard.getCell(chart)
+                .withColumnSpan(e.getValue().columns)
+                .withRowSpan(e.getValue().rows));
         // end::layout[]
 
         add(chartSize, dashboard);
         add(new BuiltWith("CssGrid", "CSS grid · Viritin CssGrid").point(
-                "setTemplateColumns(\"repeat(auto-fill, minmax(min(100%, 10rem), 1fr))\") makes as many columns of at least 10rem as fit.")
+                "setResponsiveColumns(\"10rem\") makes as many columns of at least 10rem as fit.")
                 .point("add(chart) returns a GridCell: withColumnSpan(2).withRowSpan(2) lets the chart cover two columns and two rows, and the KPI tiles fill the cells around it.")
                 .point("setAutoRows(\"minmax(7rem, auto)\") gives every row a height, so a chart that spans two rows is as tall as two tiles.")
-                .point("add(table).withColumns(1, -1) stretches the table from the first to the last column line.")
-                .point("Changing the chart size later sets the styles directly: a GridCell is only returned by add() (API-GAPS.md #8).")
+                .point("add(table).withFullWidth() stretches the table from the first to the last column line.")
+                .point("Changing the chart size goes through getCell(chart), which returns the same GridCell later.")
                 .java("uc1/DashboardView", "layout"));
     }
 

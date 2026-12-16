@@ -7,6 +7,7 @@ import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 import org.vaadin.firitin.components.cssgrid.CssGrid;
+import org.vaadin.firitin.components.cssgrid.CssGrid.Justify;
 
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
@@ -16,7 +17,6 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.dom.Style.AlignSelf;
-import com.vaadin.flow.dom.Style.JustifyContent;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -89,9 +89,9 @@ public class CaptionOverlayView extends VerticalLayout {
         add(position, row);
         add(new BuiltWith("items in the same cell",
                 "CSS grid · Viritin CssGrid")
-                .point("The banner is a one-cell grid. The picture, the caption and the badge all get add(item).withColumns(1, 2).withRows(1, 2).")
-                .point("GridCell.withAlign(Style.AlignSelf) and withJustifySelf(Style.JustifyContent) move an item inside the cell without taking it out of the layout.")
-                .point("Changing the caption position later goes through the style: a GridCell is only returned by add() (API-GAPS.md #8).")
+                .point("The banner is a one-cell grid. The picture, the caption and the badge all get add(item).withColumn(1).withRow(1).")
+                .point("GridCell.withAlignSelf(Style.AlignSelf) and withJustifySelf(CssGrid.Justify) move an item inside the cell without taking it out of the layout.")
+                .point("Changing the caption position goes through getCell(item), which returns the same GridCell later.")
                 .point("Components added later are drawn on top, so the picture is added first.")
                 .java("uc7/CaptionOverlayView", "banner"));
     }
@@ -109,12 +109,11 @@ public class CaptionOverlayView extends VerticalLayout {
         caption.addClassName("uc7-caption");
         Span badge = new Span(badgeText);
         badge.addClassName("uc7-badge");
-        // withColumn(int) does nothing, so the cell is given as line ranges.
-        banner.add(image).withColumns(1, 2).withRows(1, 2);
-        banner.add(caption).withColumns(1, 2).withRows(1, 2)
-                .withAlign(CaptionPosition.BOTTOM.alignment);
-        banner.add(badge).withColumns(1, 2).withRows(1, 2)
-                .withAlign(AlignSelf.START).withJustifySelf(JustifyContent.END);
+        banner.add(image).withColumn(1).withRow(1);
+        banner.add(caption).withColumn(1).withRow(1)
+                .withAlignSelf(CaptionPosition.BOTTOM.alignment);
+        banner.add(badge).withColumn(1).withRow(1)
+                .withAlignSelf(AlignSelf.START).withJustifySelf(Justify.END);
 
         Banner parts = new Banner(banner, badge, caption);
         banners.add(parts);
@@ -122,9 +121,10 @@ public class CaptionOverlayView extends VerticalLayout {
     }
 
     private static void arrange(Banner banner, CaptionPosition position) {
-        banner.caption().getStyle().setAlignSelf(position.alignment);
-        banner.badge().getStyle()
-                .setAlignSelf(position == CaptionPosition.TOP ? AlignSelf.END
+        CssGrid grid = banner.grid();
+        grid.getCell(banner.caption()).withAlignSelf(position.alignment);
+        grid.getCell(banner.badge())
+                .withAlignSelf(position == CaptionPosition.TOP ? AlignSelf.END
                         : AlignSelf.START);
     }
     // end::banner[]

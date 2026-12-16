@@ -3,6 +3,7 @@ package com.example.uc7;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.vaadin.firitin.components.cssgrid.CssGrid.GridCell;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
@@ -26,12 +27,12 @@ class CaptionOverlayViewTest extends SpringBrowserlessTest {
         view.banners().forEach(banner -> {
             assertEquals(3, banner.grid().getComponentCount());
             banner.grid().getChildren().forEach(item -> {
-                assertEquals("1 / 2", item.getStyle().get("grid-column"));
-                assertEquals("1 / 2", item.getStyle().get("grid-row"));
+                GridCell cell = banner.grid().getCell(item);
+                assertEquals("1", cell.getColumnStart());
+                assertEquals("1", cell.getRowStart());
             });
             assertAlignment(banner.caption(), "end", null);
-            // withJustifySelf writes the enum name as it is.
-            assertAlignment(banner.badge(), "start", "END");
+            assertAlignment(banner.badge(), "start", "end");
         });
     }
 
@@ -44,7 +45,7 @@ class CaptionOverlayViewTest extends SpringBrowserlessTest {
 
         view.banners().forEach(banner -> {
             assertAlignment(banner.caption(), "start", null);
-            assertAlignment(banner.badge(), "end", "END");
+            assertAlignment(banner.badge(), "end", "end");
         });
     }
 

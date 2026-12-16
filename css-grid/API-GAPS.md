@@ -1,7 +1,7 @@
 # CSS Grid Layout — API gaps
 
 Where Vaadin's API made a use case in this module impossible, awkward or
-surprising. Viritin's `CssGrid` works around the first gap. Gaps 8 to 11 are in
+surprising. Viritin's `CssGrid` works around the first gap. Gap 12 is in
 `CssGrid` itself; the others would affect any grid layout in Flow.
 
 ## 1. No grid layout component
@@ -13,17 +13,23 @@ each. There is no general layout to set columns and rows, or to place a
 component in a given cell or span. An application has to style a `Div` with
 `display: grid` and write every grid property by its CSS name.
 **Workaround used:** `CssGrid` from the Viritin add-on
-(`in.virit:viritin` 3.10.0). It is marked `@Deprecated(forRemoval = false)`
-as an early version. Its API follows the CSS grid properties:
-- `setTemplateColumns(String...)`, `setTemplateRows(String...)` and
-  `setAutoRows(String)` take CSS strings; `new CssGrid(n)` writes
-  `repeat(n, 1fr)`;
-- `setTemplateAreas(Row...)` with typed `Area` records, or raw strings;
-- `setGap`, `setColumnGap` and `setRowGap`;
-- `add(component)` returns a `GridCell` with `withColumns(start, end)`,
-  `withRows(start, end)`, `withColumnSpan`, `withRowSpan`, `withArea`,
-  `withAlign` and `withJustifySelf`. Lines count from 1, and negative lines
-  such as `-1` work.
+(`in.virit:viritin` 3.10.1). It is marked `@Deprecated(forRemoval = false)`
+as an early version. Its API follows the CSS grid properties, with typed
+helpers for the common layouts:
+- `setResponsiveColumns(minimumWidth)` and
+  `setResponsiveColumns(minimumWidth, maxColumns)`, `setColumnCount(n)`,
+  `setBreakoutColumns(contentMaxWidth, minimumMargin)` and
+  `setSubgridColumns()`;
+- `setTemplateColumns(String...)`, `setTemplateRows(String...)`,
+  `setAutoRows` and `setAutoColumns` for any other CSS template;
+- `setTemplateAreas(Row...)` with typed `Area` records;
+- `setGap`, `setColumnGap`, `setRowGap` and `setAutoFlow(AutoFlow)`;
+- `add(component)` and `getCell(component)` return a `GridCell` with
+  `withColumn`, `withRow`, `withColumns`, `withRows`, spans,
+  `withFullWidth`, `withFullBleed`, `withArea`, `withAlignSelf` and
+  `withJustifySelf(Justify)`. Lines count from 1, and negative lines such
+  as `-1` work;
+- a getter for every setter.
 
 **Suggested API:** a grid layout in `vaadin-ordered-layout-flow`, with
 the gaps below covered.
@@ -110,66 +116,21 @@ placed in its cell behind the meetings, so a drop knows its day and time.
 While a meeting is dragged, the meetings get `pointer-events: none` so the
 pointer reaches the slots under them. The height of one slot comes from
 `Element#sizeSignal()`.
-**Suggested API:** the grid cell of a drop on a grid layout, e.g.
-`CssGrid#addDropListener` with an event that has `getColumnLine()` and
-`getRowLine()`, computed in the browser from the rendered grid.
+**Suggested API:** the grid cell of a drop on a grid layout, computed in
+the browser from the rendered grid. `CssGrid#addCellDropListener` does
+this, but can not be used under a strict Content Security Policy (#12).
 
-## 8. A `GridCell` is only returned by `add()`
+## 12. Cell click and drop events need `unsafe-eval`
 
-**Where it bites:** UC1, UC4, UC7 and UC8
-**Symptom:** the only way to get a `GridCell` for a component is to add it.
-`GridCell`'s constructor is private, and there is no `getCell(component)`.
-Changing the chart size (UC1), moving a meeting (UC4), moving a caption
-(UC7) or toggling a figure (UC8) after the component is added has no API.
-Adding the component again would move it to the end of the layout, which
-changes the drawing order.
-**Workaround used:** the views set `grid-column`, `grid-row`,
-`grid-column-start` or `align-self` through `getStyle()`, the same styles
-that `GridCell` writes.
-**Suggested API:** `CssGrid#getCell(Component)`, or setters on `CssGrid`
-that take the component, like `setColumns(component, start, end)`.
-
-## 9. Missing container setters and all getters
-
-**Where it bites:** UC5 / `PhotoMosaicView.java`, and every test
-**Symptom:** there is no setter for `grid-auto-flow` (dense packing),
-`grid-auto-columns`, `justify-items` or `align-items`, so UC5 sets
-`grid-auto-flow` through `getStyle()`. No setter has a getter, so views and
-tests read the values back from `getStyle()`.
-**Workaround used:** `getStyle().set(…)` and `getStyle().get(…)`.
-**Suggested API:** setters for the remaining grid properties, and a getter
-for each setter.
-
-## 10. Some `GridCell` methods do not write what they say
-
-**Where it bites:** UC4 / `WeekCalendarView.java`, UC7 /
-`CaptionOverlayView.java`
-**Symptom:**
-- `withColumn(int)` writes nothing, so a component can not be put in one
-  column without giving its end line too. UC4 and UC7 use
-  `withColumns(column, column + 1)`.
-- `withJustifySelf` takes `Style.JustifyContent` and writes the enum name,
-  e.g. `END`. That works because CSS keywords ignore case, but `FLEX_END` or
-  `SPACE_BETWEEN` write invalid values, and `justify-self` values such as
-  `self-start` are missing from the enum.
-- `withColumnSpan` writes `grid-column-start`, while `withColumns` writes the
-  `grid-column` shorthand. Using both on one component depends on the order
-  in which the browser gets them.
-**Workaround used:** `withColumns` with an explicit end, and only `END` for
-`withJustifySelf`.
-**Suggested API:** a working `withColumn`, a `JustifySelf` enum written in
-lower case, and longhand properties only.
-
-## 11. No maximum column count for responsive columns
-
-**Where it bites:** UC2 / `ProductGalleryView.java`
-**Symptom:** "as many columns of at least 240px as fit, but at most 3" has
-no setter. The view builds
-`repeat(auto-fill, minmax(max(min(100%, 240px), (100% - 2 * 1rem) / 3), 1fr))`
-itself. The formula repeats the gap, so changing `setGap` alone breaks the
-maximum.
-**Workaround used:** the view keeps the gap in a constant and passes it to
-both `setGap` and the formula.
-**Suggested API:** helpers for the common column templates, e.g.
-`setColumns(int maxColumns, String minimumColumnWidth)`, that read the gap
-themselves.
+**Where it bites:** UC4 / `WeekCalendarView.java`
+**Symptom:** `CssGrid#addCellDropListener` would replace UC4's 100 slot
+drop targets: its event gives the column under the pointer and the row
+where the top of the dragged meeting lands. But it, like
+`addCellClickListener`, sends its event data to the browser as a
+JavaScript string. This app runs under a strict Content Security Policy
+without `unsafe-eval`, so Flow throws a
+`ContentSecurityPolicyViolationException` when the listener is added.
+**Workaround used:** UC4 keeps one `DropTarget` per half-hour slot (#7).
+**Suggested API:** event data declared with a `@JsDefinition` interface and
+`JsSnippets`, as Flow suggests, so the events also work under a strict
+policy.

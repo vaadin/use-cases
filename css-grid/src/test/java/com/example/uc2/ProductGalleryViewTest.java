@@ -41,13 +41,17 @@ class ProductGalleryViewTest extends SpringBrowserlessTest {
                 .selectItem("3");
 
         assertEquals("repeat(auto-fill, minmax(max(min(100%, 160px), "
-                + "(100% - 2 * 1rem) / 3), 1fr))", columns(view));
+                + "(100% - 2 * var(--viritin-cssgrid-column-gap, 0px)) / 3), "
+                + "1fr))", columns(view));
+        assertEquals("1rem",
+                view.gallery().getStyle().get("--viritin-cssgrid-column-gap"),
+                "the maximum subtracts the gap set with setGap");
         assertEquals("grid-template-columns: " + columns(view), template(),
-                "the line shows the template");
+                "the line shows the CSS CssGrid wrote");
     }
 
     private static String columns(ProductGalleryView view) {
-        return view.gallery().getStyle().get("grid-template-columns");
+        return view.gallery().getTemplateColumns();
     }
 
     private String template() {

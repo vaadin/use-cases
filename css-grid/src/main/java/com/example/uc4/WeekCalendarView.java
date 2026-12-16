@@ -171,9 +171,9 @@ public class WeekCalendarView extends VerticalLayout {
         add(new BuiltWith("cells by column and row",
                 "CSS grid · Viritin CssGrid")
                 .point("Column 1 holds the times, then one column per day; row 1 holds the day names, then one row of 1.5rem per half hour. Grid lines count from 1, as in CSS.")
-                .point("Fixed items get add(item).withColumns(start, end).withRows(start, end). A meeting moves, so its grid-column and grid-row styles are set directly: a GridCell is only returned by add() (API-GAPS.md #8).")
+                .point("Fixed items get add(item).withColumn(column).withRows(start, end). A moved meeting gets the same through getCell(block).")
                 .point("The hour lines are items too: they span all day columns and sit behind the meetings, which are added later.")
-                .point("Every half hour of every day is an empty drop target in its own cell, so a drop already knows its day and time. Moving a meeting is just a new placement.")
+                .point("Every half hour of every day is an empty drop target in its own cell, so a drop already knows its day and time. CssGrid's cell drop event would make this unnecessary, but it does not work under a strict Content Security Policy (API-GAPS.md #12).")
                 .point("The meeting keeps the spot where it was grabbed: the drag start offset, divided by the measured height of a slot, says how many slots to move it up.")
                 .java("uc4/WeekCalendarView", "tracks")
                 .java("uc4/WeekCalendarView", "place")
@@ -196,18 +196,12 @@ public class WeekCalendarView extends VerticalLayout {
         meetings.put(block, meeting);
         block.setText(meeting.title() + " · " + meeting.start() + "–"
                 + meeting.end());
-        // A GridCell is only returned by add(), so moving a meeting sets the
-        // same styles that withColumns and withRows write.
-        int column = column(meeting.day());
-        block.getStyle().set("grid-column", column + " / " + (column + 1));
-        block.getStyle().set("grid-row",
-                row(meeting.start()) + " / " + row(meeting.end()));
+        calendar.getCell(block).withColumn(column(meeting.day()))
+                .withRows(row(meeting.start()), row(meeting.end()));
     }
 
     private void put(Component component, int column, int row, int rowspan) {
-        // withColumn(int) does nothing, so a single column is a range too.
-        calendar.add(component).withColumns(column, column + 1).withRows(row,
-                row + rowspan);
+        calendar.add(component).withColumn(column).withRows(row, row + rowspan);
     }
 
     /**

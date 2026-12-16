@@ -32,8 +32,10 @@ class PageRegionsViewTest extends SpringBrowserlessTest {
         for (String area : List.of("header", "nav", "main", "aside",
                 "footer")) {
             assertEquals(area,
-                    findInView(Div.class).withClassName("uc3-" + area).single()
-                            .getStyle().get("grid-area"));
+                    view.page()
+                            .getCell(findInView(Div.class)
+                                    .withClassName("uc3-" + area).single())
+                            .getArea());
         }
 
         ElementSizeSimulator.report(view.page(), 1000, 600);
@@ -56,9 +58,8 @@ class PageRegionsViewTest extends SpringBrowserlessTest {
 
     private static void assertLayout(PageRegionsView view, String columns,
             String areas) {
-        assertEquals(columns,
-                view.page().getStyle().get("grid-template-columns"));
-        assertEquals(areas, view.page().getStyle().get("grid-template-areas"));
+        assertEquals(columns, view.page().getTemplateColumns());
+        assertEquals(areas, view.page().getTemplateAreas());
     }
 
     @SuppressWarnings("unchecked")

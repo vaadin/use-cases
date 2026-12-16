@@ -27,10 +27,10 @@ import com.vaadin.flow.router.Route;
  * values of all cards start at the same position, set by the longest label of
  * any card. Without it each card sizes its own label column.
  * <p>
- * Each card is a nested {@code CssGrid}, so
- * {@code setTemplateColumns("subgrid")} needs no stylesheet. A Vaadin
- * {@code Card} can not be used: it lays out its content in its shadow DOM, so
- * its content can not take part in the outer grid (API-GAPS.md #5).
+ * Each card is a nested {@code CssGrid}, so {@code setSubgridColumns()} needs
+ * no stylesheet. A Vaadin {@code Card} can not be used: it lays out its content
+ * in its shadow DOM, so its content can not take part in the outer grid
+ * (API-GAPS.md #5).
  */
 @Route(value = "uc6", layout = MainLayout.class)
 @PageTitle("UC6 — Labels aligned across cards")
@@ -78,13 +78,13 @@ public class AlignedCardsView extends VerticalLayout {
             card.addClassName("uc6-card");
             card.setColumnGap("1.5rem");
             card.setRowGap("0.25rem");
-            card.add(new H2(order.title())).withColumns(1, -1);
+            card.add(new H2(order.title())).withFullWidth();
             for (Field field : order.fields()) {
                 Span label = new Span(field.label());
                 label.addClassName("uc6-label");
                 card.add(label, new Span(field.value()));
             }
-            list.add(card).withColumns(1, -1);
+            list.add(card).withFullWidth();
             cards.add(card);
         }
         shareColumns(true);
@@ -94,15 +94,20 @@ public class AlignedCardsView extends VerticalLayout {
         add(shared, list);
         add(new BuiltWith("subgrid", "CSS grid · Viritin CssGrid").point(
                 "The outer CssGrid has the columns max-content 1fr: the label column is as wide as the longest label.")
-                .point("Each card spans all columns with add(card).withColumns(1, -1).")
-                .point("Each card is a CssGrid too. setTemplateColumns(\"subgrid\") takes its columns from the outer grid; the template is a plain string, so no stylesheet is needed.")
+                .point("Each card spans all columns with add(card).withFullWidth().")
+                .point("Each card is a CssGrid too. setSubgridColumns() takes its columns from the outer grid, so no stylesheet is needed.")
                 .java("uc6/AlignedCardsView", "subgrid"));
     }
 
     // tag::subgrid[]
     private void shareColumns(boolean shared) {
-        cards.forEach(card -> card
-                .setTemplateColumns(shared ? "subgrid" : "max-content 1fr"));
+        cards.forEach(card -> {
+            if (shared) {
+                card.setSubgridColumns();
+            } else {
+                card.setTemplateColumns("max-content", "1fr");
+            }
+        });
     }
     // end::subgrid[]
 

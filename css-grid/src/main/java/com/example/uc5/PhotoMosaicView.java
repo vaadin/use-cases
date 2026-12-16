@@ -6,6 +6,7 @@ import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
 import com.example.views.MainLayout;
 import org.vaadin.firitin.components.cssgrid.CssGrid;
+import org.vaadin.firitin.components.cssgrid.CssGrid.AutoFlow;
 
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -62,7 +63,7 @@ public class PhotoMosaicView extends VerticalLayout {
         mosaic.addClassName("uc5-mosaic");
         mosaic.setWidthFull();
         // tag::mosaic[]
-        mosaic.setTemplateColumns("repeat(auto-fill, minmax(6rem, 1fr))");
+        mosaic.setResponsiveColumns("6rem");
         mosaic.setAutoRows("minmax(6rem, auto)");
         mosaic.setGap("0.5rem");
         for (int i = 0; i < TILES.size(); i++) {
@@ -70,15 +71,14 @@ public class PhotoMosaicView extends VerticalLayout {
             Div tile = tile(i + 1);
             mosaic.add(tile).withColumnSpan(span[0]).withRowSpan(span[1]);
         }
-        // CssGrid has no setter for grid-auto-flow.
-        dense.addValueChangeListener(e -> mosaic.getStyle()
-                .set("grid-auto-flow", e.getValue() ? "row dense" : "row"));
+        dense.addValueChangeListener(e -> mosaic
+                .setAutoFlow(e.getValue() ? AutoFlow.ROW_DENSE : null));
         // end::mosaic[]
 
         add(dense, mosaic);
         add(new BuiltWith("dense packing", "CSS grid · Viritin CssGrid").point(
                 "Each tile gets add(tile).withColumnSpan(…).withRowSpan(…) and no position: the browser finds the next free cells.")
-                .point("grid-auto-flow: row dense lets the browser go back and fill earlier holes with tiles that fit. CssGrid has no setter for it, so it is set through getStyle() (API-GAPS.md #9).")
+                .point("setAutoFlow(AutoFlow.ROW_DENSE) lets the browser go back and fill earlier holes with tiles that fit.")
                 .point("setAutoRows(\"minmax(6rem, auto)\") matches the minimum column width, so a tile that spans two columns and two rows is about square.")
                 .java("uc5/PhotoMosaicView", "mosaic"));
     }
