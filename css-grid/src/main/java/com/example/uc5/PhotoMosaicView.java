@@ -4,8 +4,8 @@ import java.util.List;
 
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
-import com.example.cssgrid.GridLayout;
 import com.example.views.MainLayout;
+import org.vaadin.firitin.components.cssgrid.CssGrid;
 
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -42,7 +42,7 @@ public class PhotoMosaicView extends VerticalLayout {
             new int[] { 1, 1 }, new int[] { 2, 1 }, new int[] { 1, 1 },
             new int[] { 1, 1 });
 
-    private final GridLayout mosaic = new GridLayout();
+    private final CssGrid mosaic = new CssGrid();
 
     public PhotoMosaicView() {
         addClassName("uc5-view");
@@ -62,24 +62,24 @@ public class PhotoMosaicView extends VerticalLayout {
         mosaic.addClassName("uc5-mosaic");
         mosaic.setWidthFull();
         // tag::mosaic[]
-        mosaic.setMinimumColumnWidth("6rem");
-        mosaic.setMinimumRowHeight("6rem");
-        mosaic.setSpacing("0.5rem");
+        mosaic.setTemplateColumns("repeat(auto-fill, minmax(6rem, 1fr))");
+        mosaic.setAutoRows("minmax(6rem, auto)");
+        mosaic.setGap("0.5rem");
         for (int i = 0; i < TILES.size(); i++) {
             int[] span = TILES.get(i);
             Div tile = tile(i + 1);
-            mosaic.add(tile);
-            mosaic.setColspan(tile, span[0]);
-            mosaic.setRowspan(tile, span[1]);
+            mosaic.add(tile).withColumnSpan(span[0]).withRowSpan(span[1]);
         }
-        dense.addValueChangeListener(e -> mosaic.setDenseLayout(e.getValue()));
+        // CssGrid has no setter for grid-auto-flow.
+        dense.addValueChangeListener(e -> mosaic.getStyle()
+                .set("grid-auto-flow", e.getValue() ? "row dense" : "row"));
         // end::mosaic[]
 
         add(dense, mosaic);
-        add(new BuiltWith("dense packing", "CSS grid · Java API").point(
-                "Each tile gets setColspan and setRowspan and no position: the browser finds the next free cells.")
-                .point("setDenseLayout(true) lets the browser go back and fill earlier holes with tiles that fit.")
-                .point("setMinimumRowHeight(\"6rem\") matches the minimum column width, so a tile that spans two columns and two rows is about square.")
+        add(new BuiltWith("dense packing", "CSS grid · Viritin CssGrid").point(
+                "Each tile gets add(tile).withColumnSpan(…).withRowSpan(…) and no position: the browser finds the next free cells.")
+                .point("grid-auto-flow: row dense lets the browser go back and fill earlier holes with tiles that fit. CssGrid has no setter for it, so it is set through getStyle() (API-GAPS.md #9).")
+                .point("setAutoRows(\"minmax(6rem, auto)\") matches the minimum column width, so a tile that spans two columns and two rows is about square.")
                 .java("uc5/PhotoMosaicView", "mosaic"));
     }
 
@@ -90,7 +90,7 @@ public class PhotoMosaicView extends VerticalLayout {
     }
 
     // Package-private test seam.
-    GridLayout mosaic() {
+    CssGrid mosaic() {
         return mosaic;
     }
 }

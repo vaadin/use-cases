@@ -11,7 +11,6 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.select.Select;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest
 @ViewPackages(classes = ProductGalleryView.class)
@@ -23,8 +22,8 @@ class ProductGalleryViewTest extends SpringBrowserlessTest {
         assertEquals("UC2 — Cards that fill the row",
                 findInView(H1.class).single().getText());
 
-        assertEquals("240px", view.gallery().getMinimumColumnWidth());
-        assertNull(view.gallery().getColumns());
+        assertEquals("repeat(auto-fill, minmax(min(100%, 240px), 1fr))",
+                columns(view));
         assertEquals(3, view.gallery().getComponentCount());
         assertEquals(
                 "grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr))",
@@ -41,12 +40,14 @@ class ProductGalleryViewTest extends SpringBrowserlessTest {
         test(findInView(Select.class).withCaption("Columns at most").single())
                 .selectItem("3");
 
-        assertEquals("160px", view.gallery().getMinimumColumnWidth());
-        assertEquals(3, view.gallery().getColumns());
-        assertEquals(
-                "grid-template-columns: " + view.gallery().getStyle()
-                        .get("grid-template-columns"),
-                template(), "the line shows the CSS the layout wrote");
+        assertEquals("repeat(auto-fill, minmax(max(min(100%, 160px), "
+                + "(100% - 2 * 1rem) / 3), 1fr))", columns(view));
+        assertEquals("grid-template-columns: " + columns(view), template(),
+                "the line shows the template");
+    }
+
+    private static String columns(ProductGalleryView view) {
+        return view.gallery().getStyle().get("grid-template-columns");
     }
 
     private String template() {

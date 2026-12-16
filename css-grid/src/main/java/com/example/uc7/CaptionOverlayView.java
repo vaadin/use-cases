@@ -5,10 +5,9 @@ import java.util.List;
 
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
-import com.example.cssgrid.GridLayout;
 import com.example.views.MainLayout;
+import org.vaadin.firitin.components.cssgrid.CssGrid;
 
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -16,6 +15,8 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.dom.Style.AlignSelf;
+import com.vaadin.flow.dom.Style.JustifyContent;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -37,19 +38,19 @@ public class CaptionOverlayView extends VerticalLayout {
 
     /** Where the caption sits on the picture. */
     enum CaptionPosition {
-        TOP("Top", Alignment.START), BOTTOM("Bottom", Alignment.END);
+        TOP("Top", AlignSelf.START), BOTTOM("Bottom", AlignSelf.END);
 
         final String label;
-        final Alignment alignment;
+        final AlignSelf alignment;
 
-        CaptionPosition(String label, Alignment alignment) {
+        CaptionPosition(String label, AlignSelf alignment) {
             this.label = label;
             this.alignment = alignment;
         }
     }
 
     /** A banner grid and the two items that are moved inside it. */
-    record Banner(GridLayout grid, Span badge, Div caption) {
+    record Banner(CssGrid grid, Span badge, Div caption) {
     }
 
     private final List<Banner> banners = new ArrayList<>();
@@ -70,10 +71,11 @@ public class CaptionOverlayView extends VerticalLayout {
         position.setItemLabelGenerator(p -> p.label);
         position.setValue(CaptionPosition.BOTTOM);
 
-        GridLayout row = new GridLayout();
+        CssGrid row = new CssGrid();
         row.setWidthFull();
-        row.setMinimumColumnWidth("14rem");
-        row.setSpacing("1rem");
+        row.setTemplateColumns(
+                "repeat(auto-fill, minmax(min(100%, 14rem), 1fr))");
+        row.setGap("1rem");
         row.add(banner("Design meetup", "Thursday 18:00 · Room 4", "New", 1),
                 banner("Accessibility workshop",
                         "Friday 10:00 · Main hall · Bring a laptop with a "
@@ -85,49 +87,45 @@ public class CaptionOverlayView extends VerticalLayout {
                 e -> banners.forEach(banner -> arrange(banner, e.getValue())));
 
         add(position, row);
-        add(new BuiltWith("items in the same cell", "CSS grid · Java API")
-                .point("The banner is a one-cell grid. The picture, the caption and the badge all get setColumn(…, 0) and setRow(…, 0).")
-                .point("setVerticalComponentAlignment and setHorizontalComponentAlignment take the same Alignment values as in VerticalLayout. They move an item inside the cell without taking it out of the layout.")
+        add(new BuiltWith("items in the same cell",
+                "CSS grid · Viritin CssGrid")
+                .point("The banner is a one-cell grid. The picture, the caption and the badge all get add(item).withColumns(1, 2).withRows(1, 2).")
+                .point("GridCell.withAlign(Style.AlignSelf) and withJustifySelf(Style.JustifyContent) move an item inside the cell without taking it out of the layout.")
+                .point("Changing the caption position later goes through the style: a GridCell is only returned by add() (API-GAPS.md #8).")
                 .point("Components added later are drawn on top, so the picture is added first.")
                 .java("uc7/CaptionOverlayView", "banner"));
     }
 
     // tag::banner[]
-    private GridLayout banner(String title, String details, String badgeText,
+    private CssGrid banner(String title, String details, String badgeText,
             int picture) {
-        GridLayout banner = new GridLayout();
+        CssGrid banner = new CssGrid();
         banner.addClassName("uc7-banner");
-        banner.setMinimumRowHeight("10rem");
-        banner.setSpacing("0");
+        banner.setTemplateRows("minmax(10rem, auto)");
 
         Div image = new Div();
         image.addClassNames("uc7-picture", "uc7-picture-" + picture);
-
         Div caption = new Div(new Span(title), new Span(details));
         caption.addClassName("uc7-caption");
         Span badge = new Span(badgeText);
         badge.addClassName("uc7-badge");
-        banner.add(image, caption, badge);
-        for (Component item : List.of(image, caption, badge)) {
-            banner.setColumn(item, 0);
-            banner.setRow(item, 0);
-        }
+        // withColumn(int) does nothing, so the cell is given as line ranges.
+        banner.add(image).withColumns(1, 2).withRows(1, 2);
+        banner.add(caption).withColumns(1, 2).withRows(1, 2)
+                .withAlign(CaptionPosition.BOTTOM.alignment);
+        banner.add(badge).withColumns(1, 2).withRows(1, 2)
+                .withAlign(AlignSelf.START).withJustifySelf(JustifyContent.END);
 
         Banner parts = new Banner(banner, badge, caption);
-        arrange(parts, CaptionPosition.BOTTOM);
         banners.add(parts);
         return banner;
     }
 
     private static void arrange(Banner banner, CaptionPosition position) {
-        GridLayout grid = banner.grid();
-        grid.setVerticalComponentAlignment(position.alignment,
-                banner.caption());
-        grid.setVerticalComponentAlignment(
-                position == CaptionPosition.TOP ? Alignment.END
-                        : Alignment.START,
-                banner.badge());
-        grid.setHorizontalComponentAlignment(Alignment.END, banner.badge());
+        banner.caption().getStyle().setAlignSelf(position.alignment);
+        banner.badge().getStyle()
+                .setAlignSelf(position == CaptionPosition.TOP ? AlignSelf.END
+                        : AlignSelf.START);
     }
     // end::banner[]
 

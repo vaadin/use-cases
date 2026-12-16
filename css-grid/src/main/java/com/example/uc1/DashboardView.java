@@ -4,8 +4,8 @@ import java.util.List;
 
 import com.example.common.BuiltWith;
 import com.example.common.UseCaseDescription;
-import com.example.cssgrid.GridLayout;
 import com.example.views.MainLayout;
+import org.vaadin.firitin.components.cssgrid.CssGrid;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.dependency.StyleSheet;
@@ -54,7 +54,7 @@ public class DashboardView extends VerticalLayout {
     record Order(String customer, String product, String total) {
     }
 
-    private final GridLayout dashboard = new GridLayout();
+    private final CssGrid dashboard = new CssGrid();
     private final Div chart = chart();
 
     public DashboardView() {
@@ -75,12 +75,11 @@ public class DashboardView extends VerticalLayout {
         dashboard.addClassName("uc1-dashboard");
         dashboard.setWidthFull();
         // tag::layout[]
-        dashboard.setMinimumColumnWidth("10rem");
-        dashboard.setMinimumRowHeight("7rem");
-        dashboard.setSpacing("1rem");
-        dashboard.add(chart);
-        dashboard.setColspan(chart, 2);
-        dashboard.setRowspan(chart, 2);
+        dashboard.setTemplateColumns(
+                "repeat(auto-fill, minmax(min(100%, 10rem), 1fr))");
+        dashboard.setAutoRows("minmax(7rem, auto)");
+        dashboard.setGap("1rem");
+        dashboard.add(chart).withColumnSpan(2).withRowSpan(2);
         dashboard.add(kpi("Revenue", "€128k", "+4% this week"),
                 kpi("Orders", "1,284", "+2% this week"),
                 kpi("Returns", "36", "−8% this week"),
@@ -89,23 +88,24 @@ public class DashboardView extends VerticalLayout {
                 kpi("Conversion", "3.2%", "+0.3 pt this week"),
                 kpi("Visitors", "40k", "−3% this week"),
                 kpi("Refunds", "€2.1k", "−5% this week"));
-        Component table = table();
-        dashboard.add(table);
-        dashboard.setColspanFull(table);
+        dashboard.add(table()).withColumns(1, -1);
         chartSize.addValueChangeListener(e -> {
-            dashboard.setColspan(chart, e.getValue().columns);
-            dashboard.setRowspan(chart, e.getValue().rows);
+            // The GridCell from add() is the only way to set a span, so a
+            // later change goes through the style.
+            chart.getStyle().set("grid-column-start",
+                    "span " + e.getValue().columns);
+            chart.getStyle().set("grid-row-start", "span " + e.getValue().rows);
         });
         // end::layout[]
 
         add(chartSize, dashboard);
-        add(new BuiltWith("GridLayout", "CSS grid · Java API").point(
-                "setMinimumColumnWidth(\"10rem\") makes as many columns of at least 10rem as fit.")
-                .point("setColspan(chart, 2) and setRowspan(chart, 2) let the chart cover two columns and two rows; the KPI tiles fill the cells around it.")
-                .point("setMinimumRowHeight(\"7rem\") gives every row a height, so a chart that spans two rows is as tall as two tiles.")
-                .point("setColspanFull(table) stretches the table from the first to the last column.")
-                .java("uc1/DashboardView", "layout")
-                .java("cssgrid/GridLayout"));
+        add(new BuiltWith("CssGrid", "CSS grid · Viritin CssGrid").point(
+                "setTemplateColumns(\"repeat(auto-fill, minmax(min(100%, 10rem), 1fr))\") makes as many columns of at least 10rem as fit.")
+                .point("add(chart) returns a GridCell: withColumnSpan(2).withRowSpan(2) lets the chart cover two columns and two rows, and the KPI tiles fill the cells around it.")
+                .point("setAutoRows(\"minmax(7rem, auto)\") gives every row a height, so a chart that spans two rows is as tall as two tiles.")
+                .point("add(table).withColumns(1, -1) stretches the table from the first to the last column line.")
+                .point("Changing the chart size later sets the styles directly: a GridCell is only returned by add() (API-GAPS.md #8).")
+                .java("uc1/DashboardView", "layout"));
     }
 
     private static Component kpi(String label, String value, String trend) {
@@ -150,7 +150,7 @@ public class DashboardView extends VerticalLayout {
     }
 
     // Package-private test seams.
-    GridLayout dashboard() {
+    CssGrid dashboard() {
         return dashboard;
     }
 
