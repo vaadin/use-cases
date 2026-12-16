@@ -5,12 +5,13 @@ import java.time.Duration;
 import java.time.LocalTime;
 
 import com.example.ElementSizeSimulator;
-import com.example.cssgrid.GridLayout;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.vaadin.firitin.components.cssgrid.CssGrid.GridCell;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dnd.DragEndEvent;
@@ -18,6 +19,7 @@ import com.vaadin.flow.component.dnd.DragStartEvent;
 import com.vaadin.flow.component.dnd.DropEvent;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.textfield.TextField;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,10 +41,10 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         test(findInView(Button.class).withText("Add meeting").single()).click();
 
         Div meeting = meeting("Design review · 10:00–11:00");
-        // Column 0 holds the times, so Wednesday is column 3. Row 0 holds
-        // the day names, row 1 is 08:00 and each half hour is one row: 10:00
-        // is row 5.
-        assertEquals("3/5+2", cell(view, meeting));
+        // Lines count from 1. Column 1 holds the times, so Wednesday starts
+        // at line 4. Row 1 holds the day names, 08:00 starts at line 2 and
+        // each half hour is one row: 10:00 starts at line 6.
+        assertEquals("4 · 6 / 8", cell(view, meeting));
         assertEquals(view.calendar(), meeting.getParent().orElseThrow());
     }
 
@@ -70,8 +72,9 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         view.addMeeting(new WeekCalendarView.Meeting("Retro", DayOfWeek.TUESDAY,
                 LocalTime.of(15, 0), Duration.ofHours(1)));
 
-        assertEquals("5/19+2", cell(view, meeting("Wrap-up · 17:00–18:00")));
-        assertEquals("2/15+2", cell(view, meeting("Retro · 15:00–16:00")));
+        assertEquals("6 · 20 / 22",
+                cell(view, meeting("Wrap-up · 17:00–18:00")));
+        assertEquals("3 · 16 / 18", cell(view, meeting("Retro · 15:00–16:00")));
     }
 
     @Test
@@ -86,7 +89,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         endDrag(standup);
 
         assertEquals("Standup · 14:00–14:30", standup.getText());
-        assertEquals("3/13+1", cell(view, standup));
+        assertEquals("4 · 14 / 15", cell(view, standup));
         assertFalse(view.calendar().hasClassName("uc4-dragging"));
         assertFalse(standup.hasClassName("uc4-moving"));
     }
@@ -113,7 +116,7 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
         startDrag(planning, 0);
         drop(view.slot(DayOfWeek.FRIDAY, LocalTime.of(17, 30)));
         assertEquals("Planning · 16:00–18:00", planning.getText());
-        assertEquals("5/17+4", cell(view, planning));
+        assertEquals("6 · 18 / 22", cell(view, planning));
     }
 
     @Test
@@ -132,18 +135,44 @@ class WeekCalendarViewTest extends SpringBrowserlessTest {
     }
 
     @Test
-    void daysAndSlotsStartAfterTheHeaderRowAndHourColumn() {
-        assertEquals(1, WeekCalendarView.row(WeekCalendarView.DAY_START));
-        assertEquals(21, WeekCalendarView.row(WeekCalendarView.DAY_END));
-        assertEquals(1, WeekCalendarView.column(DayOfWeek.MONDAY));
-        assertEquals(5, WeekCalendarView.column(DayOfWeek.FRIDAY));
+    void daysAndTimesStartAfterTheHeaderRowAndHourColumn() {
+        assertEquals(2, WeekCalendarView.row(WeekCalendarView.DAY_START));
+        assertEquals(22, WeekCalendarView.row(WeekCalendarView.DAY_END));
+        assertEquals(2, WeekCalendarView.column(DayOfWeek.MONDAY));
+        assertEquals(6, WeekCalendarView.column(DayOfWeek.FRIDAY));
+
+        WeekCalendarView view = navigate(WeekCalendarView.class);
+        assertPlacement(view, findInView(Span.class).withClassName("uc4-day")
+                .withText("Wed").single(), "4", "1 / 2");
+        assertPlacement(view, findInView(Span.class)
+                .withClassName("uc4-hour-label").withText("08:00").single(),
+                "1", "2 / 4");
+        assertPlacement(view, findInView(Div.class)
+                .withClassName("uc4-hour-line").all().getFirst(), "2 / -1",
+                "2 / 4");
     }
 
-    /** A meeting's cell as {@code column/row+rowspan}. */
+    /** Asserts the column and row lines; a single column has no end line. */
+    private static void assertPlacement(WeekCalendarView view, Component item,
+            String columns, String rows) {
+        GridCell cell = view.calendar().getCell(item);
+        assertEquals(columns, columns(cell));
+        assertEquals(rows, cell.getRowStart() + " / " + cell.getRowEnd());
+    }
+
+    /**
+     * A meeting's cell as {@code columns · rowStart / rowEnd} lines; a single
+     * column has no end line.
+     */
     private static String cell(WeekCalendarView view, Div meeting) {
-        GridLayout calendar = view.calendar();
-        return calendar.getColumn(meeting) + "/" + calendar.getRow(meeting)
-                + "+" + calendar.getRowspan(meeting);
+        GridCell cell = view.calendar().getCell(meeting);
+        return columns(cell) + " · " + cell.getRowStart() + " / "
+                + cell.getRowEnd();
+    }
+
+    private static String columns(GridCell cell) {
+        return cell.getColumnEnd() == null ? cell.getColumnStart()
+                : cell.getColumnStart() + " / " + cell.getColumnEnd();
     }
 
     private Div meeting(String text) {

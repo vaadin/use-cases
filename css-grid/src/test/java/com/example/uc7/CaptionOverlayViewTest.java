@@ -1,17 +1,18 @@
 package com.example.uc7;
 
-import com.example.cssgrid.GridLayout;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.vaadin.firitin.components.cssgrid.CssGrid.GridCell;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.html.H1;
-import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 @SpringBootTest
 @ViewPackages(classes = CaptionOverlayView.class)
@@ -27,13 +28,14 @@ class CaptionOverlayViewTest extends SpringBrowserlessTest {
         view.banners().forEach(banner -> {
             assertEquals(3, banner.grid().getComponentCount());
             banner.grid().getChildren().forEach(item -> {
-                assertEquals(0, banner.grid().getColumn(item));
-                assertEquals(0, banner.grid().getRow(item));
+                GridCell cell = banner.grid().getCell(item);
+                assertEquals("1", cell.getColumnStart());
+                assertNull(cell.getColumnEnd(), "one column");
+                assertEquals("1", cell.getRowStart());
+                assertNull(cell.getRowEnd(), "one row");
             });
-            assertAlignment(banner.grid(), banner.caption(), Alignment.END,
-                    Alignment.AUTO);
-            assertAlignment(banner.grid(), banner.badge(), Alignment.START,
-                    Alignment.END);
+            assertAlignment(banner.caption(), "end", null);
+            assertAlignment(banner.badge(), "start", "end");
         });
     }
 
@@ -45,16 +47,14 @@ class CaptionOverlayViewTest extends SpringBrowserlessTest {
         test(findInView(RadioButtonGroup.class).single()).selectItem("Top");
 
         view.banners().forEach(banner -> {
-            assertAlignment(banner.grid(), banner.caption(), Alignment.START,
-                    Alignment.AUTO);
-            assertAlignment(banner.grid(), banner.badge(), Alignment.END,
-                    Alignment.END);
+            assertAlignment(banner.caption(), "start", null);
+            assertAlignment(banner.badge(), "end", "end");
         });
     }
 
-    private static void assertAlignment(GridLayout grid, Component item,
-            Alignment vertical, Alignment horizontal) {
-        assertEquals(vertical, grid.getVerticalComponentAlignment(item));
-        assertEquals(horizontal, grid.getHorizontalComponentAlignment(item));
+    private static void assertAlignment(Component item, String alignSelf,
+            @Nullable String justifySelf) {
+        assertEquals(alignSelf, item.getStyle().get("align-self"));
+        assertEquals(justifySelf, item.getStyle().get("justify-self"));
     }
 }
