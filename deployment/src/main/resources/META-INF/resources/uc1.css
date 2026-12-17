@@ -1,0 +1,9 @@
+.uc1-view {
+    .uc1-session {
+        font-family: monospace;
+    }
+
+    .uc1-note {
+        width: min(100%, 24rem);
+    }
+}
