@@ -1,0 +1,35 @@
+/* Deployment without downtime use cases */
+
+.app-title {
+    font-size: var(--aura-font-size-l);
+    margin: 0;
+}
+
+/* The reminder the default update notice leaves after "Later". */
+.update-reminder {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 1000;
+}
+
+/* The controls that cause the update: apart from the example itself. */
+.simulated-update {
+    align-self: stretch;
+    box-sizing: border-box;
+    padding: var(--vaadin-padding-m);
+    border: 1px dashed var(--vaadin-border-color);
+    border-radius: var(--vaadin-radius-m);
+    background: var(--vaadin-background-container);
+
+    h2 {
+        margin-top: 0;
+        font-size: var(--aura-font-size-m);
+    }
+
+    .simulated-update-buttons {
+        flex-wrap: wrap;
+        gap: var(--vaadin-gap-s);
+        margin-bottom: var(--vaadin-gap-s);
+    }
+}
