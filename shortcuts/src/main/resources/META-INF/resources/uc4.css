@@ -1,0 +1,45 @@
+.uc4-view {
+    .uc4-board {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--vaadin-gap-s);
+        align-items: center;
+        width: 100%;
+        max-width: 40rem;
+        box-sizing: border-box;
+        padding: var(--vaadin-padding-s);
+        border: 1px dashed var(--vaadin-border-color);
+        border-radius: var(--vaadin-radius-m);
+    }
+
+    .uc4-board:focus-within {
+        border-style: solid;
+        border-color: var(--aura-accent-color);
+    }
+
+    .uc4-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        width: 100%;
+        min-height: 1.75rem;
+    }
+
+    .uc4-tag {
+        padding: 0.125rem 0.5rem;
+        border-radius: var(--vaadin-radius-m);
+        color: white;
+    }
+
+    .uc4-red {
+        background: var(--aura-red);
+    }
+
+    .uc4-green {
+        background: var(--aura-green);
+    }
+
+    .uc4-blue {
+        background: var(--aura-blue);
+    }
+}

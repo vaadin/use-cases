@@ -1,0 +1,25 @@
+.uc6-view {
+    .uc6-panels {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--vaadin-gap-m);
+        width: 100%;
+    }
+
+    .uc6-panel {
+        flex: 1 1 16rem;
+        padding: var(--vaadin-padding-s);
+        border: 1px dashed var(--vaadin-border-color);
+        border-radius: var(--vaadin-radius-m);
+    }
+
+    .uc6-panel:focus-within {
+        border-style: solid;
+        border-color: var(--aura-accent-color);
+    }
+
+    .uc6-panel h2 {
+        font-size: var(--aura-font-size-m);
+        margin: 0;
+    }
+}

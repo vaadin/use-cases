@@ -46,6 +46,8 @@ public final class AppCatalog {
             new App("scopes", "Scopes", "https://scopes-cases.fly.dev/"),
             new App("screen-orientation", "Screen Orientation API",
                     "https://screen-orientation-cases.fly.dev/"),
+            new App("shortcuts", "Keyboard Shortcuts",
+                    "https://shortcuts-cases.fly.dev/"),
             new App("signals", "Signal API", "https://signals-cases.fly.dev/"),
             new App("testing", "Testing", "https://testing-cases.fly.dev/"),
             new App("text-selection", "Text Selection API",
