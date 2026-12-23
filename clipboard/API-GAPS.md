@@ -47,7 +47,7 @@ LitRenderer.<Customer> of("<span>${item.email}</span>"
 ## 2. No signal value source — the value must be known before the click
 
 **Where it bites:** UC8 / CopyFromGridView.java — the alternatives to a
-per-row button
+per-row button; UC9 / CopyWholeGridView.java — the copy of the whole grid
 **Symptom:** `ClipboardBinding.writeText` takes a `String` literal or a
 `HasValue<?, String>` component. One shared affordance for many rows — a
 toolbar "copy selected" button, a grid context menu, a shortcut — needs the
@@ -60,10 +60,19 @@ trigger fires, but the public clipboard API does not use it. The
 [forum thread](https://vaadin.com/forum/t/clipboard-copy/164697/8) had these
 ergonomics, but its `executeJs` runs after a server round trip, when the
 gesture is gone.
+UC9 hits the same wall with HTML: its copy is a table that changes with the
+filter, the sort order, the columns and the selection, and
+`ClipboardContent.html` has only a `String` overload, not even the
+`HasValue` one that `text` has. A binding can not be removed or replaced
+either, since `ClipboardBinding`'s methods return `void`.
 **Workaround used:** UC8 binds a literal per row. A shared affordance would
 need a hidden component with a `value` property, filled on the server before
 the click. The obvious choice, `com.vaadin.flow.component.html.Input`,
-silently strips CR/LF from its value, which breaks multi-line copies.
+silently strips CR/LF from its value, which breaks multi-line copies. UC9
+builds a new copy button, binds the table as literals, and swaps it in for
+the old button on every change. Each change therefore sends the whole table
+to the browser, whether the user copies or not, so UC9 caps a copy at 1,000
+rows and disables the button above that.
 **Suggested API:** a signal value source next to the `HasValue` overloads. A
 `SerializableSupplier<String>` would not work, because it runs on the server
 after the gesture is gone; a signal's value is already on the client.
@@ -73,7 +82,14 @@ ClipboardBinding.writeText(Signal<String> value);
 ClipboardBinding.writeText(Signal<String> value, SerializableConsumer<String> onCopied,
         SerializableConsumer<PromiseAction.Error> onError);
 ClipboardContent.text(Signal<String> value);
+ClipboardContent.html(Signal<String> value);
 ```
+
+A signal still sends every new value to the browser. For a large table, a
+lazy source would be better: a `ClipboardItem` accepts a promise per format,
+so the browser could fetch the content from the server after the click,
+backed by a `DownloadHandler` as `writeImage(DownloadHandler)` already is for
+images.
 
 ## 3. `GridMenuItem` is not a `ClickNotifier`
 
@@ -161,3 +177,24 @@ appears in the source.
 **Suggested API:** a public type in the clipboard package, e.g.
 `record ClipboardError(String name, String message)`, or a public
 `PromiseError` next to the other trigger types.
+
+## 7. No keyboard copy — Ctrl/Cmd+C on a grid can not copy its rows
+
+**Where it bites:** UC9 / CopyWholeGridView.java
+**Symptom:** a user who selects grid rows expects Ctrl+C / Cmd+C to copy
+them, as in a spreadsheet. `Clipboard.onClick` is the only write trigger; the
+trigger types that could serve a key (`DomEventTrigger`) are in
+`com.vaadin.flow.component.trigger.internal`. A `Shortcuts` listener runs on
+the server, after the user gesture is gone. The natural browser hook, a
+`copy` event whose handler fills `event.clipboardData`, is not exposed
+either: there is `Clipboard.onPaste` but no `onCopy`.
+**Workaround used:** none. UC9 says on the page that Ctrl+C does not copy
+rows, and offers the two copy buttons.
+**Suggested API:** a copy-event binding that fills the clipboard from a
+client-side value source when the user copies inside the component:
+
+```java
+Clipboard.onCopy(grid).write(ClipboardContent.create()
+        .text(selectedRowsTsv)    // Signal<String>
+        .html(selectedRowsHtml)); // Signal<String>
+```
