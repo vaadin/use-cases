@@ -47,12 +47,6 @@
 
     <properties>
         <java.version>25</java.version>
-        <!-- Content Security Policy mode of the production builds. The apps
-             also set vaadin.content-security-policy-override=strict in their
-             application.properties, which development mode uses. A production
-             app built for strict starts only with that same override, so
-             change both together. -->
-        <vaadin.contentSecurityPolicy>strict</vaadin.contentSecurityPolicy>
         <vaadin.version>25.5-SNAPSHOT</vaadin.version>
         <flow.version>25.5-SNAPSHOT</flow.version>
         <flow-components.version>25.5-SNAPSHOT</flow-components.version>
@@ -127,6 +121,15 @@
                             <goals>
                                 <goal>build-frontend</goal>
                             </goals>
+                            <configuration>
+                                <!-- The apps also set
+                                     vaadin.content-security-policy-override=strict
+                                     in their application.properties, which
+                                     development mode uses. A production app
+                                     built for strict starts only with that
+                                     same override, so change both together. -->
+                                <contentSecurityPolicy>strict</contentSecurityPolicy>
+                            </configuration>
                         </execution>
                     </executions>
                 </plugin>
