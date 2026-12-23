@@ -121,6 +121,15 @@
                             <goals>
                                 <goal>build-frontend</goal>
                             </goals>
+                            <configuration>
+                                <!-- The apps also set
+                                     vaadin.content-security-policy-override=strict
+                                     in their application.properties, which
+                                     development mode uses. A production app
+                                     built for strict starts only with that
+                                     same override, so change both together. -->
+                                <contentSecurityPolicy>strict</contentSecurityPolicy>
+                            </configuration>
                         </execution>
                     </executions>
                 </plugin>
