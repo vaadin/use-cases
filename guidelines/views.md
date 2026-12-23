@@ -108,12 +108,13 @@ timeLabel.bindText(time.map(TIME::format));
 
 ## Client-side code
 
-Prefer a Flow API to JavaScript. Every app runs under a strict Content
-Security Policy. The root `pom.xml` builds the apps for it with the
-`contentSecurityPolicy` setting of `build-frontend`. Each app's `application.properties`
-sets `vaadin.content-security-policy-override=strict`, which development mode
-uses and a production build for `strict` accepts. Flow refuses
-JavaScript sent as a string, such as `executeJs("...")` or `JsFunction.of("...")`.
+Prefer a Flow API to JavaScript. Every app runs under a strict Content Security
+Policy. The root `pom.xml` builds the apps for it with the
+`contentSecurityPolicy` setting of `build-frontend`. Each app's
+`application.properties` sets `vaadin.content-security-policy-override=strict`,
+which development mode uses and a production build for `strict` accepts. Flow
+refuses JavaScript sent as a string, such as `executeJs("...")` or
+`JsFunction.of("...")`.
 When a use case needs JavaScript:
 
 - declare it in a private `@JsDefinition` interface that extends `JsInvokers`
