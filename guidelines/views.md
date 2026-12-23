@@ -109,9 +109,10 @@ timeLabel.bindText(time.map(TIME::format));
 ## Client-side code
 
 Prefer a Flow API to JavaScript. Every app runs under a strict Content
-Security Policy: the production build uses the `vaadin.contentSecurityPolicy`
-build setting in the root `pom.xml`, and `application.properties` sets
-`vaadin.content-security-policy-override=strict` for development mode. Flow refuses
+Security Policy. The root `pom.xml` builds the apps for it with the
+`vaadin.contentSecurityPolicy` property. Each app's `application.properties`
+sets `vaadin.content-security-policy-override=strict`, which development mode
+uses and a production build for `strict` accepts. Flow refuses
 JavaScript sent as a string, such as `executeJs("...")` or `JsFunction.of("...")`.
 When a use case needs JavaScript:
 
