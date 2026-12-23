@@ -1,0 +1,50 @@
+.uc1-view {
+    .uc1-tile {
+        box-sizing: border-box;
+        padding: 1rem;
+        border: 1px solid var(--vaadin-border-color);
+        border-radius: var(--vaadin-radius-m);
+        background: var(--vaadin-background-color);
+    }
+
+    vaadin-grid.uc1-tile {
+        padding: 0;
+    }
+
+    .uc1-kpi {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .uc1-kpi-label,
+    .uc1-kpi-trend {
+        font-size: var(--aura-font-size-s);
+        color: var(--vaadin-text-color-secondary);
+    }
+
+    .uc1-kpi-value {
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+
+    .uc1-chart {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-height: 8rem;
+    }
+
+    .uc1-bars {
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        gap: 0.4rem;
+    }
+
+    .uc1-bar {
+        flex: 1;
+        border-radius: 0.25rem 0.25rem 0 0;
+        background: var(--aura-accent-color);
+    }
+}
