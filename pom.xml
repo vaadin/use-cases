@@ -47,6 +47,10 @@
 
     <properties>
         <java.version>25</java.version>
+        <!-- Content Security Policy mode of the production builds. The apps
+             also set it as vaadin.content-security-policy-override in their
+             application.properties, which sets the mode in development mode. -->
+        <vaadin.contentSecurityPolicy>strict</vaadin.contentSecurityPolicy>
         <vaadin.version>25.5-SNAPSHOT</vaadin.version>
         <flow.version>25.5-SNAPSHOT</flow.version>
         <flow-components.version>25.5-SNAPSHOT</flow-components.version>
